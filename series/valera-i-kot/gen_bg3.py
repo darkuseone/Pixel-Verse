@@ -47,6 +47,12 @@ BG = {
                 'log walls with an old wall calendar and a cuckoo clock, a small window with frost and a snowy garden outside, '
                 'knitted rugs on a plank floor, bunches of dried herbs and a string of colourful light bulbs under the ceiling, '
                 'steam in the warm air, orange firelight, cosy festive mood, rich saturated colors; the floor in the middle is clear.',
+    'kassa_fest': 'The checkout counter of a small Russian corner grocery store on New Year\'s Eve, front view from the customer side: '
+                  'a long checkout belt counter across the lower part of the scene with an old cash register on the right, the '
+                  'cashier\'s empty chair behind it, shelves full of colourful goods behind (mayonnaise jars, green peas tins, sausages, '
+                  'mandarins in crates, champagne bottles, boxes of chocolates), silver tinsel and colourful garlands with light bulbs '
+                  'hanging along the shelves, a small decorated artificial fir tree on the counter, paper snowflakes on the window, '
+                  'bright warm lights, festive busy mood, rich saturated colors; price tags are blank.',
 }
 
 
