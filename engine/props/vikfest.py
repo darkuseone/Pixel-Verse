@@ -217,3 +217,65 @@ def fur_hat(L, c, k=1.0, col=(110, 76, 56)):
     for j in range(9):
         ell(L, (cx - 2.8 * k + j * 0.7 * k, cy - 0.3 * k - (j % 3) * 1.2 * k), 0.7 * k, 0.6 * k, tuple(min(255, int(v * 1.25)) for v in col))
     ell(L, (cx, cy - 3.6 * k), 2.7 * k, 0.8 * k, tuple(min(255, int(v * 1.15)) for v in col))
+
+
+BALLS = ((230, 40, 60), (60, 120, 230), (240, 190, 50), (60, 180, 110), (220, 90, 200), (240, 240, 250))
+
+
+def xmas_tree(L, base, h=20.0, w=10.0, k=1.0, rot=0.0, t=0.0, balls=12, broken=0, bandage=False, star=True, seed=7):
+    """a decorated Christmas tree that can lie at an angle: rot (radians, + = falls to the right) around the trunk foot.
+    Tiers of spruce, glass balls, a red star; broken: how many balls are missing (shards are drawn by the caller);
+    bandage: a white bandage around the trunk («ранена при учениях»)."""
+    bx, by = base
+    ca, sa = math.cos(rot), math.sin(rot)
+
+    def P(x, y):                                               # local: x right, y up (units), rotated around the base
+        X, Y = x * k, -y * k
+        return (bx + X * ca - Y * sa, by + X * sa + Y * ca)
+    rng = np.random.default_rng(seed)
+    cap(L, P(0, 0), P(0, h * 0.22), 0.8 * k, 0.7 * k, WOOD[0], WOOD[1], WOOD[2])
+    poly(L, [P(-2.6, 0), P(2.6, 0), P(2.0, 1.4), P(-2.0, 1.4)], (190, 50, 50))                  # cross-stand / bucket
+    tiers = 5
+    for i in range(tiers):
+        u0 = 0.18 + 0.8 * i / tiers; u1 = min(1.0, 0.18 + 0.8 * (i + 1.45) / tiers)
+        ww = w * (1 - u0 * 0.86)
+        poly(L, [P(-ww, h * u0), P(ww, h * u0), P(ww * 0.12, h * u1), P(-ww * 0.12, h * u1)], SPRUCE[0])
+        poly(L, [P(-ww, h * u0), P(-ww * 0.3, h * u0), P(-ww * 0.03, h * u1), P(-ww * 0.12, h * u1)], SPRUCE[2])
+        for j in range(6):
+            x = -ww + 2 * ww * (j + 0.5) / 6
+            cap(L, P(x, h * u0), P(x + rng.uniform(-0.3, 0.3), h * u0 - 0.9), 0.4 * k, 0.15 * k, SPRUCE[1])
+    for j in range(3):                                         # tinsel swags
+        y0 = h * (0.32 + 0.2 * j); ww = w * (1 - (0.32 + 0.2 * j) * 0.86) * 0.9
+        pts = [P(-ww + 2 * ww * q / 8, y0 + 0.9 * math.sin(q / 8 * math.pi) * -1) for q in range(9)]
+        for a, b in zip(pts, pts[1:]): cap(L, a, b, 0.22 * k, 0.22 * k, (220, 226, 236))
+    pos = [(rng.uniform(-0.75, 0.75), rng.uniform(0.25, 0.85)) for _ in range(balls)]
+    for i, (fx, fy) in enumerate(pos):
+        if i < broken: continue
+        ww = w * (1 - fy * 0.86)
+        c = BALLS[i % len(BALLS)]
+        cx, cy = P(fx * ww, h * fy)
+        ell(L, (cx, cy), 0.9 * k, 0.9 * k, c, 0, tuple(min(255, int(v * 1.3)) for v in c), tuple(int(v * 0.65) for v in c))
+        dot(L, (cx - 0.3 * k, cy - 0.3 * k), (255, 255, 255), 0.25 * k)
+    if star:
+        sx, sy = P(0, h * 1.02)
+        pts = [(sx + math.cos(a * math.pi / 5 - math.pi / 2 + rot) * (1.8 if a % 2 == 0 else 0.8) * k,
+                sy + math.sin(a * math.pi / 5 - math.pi / 2 + rot) * (1.8 if a % 2 == 0 else 0.8) * k) for a in range(10)]
+        poly(L, pts, (236, 40, 40))
+    if bandage:
+        for j in range(3):
+            cap(L, P(-1.4, h * 0.08 + j * 0.9), P(1.4, h * 0.1 + j * 0.9), 0.45 * k, 0.45 * k, (250, 250, 246))
+        dot(L, P(0.4, h * 0.13), (220, 40, 40), 0.5 * k)
+
+
+def shards(big, v, cx, cy, n=14, r=60, seed=3):
+    """glass shards on the floor around (world) cx, cy: small bright coloured diamonds"""
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        ox, oy = v.opt(cx + rng.uniform(-r, r), cy + rng.uniform(-r * 0.2, r * 0.2))
+        s = max(3, int(3 * v.Z))
+        c = BALLS[i % len(BALLS)]
+        if 0 <= ox < big.shape[1] - 2 * s and 0 <= oy < big.shape[0] - 2 * s:
+            x0, y0 = int(ox), int(oy)
+            big[y0:y0 + s, x0 + s // 2:x0 + s + s // 2] = c
+            big[y0 + s // 2:y0 + s, x0:x0 + 2 * s] = c
+            big[y0, x0 + s // 2] = (255, 255, 255)
