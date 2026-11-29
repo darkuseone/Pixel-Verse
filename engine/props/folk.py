@@ -177,6 +177,90 @@ def _merge(L, A, ol=OL):
     L.col[A.m] = A.col[A.m]; L.m |= A.m
 
 
+# S03 (29.11.2026): live faces for the S01 rig — emotion as a dict (props/mimic.py: Face blends, blinks, darts the gaze).
+# eo eye opening (0 shut .. 1.6 popping), pu pupil size, bt brow tilt (+ angry / - worried), bl brow lift, mo minimum mouth open,
+# mc mouth corners (+ smile / - frown), sq squint (lower+upper lid), teeth (show upper teeth in an open mouth), tear 0..1
+VX = dict(
+    normal=dict(eo=1.0, pu=1.0, bt=0.0, bl=0.0, mo=0.0, mc=0.0, sq=0.0),
+    panic=dict(eo=1.45, pu=0.6, bt=-0.55, bl=0.55, mo=0.55, mc=-0.4, sq=0.0, teeth=1),
+    shout=dict(eo=1.3, pu=0.7, bt=0.35, bl=0.25, mo=0.75, mc=-0.2, sq=0.0, teeth=1),
+    angry=dict(eo=0.85, pu=0.8, bt=0.7, bl=-0.15, mo=0.0, mc=-0.6, sq=0.35, teeth=1),
+    proud=dict(eo=0.75, pu=1.0, bt=-0.25, bl=0.2, mo=0.0, mc=0.55, sq=0.35),
+    command=dict(eo=1.05, pu=0.9, bt=0.45, bl=0.05, mo=0.25, mc=-0.1, sq=0.1, teeth=1),
+    smug=dict(eo=0.6, pu=1.0, bt=0.25, bl=0.1, mo=0.0, mc=0.5, sq=0.5),
+    annoyed=dict(eo=0.7, pu=0.9, bt=0.5, bl=-0.1, mo=0.0, mc=-0.45, sq=0.45),
+    tired=dict(eo=0.65, pu=1.0, bt=-0.45, bl=0.0, mo=0.35, mc=-0.3, sq=0.3),
+    joy=dict(eo=0.2, pu=1.0, bt=-0.35, bl=0.35, mo=0.4, mc=0.9, sq=0.0, teeth=1),
+    tender=dict(eo=0.45, pu=1.1, bt=-0.4, bl=0.3, mo=0.1, mc=0.7, sq=0.2),
+    shock=dict(eo=1.6, pu=0.45, bt=-0.5, bl=0.7, mo=0.7, mc=0.0, sq=0.0),
+    stunned=dict(eo=1.5, pu=0.4, bt=-0.2, bl=0.45, mo=0.3, mc=-0.2, sq=0.0),
+    sad=dict(eo=0.8, pu=1.15, bt=-0.7, bl=0.3, mo=0.0, mc=-0.6, sq=0.1, tear=0.0),
+    defeated=dict(eo=0.5, pu=1.0, bt=-0.75, bl=0.2, mo=0.05, mc=-0.55, sq=0.2, tear=0.6),
+    whisper=dict(eo=0.6, pu=1.0, bt=0.4, bl=-0.05, mo=0.1, mc=0.0, sq=0.5),
+)
+
+
+def _vface(Hd, F, P, X, mouth, look, blink, cold):
+    """eyes, brows, nose, mouth of Valera from an emotion dict; returns the mouth opening for the moustache"""
+    lk = look[0] if isinstance(look, (tuple, list)) else look
+    ly = look[1] if isinstance(look, (tuple, list)) else 0.0
+    bk = float(X.get('blink', 0.0))                                   # Face.blink(t) -> X['blink'] = 1.0
+    eo = X.get('eo', 1.0) * (1.0 - bk); pu = X.get('pu', 1.0); bt = X.get('bt', 0.0); bl = X.get('bl', 0.0)
+    sq = X.get('sq', 0.0); mc = X.get('mc', 0.0)
+    ex = 0.16 * lk
+    eyes = [(F(1.45, 21.95), 0.43), (F(2.75, 21.85), 0.53)]
+    if bl > 0.35:                                                                                   # forehead wrinkles when brows fly up
+        for j in range(2):
+            cap(Hd, F(1.1, 24.25 + j * 0.3), F(2.8, 24.15 + j * 0.3), 0.07, 0.07, P['skin_sh'])
+    for e_, r in eyes:
+        ell(Hd, (e_[0] - 0.05, e_[1] + r * 1.1), r * 1.12, r * 0.42, P['skin_sh'])                  # bag
+    for e_, r in eyes:
+        h = r * 1.08 * min(1.6, eo)
+        if eo < 0.22:                                                                                # shut: line, smile-arc when happy
+            bow = 0.18 if mc > 0.3 else 0.0
+            cap(Hd, (e_[0] - r, e_[1] + bow * 0.5), (e_[0], e_[1] - bow), 0.14, 0.13, P['eye'])
+            cap(Hd, (e_[0], e_[1] - bow), (e_[0] + r, e_[1] + bow * 0.5), 0.13, 0.14, P['eye'])
+            continue
+        rx = r * (1.0 + 0.12 * max(0.0, eo - 1.0))
+        ell(Hd, e_, rx, h, P['white'])
+        pr = min(rx, h) * 0.5 * pu
+        px_, py_ = e_[0] + 0.05 + ex * (rx - pr), e_[1] + 0.05 - ly * 0.3 * h
+        dot(Hd, (px_, py_), P['eye'], max(0.13, pr))
+        dot(Hd, (px_ - 0.06, py_ - pr * 0.45), (255, 255, 255), max(0.07, pr * 0.32))
+        lid = e_[1] - h + 2 * h * sq * 0.55                                                         # upper lid line (squint drops it)
+        if sq > 0.05:
+            poly(Hd, [(e_[0] - rx * 1.15, e_[1] - h * 1.15), (e_[0] + rx * 1.15, e_[1] - h * 1.15), (e_[0] + rx * 1.15, lid),
+                      (e_[0] - rx * 1.15, lid)], P['skin'])
+        cap(Hd, (e_[0] - rx, lid + 0.02), (e_[0] + rx, lid - 0.06), 0.13, 0.13, P['skin_sh'])
+        if sq > 0.25:
+            cap(Hd, (e_[0] - rx * 0.8, e_[1] + h * 0.75), (e_[0] + rx * 0.8, e_[1] + h * 0.7), 0.1, 0.1, P['skin_sh'])
+    for k2, (e_, r) in enumerate(eyes):                                                             # bushy brows
+        base = e_[1] - r * max(0.9, min(1.4, eo)) - 0.6 - bl * 0.55
+        s_ = 1 if k2 == 0 else -1
+        cap(Hd, (e_[0] - 0.66, base - s_ * bt * 0.38), (e_[0] + 0.66, base + s_ * bt * 0.38), 0.36, 0.28, P['brow'])
+    if bt > 0.4:                                                                                    # frown crease between the brows
+        cap(Hd, F(2.05, 22.75), F(2.15, 22.35), 0.08, 0.08, P['skin_sh'])
+    if X.get('tear', 0) > 0.05:
+        e_, r = eyes[1]
+        cap(Hd, (e_[0], e_[1] + r), (e_[0] - 0.1, e_[1] + r + 0.9 * X['tear']), 0.12, 0.08, (150, 210, 255))
+    ell(Hd, F(2.0, 20.55), 0.75, 0.45, P['cheek'])
+    ell(Hd, F(3.6, 20.95), 0.98, 0.88, P['nose'], 0, P['nose_hi'], None)
+    dot(Hd, F(3.35, 21.3), (255, 214, 200), 0.14)
+    m = max(mouth, X.get('mo', 0.0))
+    mc_ = F(3.0, 19.3 + 0.06 * mc)
+    if m > 0.08:
+        w = 0.75 + 0.35 * m + 0.25 * abs(mc)
+        ell(Hd, mc_, w, 0.25 + 0.8 * m, (96, 30, 30))
+        ell(Hd, (mc_[0] + 0.1, mc_[1] + 0.4 * m), w * 0.6, 0.16 + 0.22 * m, (206, 100, 100))                 # tongue
+        if X.get('teeth'):
+            cap(Hd, (mc_[0] - w * 0.7, mc_[1] - 0.2 - 0.6 * m), (mc_[0] + w * 0.7, mc_[1] - 0.2 - 0.6 * m), 0.14, 0.14, (246, 244, 232))
+    else:
+        c0, c1 = F(2.25, 19.35 + 0.28 * mc), F(3.8, 19.4 + 0.28 * mc)
+        cap(Hd, c0, F(3.0, 19.3), 0.13, 0.13, (110, 50, 40)); cap(Hd, F(3.0, 19.3), c1, 0.13, 0.13, (110, 50, 40))
+    return m
+
+
+
 def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, cam, stubble=0.0):
     """3/4 head facing +x: egg skull, bald shiny top, thin horseshoe fringe + comb-over, bushy brows, red bulb nose,
     walrus moustache, jowls. F(x, h) maps head-local coords (x ~ -3..5, h ~ 17.5..24.8) to unit coords."""
@@ -201,48 +285,51 @@ def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, 
             for k2 in range(3):
                 x0 = 0.6 + k2 * 0.55
                 cap(Hd, F(x0, 24.3 - k2 * 0.1), F(x0 + 0.25, 22.9 - k2 * 0.35), 0.13, 0.1, P['hair'])
-    # eyes (near eye bigger), baggy lids
-    ex = 0.12 * look
-    eyes = [(F(1.45 + ex, 21.95), 0.36), (F(2.75 + ex, 21.85), 0.45)]
-    bl = blink and (t % 3.7) < 0.12
-    for e_, r in eyes:
-        ell(Hd, (e_[0] - 0.05, e_[1] + r * 1.05), r * 1.1, r * 0.45, P['skin_sh'])                   # eye bag
-    if expr == 'blissful' or bl:
-        for e_, r in eyes: cap(Hd, (e_[0] - r, e_[1] + 0.05), (e_[0] + r, e_[1] - 0.02), 0.13, 0.13, P['eye'])
-    elif expr in ('squint', 'sly', 'whisper'):
-        for e_, r in eyes:
-            ell(Hd, e_, r * 1.1, r * 0.5, P['white']); dot(Hd, (e_[0] + 0.1 + ex, e_[1] + 0.02), P['eye'], r * 0.45)
-            cap(Hd, (e_[0] - r * 1.1, e_[1] - r * 0.45), (e_[0] + r * 1.1, e_[1] - r * 0.5), 0.12, 0.12, P['skin_sh'])
+    if isinstance(expr, dict):                                                                     # S03: live face (mimic)
+        m = _vface(Hd, F, P, expr, mouth, look, blink, cold)
     else:
-        big = expr in ('shout', 'shock')
+        # eyes (near eye bigger), baggy lids
+        ex = 0.12 * look
+        eyes = [(F(1.45 + ex, 21.95), 0.36), (F(2.75 + ex, 21.85), 0.45)]
+        bl = blink and (t % 3.7) < 0.12
         for e_, r in eyes:
-            rr = r * (1.25 if big else 1.0)
-            ell(Hd, e_, rr, rr * 1.08, P['white'])
-            dot(Hd, (e_[0] + 0.08 + ex, e_[1] + 0.03), P['eye'], rr * (0.42 if big else 0.52))
-            dot(Hd, (e_[0] + 0.02 + ex, e_[1] - 0.1), (255, 255, 255), rr * 0.16)
-            if not big:
-                cap(Hd, (e_[0] - rr, e_[1] - rr * 0.55), (e_[0] + rr, e_[1] - rr * 0.65), 0.14, 0.14, P['skin_sh'])
-    bt = {'angry': 0.55, 'shout': -0.2, 'shock': -0.5, 'proud': -0.2, 'smug': 0.25, 'sly': 0.4, 'sad': -0.55,
-          'whisper': 0.35, 'blissful': -0.25, 'squint': 0.3}.get(expr, 0.0)
-    lift = 0.35 if expr in ('shock', 'shout') else 0.0
-    for k2, (e_, r) in enumerate(eyes):
-        base = e_[1] - r - 0.62 - lift
-        s_ = 1 if k2 == 0 else -1
-        cap(Hd, (e_[0] - 0.62, base - s_ * bt * 0.32), (e_[0] + 0.62, base + s_ * bt * 0.32), 0.34, 0.28, P['brow'])
-    # nose, cheek
-    ell(Hd, F(2.0, 20.55), 0.75, 0.45, P['cheek'])
-    ell(Hd, F(3.6, 20.95), 0.98, 0.88, P['nose'], 0, P['nose_hi'], None)
-    dot(Hd, F(3.35, 21.3), (255, 214, 200), 0.14)
-    # mouth under the moustache
-    m = max(mouth, {'shout': 0.8, 'shock': 0.6}.get(expr, 0.0))
-    mc = F(3.0, 19.3)
-    if m > 0.08:
-        ell(Hd, mc, 0.75 + 0.35 * m, 0.25 + 0.8 * m, (96, 30, 30))
-        ell(Hd, (mc[0] + 0.1, mc[1] + 0.35 * m), 0.45 + 0.25 * m, 0.18 + 0.22 * m, (196, 96, 96))
-    elif expr in ('smug', 'proud', 'blissful'):
-        cap(Hd, F(2.35, 19.3), F(3.7, 19.55), 0.13, 0.13, (110, 50, 40))
-    elif expr in ('sad', 'angry'):
-        cap(Hd, F(2.35, 19.5), F(3.7, 19.25), 0.13, 0.13, (110, 50, 40))
+            ell(Hd, (e_[0] - 0.05, e_[1] + r * 1.05), r * 1.1, r * 0.45, P['skin_sh'])                   # eye bag
+        if expr == 'blissful' or bl:
+            for e_, r in eyes: cap(Hd, (e_[0] - r, e_[1] + 0.05), (e_[0] + r, e_[1] - 0.02), 0.13, 0.13, P['eye'])
+        elif expr in ('squint', 'sly', 'whisper'):
+            for e_, r in eyes:
+                ell(Hd, e_, r * 1.1, r * 0.5, P['white']); dot(Hd, (e_[0] + 0.1 + ex, e_[1] + 0.02), P['eye'], r * 0.45)
+                cap(Hd, (e_[0] - r * 1.1, e_[1] - r * 0.45), (e_[0] + r * 1.1, e_[1] - r * 0.5), 0.12, 0.12, P['skin_sh'])
+        else:
+            big = expr in ('shout', 'shock')
+            for e_, r in eyes:
+                rr = r * (1.25 if big else 1.0)
+                ell(Hd, e_, rr, rr * 1.08, P['white'])
+                dot(Hd, (e_[0] + 0.08 + ex, e_[1] + 0.03), P['eye'], rr * (0.42 if big else 0.52))
+                dot(Hd, (e_[0] + 0.02 + ex, e_[1] - 0.1), (255, 255, 255), rr * 0.16)
+                if not big:
+                    cap(Hd, (e_[0] - rr, e_[1] - rr * 0.55), (e_[0] + rr, e_[1] - rr * 0.65), 0.14, 0.14, P['skin_sh'])
+        bt = {'angry': 0.55, 'shout': -0.2, 'shock': -0.5, 'proud': -0.2, 'smug': 0.25, 'sly': 0.4, 'sad': -0.55,
+              'whisper': 0.35, 'blissful': -0.25, 'squint': 0.3}.get(expr, 0.0)
+        lift = 0.35 if expr in ('shock', 'shout') else 0.0
+        for k2, (e_, r) in enumerate(eyes):
+            base = e_[1] - r - 0.62 - lift
+            s_ = 1 if k2 == 0 else -1
+            cap(Hd, (e_[0] - 0.62, base - s_ * bt * 0.32), (e_[0] + 0.62, base + s_ * bt * 0.32), 0.34, 0.28, P['brow'])
+        # nose, cheek
+        ell(Hd, F(2.0, 20.55), 0.75, 0.45, P['cheek'])
+        ell(Hd, F(3.6, 20.95), 0.98, 0.88, P['nose'], 0, P['nose_hi'], None)
+        dot(Hd, F(3.35, 21.3), (255, 214, 200), 0.14)
+        # mouth under the moustache
+        m = max(mouth, {'shout': 0.8, 'shock': 0.6}.get(expr, 0.0))
+        mc = F(3.0, 19.3)
+        if m > 0.08:
+            ell(Hd, mc, 0.75 + 0.35 * m, 0.25 + 0.8 * m, (96, 30, 30))
+            ell(Hd, (mc[0] + 0.1, mc[1] + 0.35 * m), 0.45 + 0.25 * m, 0.18 + 0.22 * m, (196, 96, 96))
+        elif expr in ('smug', 'proud', 'blissful'):
+            cap(Hd, F(2.35, 19.3), F(3.7, 19.55), 0.13, 0.13, (110, 50, 40))
+        elif expr in ('sad', 'angry'):
+            cap(Hd, F(2.35, 19.5), F(3.7, 19.25), 0.13, 0.13, (110, 50, 40))
     # walrus moustache
     my = 20.05 + 0.35 * m
     ell(Hd, F(2.35, my), 1.3, 0.6, P['must'], 0.12, P['must_hi'], None)
@@ -253,10 +340,11 @@ def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, 
         for k2 in range(5):
             cap(Hd, F(1.6 + k2 * 0.65, my - 0.4), F(1.6 + k2 * 0.65, my - 1.0 - (k2 % 2) * 0.45), 0.15, 0.04, (220, 240, 255))
     if outfit == 'street' or hat == 'ushanka':
-        ell(Hd, F(0.7, 24.0), 3.7, 1.9, P['ushanka'], 0, P['ushanka_hi'], P['ushanka_sh'])
-        cap(Hd, F(-2.8, 23.1), F(4.2, 23.1), 0.9, 0.9, P['ushanka_hi'], None, P['ushanka'])
-        cap(Hd, F(-2.0, 22.5), F(-2.2, 19.8), 1.0, 0.8, P['ushanka'], P['ushanka_hi'], P['ushanka_sh'])
-        dot(Hd, F(1.1, 23.2), (190, 160, 70), 0.35)
+        u = 1.1 if isinstance(expr, dict) else 0.0                                                 # S03: brim higher, brows visible
+        ell(Hd, F(0.7, 24.0 + u), 3.7, 1.9, P['ushanka'], 0, P['ushanka_hi'], P['ushanka_sh'])
+        cap(Hd, F(-2.8, 23.1 + u), F(4.2, 23.1 + u), 0.9, 0.9, P['ushanka_hi'], None, P['ushanka'])
+        cap(Hd, F(-2.0, 22.5 + u * 0.5), F(-2.2, 19.8), 1.0, 0.8, P['ushanka'], P['ushanka_hi'], P['ushanka_sh'])
+        dot(Hd, F(1.1, 23.2 + u), (190, 160, 70), 0.35)
 
 
 def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', look=0.0, tint=None, belly_wob=0.0,
