@@ -261,6 +261,83 @@ def _vface(Hd, F, P, X, mouth, look, blink, cold):
 
 
 
+def _smooth(pts, n=2):
+    """Chaikin corner cutting (closed polygon)"""
+    for _ in range(n):
+        out = []
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            out += [(a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25), (a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75)]
+        pts = out
+    return pts
+
+
+def _torso_s3(T, P, ln, br, wob):
+    """S03 (29.11.2026, owner: «not two ovals — a real torso»): one sculpted silhouette — sloping shoulders, barrel chest, a proud
+    round belly that sticks out over the waistband, a flat back and a seat; the telnyashka stripes wrap around the form; V-neck with
+    chest hair, shoulder seams, hem riding up over the belly (navel), back shadow, belly highlight."""
+    b = wob * 0.3
+    sil = [(0.9 + ln, 18.2 + br), (3.2 + ln, 17.6 + br), (4.3 + ln * 0.8, 16.2 + br), (4.5 + ln * 0.6, 14.7 + br * 0.5),
+           (6.0 + b, 13.2), (7.0 + b, 11.0), (6.5 + b, 8.9), (4.8 + b, 7.7), (1.2, 7.4), (-2.6, 7.8), (-4.0, 9.4), (-4.3, 12.4),
+           (-4.0, 15.2), (-3.2 + ln, 17.2 + br)]
+    pts = [H(*q) for q in _smooth(sil, 3)]
+    poly(T, pts, P['tel_w'])
+    back = [(-2.6, 7.9), (-4.1, 9.2), (-4.0, 12.0), (-3.7, 15.0), (-3.0 + ln, 17.2 + br), (-1.5 + ln, 17.7 + br), (-2.0, 14.0),
+            (-2.4, 10.4), (-1.6, 8.0)]
+    T2 = T.__class__(T.cam); poly(T2, [H(*q) for q in _smooth(back, 2)], (1, 1, 1))
+    T.col[T2.m & T.m] = P['tel_w_sh']
+    T3 = T.__class__(T.cam); ell(T3, H(6.9 + b, 11.6), 1.1, 2.8, (1, 1, 1), -0.2)                  # belly rim light (crescent)
+    T.col[T3.m & T.m] = P['tel_w_hi']
+    T4 = T.__class__(T.cam); ell(T4, H(2.2 + b, 8.0), 5.2, 0.9, (1, 1, 1))                          # under-belly shadow
+    T.col[T4.m & T.m] = P['tel_w_sh']
+    bc = H(1.4 + b, 12.4)
+    stripe = band_mask(T, bc, 0.92, bow=0.55, width=4.6)
+    recolor(T, stripe, [(P['tel_w'], P['tel_b']), (P['tel_w_hi'], P['tel_b_hi']), (P['tel_w_sh'], P['tel_b_sh'])])
+    cap(T, H(2.6 + ln * 0.7, 14.5 + br * 0.5), H(4.7 + ln * 0.6, 14.6 + br * 0.5), 0.13, 0.1, P['tel_b_sh'])   # chest / belly fold
+    cap(T, H(-0.6, 9.6), H(-3.8, 10.2), 0.1, 0.1, P['tel_b_sh'])                                        # side fold over the waistband
+    # V-neck with chest hair, shoulder seam
+    poly(T, [H(0.2 + ln, 18.3 + br), H(2.6 + ln, 18.0 + br), H(1.6 + ln, 16.4 + br)], P['skin'])
+    for k in range(4):
+        dot(T, H(1.1 + ln + 0.35 * (k % 2), 17.6 + br - 0.35 * k), P['hair'], 0.13)
+    cap(T, H(0.2 + ln, 18.3 + br), H(1.6 + ln, 16.4 + br), 0.12, 0.12, P['tel_b_sh'])
+    cap(T, H(1.6 + ln, 16.4 + br), H(2.6 + ln, 18.0 + br), 0.12, 0.12, P['tel_b_sh'])
+    cap(T, H(3.3 + ln, 17.4 + br), H(3.9 + ln * 0.8, 16.1 + br), 0.08, 0.08, P['tel_w_sh'])
+    # hem rides up: a strip of belly over the waistband, navel, side crease
+    hem = [H(1.0 + b, 8.5), H(6.2 + b, 9.4), H(5.6 + b, 8.2), H(4.4 + b, 7.6), H(1.2, 7.6)]
+    poly(T, hem, P['skin'])
+    ell(T, H(4.4 + b, 8.5), 1.4, 0.4, P['skin_hi'])
+    dot(T, H(4.0 + b, 8.3), P['skin_sh'], 0.22)
+    cap(T, H(0.9 + b, 8.6), H(6.2 + b, 9.45), 0.1, 0.1, P['tel_b_sh'])                               # hem line
+    return bc
+
+
+def _pants_s3(A, P, hp_n, pose):
+    """waistband with a drawstring, knee bags and folds on the sweatpants"""
+    cap(A, H(-3.6, 8.0), H(4.6, 7.7), 0.42, 0.42, P['pants_sh'])
+    cap(A, H(2.4, 7.6), H(2.1, 6.5), 0.08, 0.08, P['lamp']); cap(A, H(2.8, 7.6), H(3.0, 6.6), 0.08, 0.08, P['lamp'])
+    d1 = _D(pose['nleg'][0]); k = (hp_n[0] + d1[0] * 4.2, hp_n[1] + d1[1] * 4.2)
+    ell(A, (k[0] + 0.5, k[1]), 1.2, 0.9, P['pants_hi'])                                              # baggy knee («коленки»)
+    for j in range(3):
+        cap(A, (k[0] - 1.0, k[1] + 0.9 + 0.7 * j), (k[0] + 0.6, k[1] + 1.2 + 0.7 * j), 0.07, 0.07, P['pants_sh'])
+
+
+def _forearm_s3(A, P, elbow, hand, watch=False):
+    """rolled-up sleeve: hairy forearm, a white rolled cuff at the elbow, «командирские» watch on the far wrist"""
+    cap(A, elbow, hand, 1.0, 0.95, P['skin'], P['skin_hi'], P['skin_sh'])
+    mx, my = (elbow[0] * 0.75 + hand[0] * 0.25), (elbow[1] * 0.75 + hand[1] * 0.25)
+    ell(A, (mx, my), 1.3, 0.75, P['tel_w'], math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) + math.pi / 2, P['tel_w_hi'], P['tel_w_sh'])
+    cap(A, (mx - 0.9 * math.cos(math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) + math.pi / 2), my - 0.9 * math.sin(math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) + math.pi / 2)),
+        (mx + 0.9 * math.cos(math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) + math.pi / 2), my + 0.9 * math.sin(math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) + math.pi / 2)), 0.2, 0.2, P['tel_b'])
+    for j in range(3):
+        u = 0.45 + 0.15 * j
+        dot(A, (elbow[0] + (hand[0] - elbow[0]) * u + 0.3 * (j % 2), elbow[1] + (hand[1] - elbow[1]) * u), P['hair'], 0.11)
+    if watch:
+        wx, wy = elbow[0] + (hand[0] - elbow[0]) * 0.86, elbow[1] + (hand[1] - elbow[1]) * 0.86
+        ell(A, (wx, wy), 0.75, 0.75, (60, 50, 40)); ell(A, (wx, wy), 0.45, 0.45, (230, 220, 180))
+        dot(A, (wx, wy), (170, 40, 40), 0.1)
+
+
+
 def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, cam, stubble=0.0):
     """3/4 head facing +x: egg skull, bald shiny top, thin horseshoe fringe + comb-over, bushy brows, red bulb nose,
     walrus moustache, jowls. F(x, h) maps head-local coords (x ~ -3..5, h ~ 17.5..24.8) to unit coords."""
@@ -349,8 +426,9 @@ def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, 
 
 def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', look=0.0, tint=None, belly_wob=0.0,
            breath=True, cold=0.0, wet=0.0, blink=True, hat=None, hand_n=None, hand_f=None, prop_n=None, prop_f=None,
-           lean=0.0, stubble=0.0):
-    """expr: normal | shout | angry | proud | smug | sly | blissful | shock | whisper | sad | squint
+           lean=0.0, stubble=0.0, body=None):
+    """body='s3' — the S03 sculpted torso, rolled sleeves, watch, pants folds (owner 29.11.2026).
+    expr: normal | shout | angry | proud | smug | sly | blissful | shock | whisper | sad | squint
     outfit: home (telnyashka) | towel (bare torso + towel) | street (ushanka + camo) | sheet (bedsheet) | robe
     tint: (r,g,b) multiplier (rusty after the radiator water); cold 0..1 bluish skin + icicles; look: eye shift.
     hand_n / hand_f: IK targets (unit coords, e.g. H(x, h)); prop_n / prop_f: callables(L, hand_point) drawn in the hand.
@@ -384,6 +462,10 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
     A = Layer(cam)
     tf = hand_f if hand_f is not None else H(pose['f'][0], pose['f'][1])
     ka, ea = _limb(A, sh_f, 0, 0, 3.9, 3.6, 1.45, 1.15, *tc, target=tf, bend=pose.get('bf', -1))
+    if body == 's3' and outfit == 'home':
+        s1 = band_mask(A, sh_f, 0.9, ang=math.atan2(ka[0] - sh_f[0], ka[1] - sh_f[1]) * -1)
+        recolor(A, s1, [(P['tel_w'], P['tel_b']), (P['tel_w_hi'], P['tel_b_hi']), (P['tel_w_sh'], P['tel_b_sh'])])
+        _forearm_s3(A, P, ka, ea, watch=True)
     ell(A, ea, 1.2, 1.12, P['skin'], 0, P['skin_hi'], P['skin_sh'])
     if prop_f: prop_f(A, ea)
     _merge(L, A)
@@ -392,6 +474,7 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
     ellt(A, H(0.2, 9.4), 3.7, 2.4, legc)
     kn, en = _limb(A, hp_n, *pose['nleg'], 4.2, 4.1, 1.85, 1.4, *legc)
     ellt(A, (en[0] + 0.9, en[1] + 0.35), 2.0, 0.9, footc)
+    if body == 's3' and outfit == 'home': _pants_s3(A, P, hp_n, pose)
     if outfit in ('home', 'street'):
         d1 = _D(pose['nleg'][0]); d2 = _D(pose['nleg'][1])
         o = hp_n; k = (o[0] + d1[0] * 4.2, o[1] + d1[1] * 4.2); e = (k[0] + d2[0] * 3.9, k[1] + d2[1] * 3.9)
@@ -404,9 +487,14 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
     # ---------------------------------------------------------------- torso
     bc = H(1.1 + wob * 0.3 + ln * 0.3, 12.6 + br * 0.5)
     T = Layer(cam)
-    ellt(T, bc, 5.3 + wob * 0.2, 5.4, tc)
-    ellt(T, H(0.1 + ln, 16.6 + br), 4.4, 3.0, tc)
-    if outfit == 'home':
+    if body == 's3' and outfit == 'home':
+        bc = _torso_s3(T, P, ln, br, wob)
+    else:
+        ellt(T, bc, 5.3 + wob * 0.2, 5.4, tc)
+        ellt(T, H(0.1 + ln, 16.6 + br), 4.4, 3.0, tc)
+    if outfit == 'home' and body == 's3':
+        pass
+    elif outfit == 'home':
         stripe = band_mask(T, bc, 0.95, bow=0.35, width=5.0)
         recolor(T, stripe, [(P['tel_w'], P['tel_b']), (P['tel_w_hi'], P['tel_b_hi']), (P['tel_w_sh'], P['tel_b_sh'])])
         ell(T, H(1.9 + wob * 0.3, 8.3), 3.9, 1.3, P['skin'], 0, P['skin_hi'], P['skin_sh'])      # belly peeks out
@@ -450,6 +538,7 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
     if outfit == 'home':
         s1 = band_mask(A, sh_n, 0.9, ang=math.atan2(kna[0] - sh_n[0], kna[1] - sh_n[1]) * -1)
         recolor(A, s1, [(P['tel_w'], P['tel_b']), (P['tel_w_hi'], P['tel_b_hi']), (P['tel_w_sh'], P['tel_b_sh'])])
+    if body == 's3' and outfit == 'home': _forearm_s3(A, P, kna, ena)
     ell(A, ena, 1.25, 1.18, P['skin'], 0, P['skin_hi'], P['skin_sh'])
     if prop_n: prop_n(A, ena)
     _merge(L, A)
