@@ -279,3 +279,57 @@ def shards(big, v, cx, cy, n=14, r=60, seed=3):
             big[y0:y0 + s, x0 + s // 2:x0 + s + s // 2] = c
             big[y0 + s // 2:y0 + s, x0:x0 + 2 * s] = c
             big[y0, x0 + s // 2] = (255, 255, 255)
+
+
+def shovel(L, hand, ang=-1.2, k=1.0):
+    """a snow shovel held like a rifle: wooden shaft + aluminium blade"""
+    hx, hy = hand
+    dx, dy = math.cos(ang), math.sin(ang)
+    a = (hx - dx * 3.0 * k, hy - dy * 3.0 * k); b = (hx + dx * 7.0 * k, hy + dy * 7.0 * k)
+    cap(L, a, b, 0.35 * k, 0.35 * k, WOOD[0], WOOD[1], WOOD[2])
+    nx, ny = -dy, dx
+    poly(L, [(b[0] + nx * 2.2 * k, b[1] + ny * 2.2 * k), (b[0] - nx * 2.2 * k, b[1] - ny * 2.2 * k),
+             (b[0] - nx * 2.0 * k + dx * 3.6 * k, b[1] - ny * 2.0 * k + dy * 3.6 * k),
+             (b[0] + nx * 2.0 * k + dx * 3.6 * k, b[1] + ny * 2.0 * k + dy * 3.6 * k)], (176, 186, 200))
+    cap(L, (b[0] + nx * 2.2 * k, b[1] + ny * 2.2 * k), (b[0] - nx * 2.2 * k, b[1] - ny * 2.2 * k), 0.25 * k, 0.25 * k, (130, 140, 156))
+
+
+def binoculars(L, hand, k=1.0):
+    hx, hy = hand
+    for s in (-1, 1):
+        cap(L, (hx + s * 0.8 * k, hy - 0.4 * k), (hx + s * 0.8 * k + 1.6 * k, hy - 0.5 * k), 0.7 * k, 0.75 * k, (40, 44, 50), (80, 86, 96), (20, 22, 26))
+        ell(L, (hx + s * 0.8 * k + 1.7 * k, hy - 0.5 * k), 0.55 * k, 0.6 * k, (120, 170, 220))
+
+
+def bath_hat(L, c, k=1.0, col=(214, 196, 160)):
+    """a felt sauna hat (банная шапка) — a cone with a wide brim"""
+    cx, cy = c
+    poly(L, [(cx - 2.4 * k, cy), (cx + 2.4 * k, cy), (cx + 0.6 * k, cy - 3.4 * k), (cx - 0.6 * k, cy - 3.4 * k)], col)
+    cap(L, (cx - 3.2 * k, cy), (cx + 3.2 * k, cy), 0.6 * k, 0.6 * k, tuple(int(v * 0.85) for v in col))
+    for j in range(3): dot(L, (cx - 1.0 * k + j * 1.0 * k, cy - 1.6 * k), tuple(int(v * 0.8) for v in col), 0.25 * k)
+
+
+def towel(L, c, k=1.0, col=(250, 250, 246), stripe=(220, 60, 80)):
+    """a bath towel wrapped around the shoulders"""
+    cx, cy = c
+    ell(L, (cx, cy), 5.0 * k, 3.6 * k, col, 0, (255, 255, 255), (210, 214, 224))
+    cap(L, (cx - 4.6 * k, cy + 1.6 * k), (cx + 4.6 * k, cy + 1.6 * k), 0.35 * k, 0.35 * k, stripe)
+
+
+def mitten(L, c, k=1.0, col=(255, 120, 180)):
+    cx, cy = c
+    ell(L, (cx, cy), 1.6 * k, 2.2 * k, col, 0.3, tuple(min(255, int(v * 1.2)) for v in col), tuple(int(v * 0.7) for v in col))
+    ell(L, (cx + 1.4 * k, cy - 0.6 * k), 0.6 * k, 0.9 * k, col, 0.8)
+    cap(L, (cx - 1.4 * k, cy + 1.8 * k), (cx + 1.2 * k, cy + 2.4 * k), 0.4 * k, 0.4 * k, (255, 255, 255))
+
+
+def husks(big, v, cx, cy, n=22, r=40, seed=9):
+    """sunflower seed husks scattered on the snow (Zina's signature)"""
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        ox, oy = v.opt(cx + rng.uniform(-r, r), cy + rng.uniform(-r * 0.35, r * 0.35))
+        s = max(2, int(2 * v.Z))
+        if 0 <= ox < big.shape[1] - 3 * s and 0 <= oy < big.shape[0] - 2 * s:
+            x0, y0 = int(ox), int(oy)
+            big[y0:y0 + s, x0:x0 + 2 * s] = (30, 28, 30)
+            big[y0, x0 + s] = (220, 220, 210)

@@ -36,6 +36,17 @@ BG = {
                    'light bulbs along the curtain, parquet floor with a rug; the floor area in the right-centre in front of the wardrobe is '
                    'completely empty (room for a Christmas tree), warm lamp light mixed with blue light from the window, cosy festive '
                    'mood, rich saturated colors.',
+    'dacha_out': 'A small Russian dacha (summer cottage) plot in deep winter snow at golden sunset: a cosy wooden cottage with a carved '
+                 'window frame and a porch with a few steps in the centre-left, a brick chimney with thick white smoke rising, warm yellow '
+                 'light in the window, a crooked wooden picket fence with a gate in the foreground right, snow-covered apple trees, '
+                 'a birdhouse on a pole, a buried garden bench, snowdrifts up to the window sills, a narrow path of footprints from '
+                 'the gate to the porch, a blank wooden sign on the gate post, pink-orange sky with long blue shadows, cosy and '
+                 'colourful, rich saturated colors.',
+    'dacha_in': 'Inside a tiny Russian dacha cottage in winter, warm and cosy: a big white Russian brick stove (печка) on the right with '
+                'an open fire glowing, a wooden table on the left with a shiny brass samovar, a plate of pickles and a few glass jars, '
+                'log walls with an old wall calendar and a cuckoo clock, a small window with frost and a snowy garden outside, '
+                'knitted rugs on a plank floor, bunches of dried herbs and a string of colourful light bulbs under the ceiling, '
+                'steam in the warm air, orange firelight, cosy festive mood, rich saturated colors; the floor in the middle is clear.',
 }
 
 
