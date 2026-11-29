@@ -184,7 +184,8 @@ def all_cars(t, dig_g=0.0, peek=True, gx=0.0, spin=0.0, gone=False, berm=0.0, ca
     if berm > 0:
         out.append(Act(lambda CH, v: VW.snow_wall(CH, v.cam(CAR_V[0], CAR_V[1] + 4, CU), h=berm, w=80), CAR_V[0], CAR_V[1] + 4))
     if cat:
-        top = CAT_TOP[1] - (44.0 * CU * berm * 0.98 if berm > 0 else 0) + (21.0 * CU - 22.6 * CU if berm > 0 else 0)
+        top_u = max(21.0, 44.0 * berm - 0.8) if berm > 0 else 21.0
+        top = CAR_V[1] + (4 if top_u > 21.0 else 0) - top_u * CU
         out.append(cat_act(CAT_TOP[0], top, CU * 0.42, t, cat_pose, near=0.5))
     return out
 
@@ -381,7 +382,7 @@ def r_v_hat(t, u):
         F.dot(L, (x + 0.4 * CU, y + 0.6 * CU), (190, 160, 70), 0.35 * CU)
         F.ell(L, (x + 6 * CU, y + 4.5 * CU), 12 * CU, 4 * CU, VW.SNOW[0], 0, VW.SNOW[1], VW.SNOW[2])
         F.outline(L); CH = Chars(); CH.add(L); CH.comp(big, light(v))
-    return frame(acts, CAR_V[0] - 150, 520, 1.6, t, par=(-8 + 6 * u, 0), fx_=fx_snow(t, extra=extra))
+    return frame(acts, CAR_V[0] - 175, 545, 2.1, t, par=(-8 + 6 * u, 0), dof_k=30, fx_=fx_snow(t, extra=extra))
 
 
 def r_zina2(t, u): return r_zina(t, u + 1.0, 'zina', 3.2)
@@ -416,7 +417,7 @@ SHOW = K.Show(EPI, 1, ['ГДЕ МАШИНА?!'], hook_t=(0.06, 2.7), hook_y=150,
                         (O.sticker('40 МИНУТ → 4 СЕКУНДЫ', fg=(255, 236, 120), size=54), T0['grader'] + 0.9, T0['lyuba'] + 1.2, 540, 1180),
                         (O.sticker('СИНЯЯ!', fg=(120, 190, 255), size=64), T0['cat_under'] + 0.6, T0['grader'], 540, 1120)],
               flashes=[TL.TWIST, T0['grader'] + 1.1], mosaics=[T0['dig'], T0['loop']],
-              cap_y={'hook': 1520, 'v_white': 1520, 'v_where': 1520, 'zina': 1420, 'lyuba': 1420, 'zina2': 1420, 'cat_btn': 1480,
+              cap_y={'v_hat': 820, 'hook': 1520, 'v_white': 1520, 'v_where': 1520, 'zina': 1420, 'lyuba': 1420, 'zina2': 1420, 'cat_btn': 1480,
                      'cat_drift': 1480, 'cat_yes': 1480, 'cat_under': 1480}, cap_default=1380)
 SHOW.badge = O.make_badge('ВАЛЕРА И КОТ • СЕЗОН 3')
 
