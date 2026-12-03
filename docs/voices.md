@@ -4,7 +4,7 @@
 Голос героя не меняется никогда: для сезона 2 берём `voice_id` отсюда; если статус `deleted` — `python3 engine/voices.py restore <slug> <char>`
 (клон из записанных реплик, занимает слот). Личные голоса владельца (NIKITA, NIKITA2, Cartman) не трогаем никогда.
 
-Обновлено: 2026-11-12 22:12.
+Обновлено: 2026-11-29 21:53.
 
 ## agent-dibs
 
@@ -78,13 +78,13 @@
 
 | Герой | char | voice_id | Статус | Реплик / серий | Голос |
 |---|---|---|---|---|---|
-| Fran (neon flamingo sign) | `fran` | `dadIF2xtWrmWMJgTn47F` | active | 4 / 1 | STILL 1986 — Fran (neon flamingo sign) |
-| Vince Velour | `vince` | `kVv0pQADO7gCW0VPlTsR` | library_or_premade | 10 / 1 | STILL 1986 — Vince Velour |
-| Rey (tow truck driver) | `rey` | `vRzW3mEGVjW5jXimKSf1` | library_or_premade | 3 / 1 | STILL 1986 — Rey (tow truck driver) |
-| Tiffany (box office, Gen Z) | `tiffany` | `hv8WzBOrsvuSUeIQGOCM` | library_or_premade | 0 / 0 | STILL 1986 — Tiffany (box office, Gen Z) |
-| Officer Diaz (marine patrol) | `diaz` | `KvaCHcJoMXfOzwtsULOZ` | library_or_premade | 0 / 0 | STILL 1986 — Officer Diaz (marine patrol) |
-| Gary (Vince's boss) | `gary` | `SDARFhQygpPvpLh7Ad1B` | library_or_premade | 0 / 0 | STILL 1986 — Gary (Vince's boss) |
-| ROOF-E (car assistant) | `roofe` | `weA4Q36twV5kwSaTEL0Q` | library_or_premade | 0 / 0 | STILL 1986 — ROOF-E (car assistant) |
+| Fran (neon flamingo sign) | `fran` | `dadIF2xtWrmWMJgTn47F` | active | 27 / 7 | STILL 1986 — Fran (neon flamingo sign) |
+| Vince Velour | `vince` | `kVv0pQADO7gCW0VPlTsR` | library_or_premade | 63 / 7 | STILL 1986 — Vince Velour |
+| ROOF-E (car assistant) | `roofe` | `weA4Q36twV5kwSaTEL0Q` | library_or_premade | 9 / 2 | STILL 1986 — ROOF-E (car assistant) |
+| Rey (tow truck driver) | `rey` | `vRzW3mEGVjW5jXimKSf1` | library_or_premade | 8 / 3 | STILL 1986 — Rey (tow truck driver) |
+| Tiffany (box office, Gen Z) | `tiffany` | `hv8WzBOrsvuSUeIQGOCM` | library_or_premade | 7 / 2 | STILL 1986 — Tiffany (box office, Gen Z) |
+| Gary (Vince's boss) | `gary` | `SDARFhQygpPvpLh7Ad1B` | library_or_premade | 6 / 2 | STILL 1986 — Gary (Vince's boss) |
+| Officer Diaz (marine patrol) | `diaz` | `KvaCHcJoMXfOzwtsULOZ` | library_or_premade | 3 / 2 | STILL 1986 — Officer Diaz (marine patrol) |
 
 ## sunny-palms-hoa
 
@@ -129,6 +129,7 @@
 | Герой | char | voice_id | Статус | Реплик / серий | Голос |
 |---|---|---|---|---|---|
 | Кощей из панельки — Кощей | `Кощей` | `jdVj8kVEH8bb83ryznli` | deleted 2026-11-12 | 0 / 0 | Кощей из панельки — Кощей |
+| Кощей из панельки — Домовой Кузьмич | `Домовой Кузьмич` | `LkhQGB8Q82s4UQOnplHh` | deleted 2026-11-29 | 0 / 0 | Кощей из панельки — Домовой Кузьмич |
 
 ## valera-i-kot
 
@@ -141,8 +142,8 @@
 | Кассирша Тамара | `tamara` | `EJfoq1w8EoRCsRnCWoOc` | active | 13 / 3 | valera-i-kot — Кассирша Тамара (restored) |
 | Семёныч | `semenych` | `wB7e2HF2LrmqM3QcPn0B` | active | 11 / 2 | valera-i-kot — Семёныч (restored) |
 | Баба Люба | `lyuba` | `bB7ZYDhHF7rhyK82vKpu` | active | 10 / 5 | valera-i-kot — Баба Люба (restored) |
+| Гена (сосед сверху) | `gena` | `swpegm3E4h1atXJf2i0e` | active | 4 / 2 | Валера и кот — Гена (сосед сверху) |
 | Колян | `kolyan` | `obfzPRwPXc0avd4LPuzH` | deleted 2026-10-12 | 10 / 2 | Валера и кот — Колян |
-| Гена (сосед сверху) | `gena` | `ZszdQcL5WjzUTdPEv3YN` | deleted 2026-11-01 | 4 / 2 | Валера и кот — Гена (сосед сверху) |
 | Автоответчик ЖЭКа | `robot` | `uQiZyJqZ7ePaB8bwME8n` | library_or_premade | 2 / 1 | Marusya G – Persuasive Outbound Caller |
 
 ## Защищённые (личные голоса владельца)

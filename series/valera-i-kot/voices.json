@@ -239,8 +239,11 @@
           "loud_sd": 5.4
         }
       },
-      "voice_id": "ZszdQcL5WjzUTdPEv3YN",
-      "voice": "Валера и кот — Гена (сосед сверху)"
+      "voice_id": "swpegm3E4h1atXJf2i0e",
+      "voice": "Валера и кот — Гена (сосед сверху)",
+      "previous_voice_ids": [
+        "ZszdQcL5WjzUTdPEv3YN"
+      ]
     }
   },
   "music": {},
