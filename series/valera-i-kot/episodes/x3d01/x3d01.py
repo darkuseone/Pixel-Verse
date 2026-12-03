@@ -131,15 +131,32 @@ def finish(big, t, bokeh=6, warm=0.08, dust=True):
     return big
 
 
-def shot(scene, keys, t, u, sprites, dyn=(), lamp_flicker=0.0, bokeh=4, warm=0.08):
-    cam = R.cam_at([(k[0], k[1], k[2], k[3]) for k in keys], u)
-    big, zb, c2 = R.render_hi(scene, cam, sprites, dyn=dyn)
+def shot(scene, cam, t, sprites, dyn=(), lamp_flicker=0.0, bokeh=4, warm=0.08, focus=None, dof=0.0, whip=0.0):
+    """cam: r3d.Cam (low res); sprites: list or fn(cam2) -> list (so a hand can be aimed at a 3D point through the camera);
+    focus/dof: depth of field (metres, strength); whip: whip-pan smear 0..1"""
+    c2 = R.scaled(cam)
+    spr = sprites(c2) if callable(sprites) else sprites
+    big, zb, _ = R.render_hi(scene, cam, spr, dyn=dyn)
+    if dof and focus: R.dof(big, zb, focus, dof)
     if lamp_flicker and (int(t * 17) % 7 == 0): big[:] = (big * 0.6).astype(np.uint8)
-    return finish(big, t, bokeh, warm)
+    finish(big, t, bokeh, warm)
+    if whip: R.whip(big, whip)
+    return big
 
 
-CAB_Z = -3.15                                    # depth of the middle of the cabin
-POS_V, POS_Z, POS_C = (-0.28, 0, -3.25), (0.32, 0, -3.55), (0.28, 0, -2.85)
+def whip_in(u, d=0.14):
+    return max(0.0, 1 - u / d) if u < d else 0.0
+
+
+def dist(cam, p):
+    return float(np.linalg.norm(np.array(p, np.float32) - cam.pos))
+
+
+CZM, ROOF = S3.CZM, S3.ROOF
+POS_V, POS_Z, POS_C = (-0.38, 0, -3.45), (0.42, 0, -3.8), (0.42, 0, -2.85)
+BELL = (0.79, 1.07, -2.7)                         # the yellow alarm button at the bottom of the panel (right wall)
+B9 = (0.79, 1.21, -2.64)                          # button «9»
+HATCH = (0.0, S3.CH, CZM)
 
 
 def cab_sprites(t, vpose='stand', vflip=False, zexpr='smug', valera_in=True, zlook=-0.5):
@@ -148,113 +165,164 @@ def cab_sprites(t, vpose='stand', vflip=False, zexpr='smug', valera_in=True, zlo
     return s
 
 
+def hand_to(c2, pos, world, pose, key='n', flip=False):
+    """pose with the near (or far) hand aimed at a 3D point"""
+    dx, dy = R.aim(c2, dict(pos=pos, ppm=42 * 25 / 1.75), world)
+    P = dict(F.VPOSE[pose] if isinstance(pose, str) else pose)
+    P[key] = ((-dx if flip else dx), dy)
+    return P
+
+
 # ================================================================ shots
-CC = (0.0, 1.15, -3.15)                          # cabin centre
-
-
-def wide(t0x=0.9, z=-0.4, y=1.5, fov=50):
-    return ((t0x, y, z), CC, fov)
-
-
 def r_hook(t, u):
-    """«Застряли! Между этажами!» — dollhouse cutaway of the cabin in the dark shaft; it jolts; the camera pushes in on Valera"""
-    jolt = 0.05 * math.sin(t * 60) * max(0, 1 - t / 0.6)
-    keys = [(0.0, (1.6, 2.1 + jolt, 2.2), (0.0, 1.2, -3.15), 50), (2.6, (0.5, 1.6 + jolt, -0.6), (-0.2, 1.4, -3.2), 46)]
+    """«Застряли! Между этажами!» — crane down the dark shaft onto the hanging cabin (dollhouse cutaway), it jolts; swoop into Valera"""
+    jolt = 0.06 * math.sin(t * 55) * max(0, 1 - u / 0.5)
+    keys = [(0.0, (1.9, 4.2, 2.6), (0.0, 1.0, CZM), 52), (1.2, (1.2, 2.4, 0.9), (-0.1, 1.2, CZM), 48),
+            (2.95, (0.35, 1.6, -1.15), (-0.3, 1.45, POS_V[2]), 42)]
+    cam = R.cine(keys, u, hand=0.015 + jolt, seed=1, roll=lambda tt: 4 * jolt * 10)
     pose = dict(F.VPOSE['shout'], n=(6.0 + 1.5 * math.sin(t * 18), 24.0))
-    return shot(cabin(0.7, None, 0.0, t), keys, t, u, cab_sprites(t, pose, zexpr='angry'), lamp_flicker=1.0)
+    return shot(cabin(0.7, None, 0.0, t), cam, t, cab_sprites(t, pose, zexpr='angry'), lamp_flicker=1.0,
+                focus=dist(cam, POS_V) if u > 2.0 else None, dof=0.8)
 
 
 def r_zina(t, u):
-    keys = [(0.0, (-0.1, 1.45, -1.3), (0.3, 1.35, -3.55), 46), (3.0, (-0.25, 1.4, -1.45), (0.3, 1.4, -3.55), 42)]
-    return shot(cabin(0.75, None, 0.0, t), keys, t, u, [zina(t, (0.3, 0, -3.55), 'angry', -0.6, flip=True, cu=True), cat(t, POS_C)])
+    """«У меня сериал через пять минут!» — a slow orbit round Zina, background soft"""
+    keys = [(0.0, (-0.3, 1.5, -1.6), (POS_Z[0], 1.4, POS_Z[2]), 40), (1.3, (0.05, 1.45, -1.45), (POS_Z[0], 1.42, POS_Z[2]), 38),
+            (2.6, (0.45, 1.4, -1.6), (POS_Z[0], 1.44, POS_Z[2]), 36)]
+    cam = R.cine(keys, u, hand=0.012, seed=2)
+    return shot(cabin(0.75, None, 0.0, t), cam, t, [zina(t, POS_Z, 'angry', -0.6, flip=True), cat(t, POS_C)], focus=dist(cam, POS_Z), dof=1.0)
 
 
 def r_bell(t, u):
-    """«Без паники! Двадцать лет в армии!» — Valera jabs the alarm button; the camera arcs round him to the panel"""
-    keys = [(0.0, (-0.6, 1.45, -0.9), (0.3, 1.3, -2.8), 52), (2.9, (-0.2, 1.4, -1.3), (0.45, 1.25, -2.75), 46)]
-    jab = abs(math.sin(t * 9))
-    pose = dict(F.VPOSE['point'], n=(8.0 + 2.5 * jab, 15.5))
+    """«Без паники! Двадцать лет в армии!» — over Valera's shoulder the camera arcs to the panel; his finger jabs the ALARM button"""
+    vp = (0.32, 0, -3.0)
+    keys = [(0.0, (-0.55, 1.75, -1.5), (0.55, 1.25, -2.85), 48), (1.8, (-0.15, 1.55, -1.75), (0.7, 1.2, -2.75), 42),
+            (3.7, (0.25, 1.35, -1.9), (0.78, 1.12, -2.7), 36)]
+    cam = R.cine(keys, u, hand=0.01, seed=3)
+    jab = 0.06 * abs(math.sin(t * 9))
     lit = 9 if int(t * 6) % 2 else None
-    return shot(cabin(0.8, lit, 0.0, t), keys, t, u, [valera(t, (0.0, 0, -3.0), pose, False, base=(0.9, 0.0)), cat(t, POS_C)])
+
+    def spr(c2):
+        tgt = (BELL[0] - 0.02 - jab, BELL[1], BELL[2])
+        return [valera(t, vp, hand_to(c2, vp, tgt, 'point'), False, base=(0.9, 0.0)), cat(t, POS_C)]
+    return shot(cabin(0.8, lit, 0.0, t), cam, t, spr, whip=whip_in(u), focus=dist(cam, BELL), dof=0.7)
 
 
 def r_speaker(t, u, k=1.0):
-    """the dispatcher speaks through the speaker grille (equaliser lit); slow push-in"""
+    """insert: the dispatcher speaks through the speaker grille (equaliser lit); slow push with a slight Dutch tilt"""
     lvl = min(1.0, mouth('nina', t, 2.2))
-    keys = [(0.0, (-0.2, 1.62, -2.0), (0.62, 1.6, -2.7), 46), (2.7, (0.05, 1.62, -2.3), (0.62, 1.62, -2.7), 38)]
-    return shot(cabin(0.8, None, max(0.05, lvl), t), keys, t, u, [])
+    sp = (0.8, 1.62, -2.7)
+    keys = [(0.0, (-0.05, 1.7, -2.05), sp, 44), (2.7, (0.25, 1.64, -2.35), sp, 32)]
+    cam = R.cine(keys, u, hand=0.006, seed=4, roll=-6 if k > 1 else 5)
+    return shot(cabin(0.8, None, max(0.05, lvl), t), cam, t, [], focus=dist(cam, sp), dof=1.2)
 
 
 def r_v_shout(t, u):
-    keys = [(0.0, (0.35, 1.55, -1.45), (-0.25, 1.65, -3.25), 44), (1.5, (0.3, 1.6, -1.6), (-0.25, 1.7, -3.25), 40)]
-    return shot(cabin(0.8, None, 0.0, t), keys, t, u, [valera(t, POS_V, 'fist', False, base=(0.9, 0.0), cu=True)])
+    """«Сколько ждать?!» — a fast low-angle punch-in on Valera, Dutch angle"""
+    keys = [(0.0, (0.55, 1.05, -1.3), (POS_V[0], 1.6, POS_V[2]), 50), (1.4, (0.25, 1.25, -2.15), (POS_V[0], 1.62, POS_V[2]), 44)]
+    cam = R.cine(keys, u, hand=0.02, seed=5, roll=-8)
+    return shot(cabin(0.8, None, 0.0, t), cam, t, [valera(t, POS_V, 'fist', False, base=(0.9, 0.0)), zina(t, POS_Z, 'angry', -0.6, flip=True)],
+                whip=whip_in(u), focus=dist(cam, POS_V), dof=1.0)
 
 
 def r_hatch(t, u):
-    """«Операция "Люк"!» — low angle from outside the cut-away cabin: Valera pushes the ceiling hatch open"""
-    up = sm((u - 1.1) / 0.5)
-    keys = [(0.0, (0.6, 0.35, -0.7), (-0.05, 1.8, -3.2), 60), (3.0, (0.3, 0.45, -1.0), (-0.05, 1.9, -3.2), 56)]
-    pose = dict(F.VPOSE['overhead'], n=(1.5, 28.5 + 2 * up), f=(-0.5, 28.0 + 2 * up))
-    return shot(cabin(0.8, None, 0.0, t), keys, t, u, [valera(t, (-0.05, 0.05 * up, -3.0), pose, False, base=(0.3, 0.8)), cat(t, POS_C)])
+    """«Операция "Люк"! Эвакуирую гражданских!» — a crane up from the floor following his arms to the ceiling hatch;
+    the camera stays outside the cutaway so the whole cabin is in frame (real proportions: 1.75 m man, 2.4 m cabin)"""
+    vp = (0.0, 0.06 * sm((u - 0.9) / 0.4), CZM + 0.25)
+    keys = [(0.0, (0.9, 0.5, 0.3), (0.0, 1.0, CZM), 54), (1.6, (0.7, 1.4, 0.2), (0.0, 1.6, CZM), 52),
+            (3.0, (0.5, 2.3, -0.2), (0.0, 2.1, CZM), 50)]
+    cam = R.cine(keys, u, hand=0.012, seed=6)
+    up = sm((u - 1.2) / 0.5)
+
+    def spr(c2):
+        tgt = (HATCH[0] + 0.12, HATCH[1] - 0.02 + 0.1 * up, HATCH[2] + 0.1)
+        P = hand_to(c2, vp, tgt, 'overhead')
+        P = hand_to(c2, vp, (tgt[0] - 0.25, tgt[1], tgt[2]), P, key='f')
+        return [valera(t, vp, P, False, base=(0.3, 0.8)), zina(t, POS_Z, 'stunned', -0.3, flip=True), cat(t, POS_C)]
+    return shot(cabin(0.8, None, 0.0, t), cam, t, spr)
 
 
 def r_cat(t, u):
-    keys = [(0.0, (0.35, 0.55, -1.6), (0.28, 0.45, -2.85), 40), (2.4, (0.25, 0.5, -1.8), (0.28, 0.45, -2.85), 36)]
-    return shot(cabin(0.8, None, 0.0, t), keys, t, u, [cat(t, POS_C, cu=True)])
+    """«Так точно. Герой.» — the cat on the floor; behind it Valera's legs dangle as he climbs out"""
+    keys = [(0.0, (0.75, 0.5, -1.75), (POS_C[0], 0.42, POS_C[2]), 40), (2.4, (0.55, 0.48, -1.95), (POS_C[0], 0.45, POS_C[2]), 34)]
+    cam = R.cine(keys, u, hand=0.008, seed=7)
+    lift = 0.8 + 0.6 * sm(u / 2.0)
+    return shot(cabin(0.8, None, 0.0, t), cam, t, [cat(t, POS_C), valera(t, (0.0, lift, CZM + 0.25), 'overhead', False, base=(0.3, 0.8))],
+                focus=dist(cam, POS_C), dof=1.3)
 
 
 def r_roof(t, u, dur=0.6):
-    """Valera's head and torso pop out of the hatch into the dark shaft"""
+    """the shaft: the camera dives down from above as Valera's head and shoulders pop out of the hatch"""
     up = sm(u / 0.5)
-    sp = valera(t, (0.0, 2.22 - 1.15 + 0.4 * up, -3.15), 'proud', False, base=(0.6, 0.3), cut_y=2.23)
-    keys = [(0.0, (1.3, 3.6, 0.6), (0.1, 2.6, -3.15), 52), (dur, (1.1, 3.5, 0.3), (0.1, 2.65, -3.15), 50)]
-    return shot(SHAFT, keys, t, u, [sp], dyn=S3.cabin_outside(0.0), warm=-0.05)
+    vp = (0.0, ROOF - 1.15 + 0.45 * up, CZM + 0.28)
+    keys = [(0.0, (1.0, ROOF + 2.6, -1.0), (0.0, ROOF + 0.3, CZM), 52), (dur, (0.9, ROOF + 1.3, -0.9), (0.0, ROOF + 0.4, CZM), 50)]
+    cam = R.cine(keys, u, hand=0.01, seed=8)
+    sp = valera(t, vp, 'proud', False, base=(0.6, 0.3), cut_y=ROOF + 0.01)
+    return shot(SHAFT, cam, t, [sp], dyn=S3.cabin_outside(0.0), warm=-0.05)
 
 
 def r_gena(t, u):
-    """TWIST: the lobby — the doors slide open from outside, Gena walks in, indicator «1» above the doorway; the camera cranes round"""
+    """TWIST: «vertigo» (dolly zoom) on Zina as the doors slide open from the lobby — the world stretches; then Gena walks in"""
     op = sm(u / 0.6)
-    keys = [(0.0, (-1.6, 1.8, 2.7), (0.0, 1.2, -2.6), 56), (4.2, (-0.6, 1.6, 2.2), (0.0, 1.25, -2.8), 50)]
-    gz = lerp(0.8, -1.6, sm(u / 3.0))
-    spr = [gena(t, (lerp(1.4, 0.6, sm(u / 3.0)), 0, gz), F.VPOSE['overhead'] if 1.0 < u < 2.6 else F.vwalk(t, 7.0, 0.4), flip=True),
-           zina(t, POS_Z, 'stunned', 0.5), cat(t, POS_C)]
-    return shot(LOBBY, keys, t, u, spr, dyn=S3.door_leaves(op), bokeh=6)
+    if u < 1.3:
+        cam = R.dolly_zoom((POS_Z[0], 1.35, POS_Z[2]), (-0.25, 0.08, 1.0), 26, 62, 6.0, u / 1.3)
+    else:
+        keys = [(1.3, (-1.6, 1.6, 2.0), (0.0, 1.2, -2.8), 62), (4.3, (-0.6, 1.5, 2.4), (0.1, 1.25, -2.8), 50)]
+        cam = R.cine(keys, u, hand=0.012, seed=9)
+    gz = lerp(0.9, -1.6, sm((u - 1.2) / 2.4))
+    gx = lerp(1.5, 0.6, sm((u - 1.2) / 2.4))
+    spr = [zina(t, POS_Z, 'stunned', 0.5), cat(t, POS_C)]
+    if u > 1.1: spr.insert(0, gena(t, (gx, 0, gz), F.VPOSE['overhead'] if 2.2 < u < 3.4 else F.vwalk(t, 7.0, 0.4), flip=True))
+    return shot(LOBBY, cam, t, spr, dyn=S3.door_leaves(op), bokeh=6, whip=whip_in(u))
 
 
 def r_zina_up(t, u):
-    """«Валера. Мы на первом.» — Zina looks up at the open hatch; the camera tilts up after her gaze"""
-    keys = [(0.0, (0.1, 1.35, -0.9), (0.3, 1.35, -3.55), 46), (2.3, (0.0, 1.2, -1.1), (0.1, 1.9, -3.3), 54)]
-    return shot(cabin(0.85, 1, 0.0, t), keys, t, u, [zina(t, (0.3, 0, -3.55), 'smug', 0.0, flip=True, cu=True), cat(t, POS_C)])
+    """«Валера. Мы на первом.» — Zina, then the camera tilts up her gaze to the open hatch (Valera's boots dangle in it)"""
+    keys = [(0.0, (0.15, 1.4, -1.6), (POS_Z[0], 1.38, POS_Z[2]), 40), (1.2, (0.05, 1.25, -1.75), (0.2, 1.7, -3.5), 46),
+            (2.3, (0.0, 1.1, -1.9), (0.0, 2.25, CZM), 52)]
+    cam = R.cine(keys, u, hand=0.01, seed=10)
+    return shot(cabin(0.85, 1, 0.0, t), cam, t, [zina(t, POS_Z, 'smug', 0.0, flip=True), cat(t, POS_C)], focus=dist(cam, POS_Z), dof=0.6)
 
 
 def r_v_roof(t, u):
-    """«Отставить! Я… проверяю шахту!» — Valera on the cabin roof, saluting with dignity"""
-    sp = valera(t, (0.0, 2.22, -3.0), 'salute' if u > 1.2 else 'stand', False, base=(0.6, 0.4)); sp['eps'] = 0.7
-    keys = [(0.0, (1.2, 3.4, 0.4), (0.2, 3.0, -3.1), 48), (3.0, (0.8, 3.3, -0.4), (0.2, 3.05, -3.1), 44)]
-    return shot(SHAFT, keys, t, u, [sp], dyn=S3.cabin_outside(0.0), warm=-0.05)
+    """«Отставить! Я… проверяю шахту!» — Valera standing on the cabin roof; a heroic low-angle orbit round him"""
+    vp = (0.0, ROOF, CZM + 0.3)
+    keys = [(0.0, (1.3, ROOF + 0.6, 0.0), (0.0, ROOF + 1.1, CZM), 50), (1.5, (0.2, ROOF + 0.4, 0.3), (0.0, ROOF + 1.15, CZM), 48),
+            (3.0, (-1.0, ROOF + 0.7, 0.0), (0.0, ROOF + 1.1, CZM), 46)]
+    cam = R.cine(keys, u, hand=0.01, seed=11)
+    sp = valera(t, vp, 'salute' if u > 1.2 else 'proud', False, base=(0.6, 0.4)); sp['eps'] = 0.7
+    return shot(SHAFT, cam, t, [sp], dyn=S3.cabin_outside(0.0), warm=-0.05, focus=dist(cam, vp), dof=0.7)
 
 
 def r_gena_press(t, u):
-    """«Ну проверь! Мне на девятый!» — Gena in the cabin presses 9; the doors slide shut on the camera"""
-    cl = sm((u - 1.6) / 0.5)
-    keys = [(0.0, (0.9, 1.5, 0.9), (0.0, 1.25, -3.0), 50), (2.4, (0.2, 1.45, -0.2), (0.0, 1.25, -3.0), 46)]
-    spr = [gena(t, (0.05, 0, -2.85), dict(F.VPOSE['point'], n=(9.0, 15.0)), flip=False), zina(t, POS_Z, 'smug', 0.3), cat(t, POS_C)]
-    return shot(LOBBY, keys, t, u, spr, dyn=S3.door_leaves(1 - cl), bokeh=6)
+    """«Ну проверь! Мне на девятый!» — inside the cabin over Gena's shoulder: his finger lands on «9», the doors slide shut"""
+    cl = sm((u - 1.5) / 0.6)
+    gp = (0.35, 0, -2.95)
+    keys = [(0.0, (-0.75, 1.75, -0.9), (0.5, 1.35, -2.85), 50), (2.4, (-0.45, 1.6, -1.25), (0.7, 1.25, -2.7), 42)]
+    cam = R.cine(keys, u, hand=0.01, seed=12)
+
+    def spr(c2):
+        P = hand_to(c2, gp, (B9[0] - 0.02, B9[1], B9[2]), dict(F.VPOSE['point']))
+        return [gena(t, gp, P, flip=False), zina(t, POS_Z, 'smug', 0.3), cat(t, POS_C)]
+    return shot(cabin(0.85, 9 if u > 0.9 else None, 0.0, t), cam, t, spr, focus=dist(cam, B9), dof=0.6)
 
 
 def r_rush(t, u):
-    """the cabin rushes up the shaft with Valera on the roof, floor numbers fly past; the camera chases it from the side"""
-    y = 9.0 * sm(u / 2.4) ** 1.4
-    sp = valera(t, (0.0, y + 2.22, -3.0), 'shout', False, base=(0.4, 0.8)); sp['eps'] = 0.7
-    cy = y * 0.9 + 2.6
-    keys = [(0.0, (1.2, cy + 0.8, 0.6), (0.1, y + 2.6, -3.15), 56)]
-    return shot(SHAFT, keys, t, 0.0, [sp], dyn=S3.cabin_outside(y), warm=-0.05)
+    """the camera waits at floor 3 in the shaft; the cabin with Valera on the roof rushes up past the lens; whip at the end"""
+    y = 9.5 * sm(u / 2.3) ** 1.6
+    vp = (0.0, y + ROOF, CZM + 0.3)
+    sp = valera(t, vp, 'shout', False, base=(0.4, 0.8)); sp['eps'] = 0.7
+    cy = 2 * S3.FLOOR_H + 1.2 + min(y, 7.0) * 0.55
+    keys = [(0.0, (1.0, cy, -0.6), (0.0, y + ROOF + 1.0, CZM), 58)]
+    cam = R.cine(keys, 0.0, hand=0.02 + 0.03 * sm(u / 1.5), seed=13, roll=lambda tt: 6 * math.sin(tt * 3))
+    return shot(SHAFT, cam, t, [sp], dyn=S3.cabin_outside(y), warm=-0.05, whip=max(0.0, (u - 2.1) / 0.3) * 0.8)
 
 
 def r_cat_end(t, u):
-    """«Лифт. Поехал.» — inside the cabin, the cat looks into the camera; the light trembles; CUT"""
-    keys = [(0.0, (0.35, 0.55, -1.55), (0.28, 0.45, -2.85), 40), (2.1, (0.3, 0.52, -1.75), (0.28, 0.45, -2.85), 36)]
-    return shot(cabin(0.9, 9, 0.0, t), keys, t, u, [cat(t, POS_C, cu=True)], lamp_flicker=0.0)
+    """«Лифт. Поехал.» — inside the speeding cabin: the cat looks into the lens, the cabin shudders; CUT"""
+    keys = [(0.0, (0.7, 0.5, -1.65), (POS_C[0], 0.45, POS_C[2]), 40), (2.1, (0.6, 0.5, -1.85), (POS_C[0], 0.47, POS_C[2]), 34)]
+    cam = R.cine(keys, u, hand=0.02, seed=14, roll=lambda tt: 2 * math.sin(tt * 31))
+    return shot(cabin(0.9, 9, 0.0, t), cam, t, [cat(t, POS_C)], focus=dist(cam, POS_C), dof=1.3)
 
 
 SHOT = dict(hook=r_hook, zina=r_zina, bell=r_bell, speaker=r_speaker, v_shout=r_v_shout, speaker2=r_speaker, hatch=r_hatch, cat=r_cat,

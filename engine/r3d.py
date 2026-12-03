@@ -331,3 +331,88 @@ def cam_at(keys, t, W=540, H=960):
         u = smooth((t - k0[0]) / max(1e-6, k1[0] - k0[0]))
     L = lambda a, b: tuple(x + (y - x) * u for x, y in zip(a, b))
     return Cam(L(k0[1], k1[1]), L(k0[2], k1[2]), k0[3] + (k1[3] - k0[3]) * u, W, H)
+
+
+# ======================================================================= cinematography (owner 03.12.2026: «more cinematic, livelier»)
+def _cr(p0, p1, p2, p3, u):
+    """Catmull-Rom between p1 and p2"""
+    return tuple(0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u ** 3)
+                 for a, b, c, d in zip(p0, p1, p2, p3))
+
+
+def _noise(t, seed, f):
+    return (math.sin(t * f * 1.0 + seed) * 0.6 + math.sin(t * f * 2.3 + seed * 1.7) * 0.3 + math.sin(t * f * 5.1 + seed * 2.9) * 0.1)
+
+
+def cine(keys, t, W=540, H=960, hand=0.0, seed=1, roll=0.0, ease=True):
+    """keys = [(t, pos, target, fov), ...] (3+ keys → a smooth curved path through all of them, arcs and cranes);
+    ease: slow-in/slow-out over the whole move; hand: handheld amplitude (metres) — organic breathing drift;
+    roll: Dutch-angle in degrees (can be a function of t)."""
+    T0, T1 = keys[0][0], keys[-1][0]
+    if len(keys) == 1 or T1 <= T0:
+        pos, tgt, fov = keys[0][1], keys[0][2], keys[0][3]
+    else:
+        u = min(1.0, max(0.0, (t - T0) / (T1 - T0)))
+        if ease: u = smooth(u) * 0.75 + u * 0.25
+        tt = T0 + u * (T1 - T0)
+        i = max(j for j in range(len(keys) - 1) if keys[j][0] <= tt + 1e-9)
+        i = min(i, len(keys) - 2)
+        a = (tt - keys[i][0]) / max(1e-6, keys[i + 1][0] - keys[i][0])
+        g = lambda k, j: keys[min(max(j, 0), len(keys) - 1)][k]
+        pos = _cr(g(1, i - 1), g(1, i), g(1, i + 1), g(1, i + 2), a)
+        tgt = _cr(g(2, i - 1), g(2, i), g(2, i + 1), g(2, i + 2), a)
+        fov = g(3, i) + (g(3, i + 1) - g(3, i)) * a
+    if hand:
+        pos = (pos[0] + hand * _noise(t, seed, 1.3), pos[1] + hand * 0.7 * _noise(t, seed + 3, 1.1), pos[2] + hand * 0.5 * _noise(t, seed + 7, 0.9))
+        tgt = (tgt[0] + hand * 0.6 * _noise(t, seed + 11, 1.7), tgt[1] + hand * 0.5 * _noise(t, seed + 13, 1.5), tgt[2])
+    r = roll(t) if callable(roll) else roll
+    return Cam(pos, tgt, fov, W, H, roll=math.radians(r))
+
+
+def dolly_zoom(subject, direction, fov0, fov1, dist0, u, target=None, W=540, H=960, up=0.0):
+    """«Vertigo» shot: the camera slides along `direction` away from / towards `subject` while the fov changes so the subject keeps
+    its size and the background stretches. dist = dist0 * tan(fov0/2) / tan(fov/2)."""
+    fov = fov0 + (fov1 - fov0) * smooth(u)
+    d = dist0 * math.tan(math.radians(fov0) / 2) / math.tan(math.radians(fov) / 2)
+    dv = np.array(direction, np.float32); dv /= np.linalg.norm(dv)
+    pos = tuple(np.array(subject, np.float32) + dv * d + np.array((0, up, 0), np.float32))
+    return Cam(pos, target or subject, fov, W, H)
+
+
+def dof(big, zb, focus, strength=1.0, near_ok=0.35, rmax=9):
+    """depth of field from the (upscaled) inverse-depth buffer: pixels far from the focus distance blur (two blur levels)"""
+    from PIL import Image, ImageFilter
+    z = np.where(zb > 0, 1 / np.maximum(zb, 1e-6), 50.0)
+    d = np.abs(np.log(z / focus))                           # in «stops»: 0 = sharp
+    k = np.clip((d - near_ok) * 1.2 * strength, 0, 1)[..., None]
+    if k.max() < 0.02: return big
+    im = Image.fromarray(big)
+    b1 = np.asarray(im.filter(ImageFilter.GaussianBlur(rmax * 0.4)), np.float32)
+    b2 = np.asarray(im.filter(ImageFilter.GaussianBlur(rmax)), np.float32)
+    f = big.astype(np.float32)
+    k1 = np.clip(k * 2, 0, 1); k2 = np.clip(k * 2 - 1, 0, 1)
+    out = f * (1 - k1) + b1 * k1
+    out = out * (1 - k2) + b2 * k2
+    big[:] = np.clip(out, 0, 255).astype(np.uint8)
+    return big
+
+
+def whip(big, k, dx=1):
+    """whip-pan smear: horizontal motion blur of strength k (0..1) — at shot changes"""
+    if k <= 0.01: return big
+    n = int(4 + 40 * k)
+    f = big.astype(np.float32); acc = f.copy()
+    for i in range(1, 8):
+        acc += np.roll(f, dx * int(n * i / 7), axis=1)
+    big[:] = np.clip(acc / 8, 0, 255).astype(np.uint8)
+    return big
+
+
+def aim(cam2, sp, world, unit=42.0):
+    """rig-unit offset (x, h) from a billboard's feet to where `world` point appears on screen — so a hero's hand lands exactly on a
+    3D button / handle (the billboard is flat, so its hand must be aimed in screen space). cam2: the hi-res camera."""
+    P = cam2.project(cam2.view(np.array([sp['pos'], world], np.float32)))
+    z = float(cam2.view(np.array(sp['pos'], np.float32))[2])
+    k = cam2.f / z / sp['ppm']                                 # screen px per sprite px
+    dx, dy = (P[1, 0] - P[0, 0]) / k / unit, (P[0, 1] - P[1, 1]) / k / unit
+    return dx, dy

@@ -12,6 +12,9 @@ from props import rusigns as RS
 TEX = pathlib.Path(__file__).resolve().parents[2] / 'tex'
 INK, RED, BLUE, PAPER = (34, 30, 30), (186, 30, 34), (40, 60, 150), (244, 238, 220)
 FLOOR_H = 2.8
+CX, CZ0, CZ1, CH = 0.8, -4.15, -2.45, 2.4      # cabin half-width, back/front, height (03.12: roomier, the heroes keep real size)
+ROOF = CH + 0.07
+CZM = (CZ0 + CZ1) / 2
 
 
 def tex(name, size=96, colors=None):
@@ -122,16 +125,16 @@ RUBBER = np.array(Image.new('RGB', (8, 8), (54, 50, 50)))
 
 def cabin_interior(sc, y=0.0, lamp_on=1.0, lit=None, speaker=0.0, t=0.0, hatch_open=False, add=True):
     """cabin seen from the open front (cutaway): back, side walls, floor, ceiling + panel, speaker, rules sign, graffiti"""
-    x0, x1, z0, z1, h = -0.62, 0.62, -3.85, -2.45, 2.15
+    x0, x1, z0, z1, h = -CX, CX, CZ0, CZ1, CH
     R.box(sc, x0, y, z0, x1, y + h, z1, (210, 200, 190), inside=True, faces='BLRTD',
           tex={'B': LIFT_TEX, 'L': LIFT_TEX, 'R': LIFT_TEX, 'D': RUBBER}, cols={'T': (120, 96, 70)},
-          tile={'B': (0.62, h), 'L': (0.7, h), 'R': (0.7, h), 'D': (0.5, 0.5)})
-    R.decal(sc, (0, y + h - 0.01, (z0 + z1) / 2 - 0.25), (0, -1, 0), 0.5, 0.25, t_lamp(lamp_on), up=(0, 0, -1))
-    R.decal(sc, (0, y + h - 0.01, (z0 + z1) / 2 + 0.3), (0, -1, 0), 0.45, 0.45, t_hatch(), up=(0, 0, -1))
+          tile={'B': (0.8, h), 'L': (0.85, h), 'R': (0.85, h), 'D': (0.5, 0.5)})
+    R.decal(sc, (0, y + h - 0.01, CZM - 0.5), (0, -1, 0), 0.5, 0.25, t_lamp(lamp_on), up=(0, 0, -1))
+    R.decal(sc, (0, y + h - 0.01, CZM), (0, -1, 0), 0.6, 0.6, t_hatch(), up=(0, 0, -1))
     R.decal(sc, (x1, y + 1.25, z1 - 0.25), (-1, 0, 0), 0.18, 0.45, t_panel(lit))
     R.decal(sc, (x1, y + 1.62, z1 - 0.25), (-1, 0, 0), 0.18, 0.12, t_speaker(speaker, t))
     R.decal(sc, (x1, y + 1.82, z1 - 0.25), (-1, 0, 0), 0.24, 0.07, plate(40, 12, ['ДИСПЕТЧЕР'], bg=(250, 236, 120), colors=[INK], border=INK, pad=1))
-    R.decal(sc, (0.15, y + 1.45, z0), (0, 0, 1), 0.62, 0.42,
+    R.decal(sc, (0.25, y + 1.45, z0), (0, 0, 1), 0.62, 0.42,
             plate(62, 42, ['ПРАВИЛА ЛИФТА', '1. НАЖМИТЕ', 'КНОПКУ ЭТАЖА', '2. ЖДИТЕ'], bg=PAPER, colors=[RED, INK, INK, INK],
                   weights=[1, 0.8, 0.8, 0.6], border=(120, 110, 90), pad=2))
     R.decal(sc, (x0, y + 1.35, z0 + 0.55), (1, 0, 0), 0.6, 0.18, plate(60, 16, ['ЗДЕСЬ БЫЛ ГЕНА'], bg=(110, 80, 56), colors=[(250, 240, 180)],
@@ -196,16 +199,17 @@ def cabin_scene(lamp_on=1.0, lit=None, speaker=0.0, t=0.0):
     sc = R.Scene(sky=(14, 12, 16))
     sc.fog = (np.array((20, 18, 24), np.float32), 7.0, 18.0)
     cabin_interior(sc, lamp_on=lamp_on, lit=lit, speaker=speaker, t=t)
-    R.box(sc, -1.6, -4, -4.6, 1.6, 8, 0.5, (150, 150, 150), inside=True, faces='BLR', tex={'B': SHAFT_TEX, 'L': SHAFT_TEX, 'R': SHAFT_TEX},
+    R.box(sc, -1.8, -4, -4.9, 1.8, 8, 0.5, (150, 150, 150), inside=True, faces='BLR', tex={'B': SHAFT_TEX, 'L': SHAFT_TEX, 'R': SHAFT_TEX},
           tile=(0.9, 0.9))
-    for (a, b, y0, y1) in ((-0.7, -0.62, -0.1, 2.25), (0.62, 0.7, -0.1, 2.25), (-0.7, 0.7, 2.15, 2.25), (-0.7, 0.7, -0.12, 0.0)):
-        R.box(sc, a, y0, -2.45, b, y1, -2.4, (150, 150, 140))
-    R.box(sc, -0.66, -0.12, -3.9, 0.66, -0.02, -2.42, (90, 90, 92), faces='F')
-    for x in (-0.12, 0.0, 0.12): R.box(sc, x, 2.25, -3.17, x + 0.025, 9.0, -3.13, (40, 40, 44))
-    for x in (-1.5, 1.4): R.box(sc, x, -4, -3.2, x + 0.05, 8, -3.1, (110, 114, 120))
+    e = CX + 0.08
+    for (a, b, y0, y1) in ((-e, -CX, -0.1, ROOF), (CX, e, -0.1, ROOF), (-e, e, CH, ROOF), (-e, e, -0.12, 0.0)):
+        R.box(sc, a, y0, CZ1, b, y1, CZ1 + 0.05, (150, 150, 140))
+    R.box(sc, -CX - 0.04, -0.12, CZ0 - 0.05, CX + 0.04, -0.02, CZ1 + 0.03, (90, 90, 92), faces='F')
+    for x in (-0.12, 0.0, 0.12): R.box(sc, x, ROOF, CZ0 + 0.1, x + 0.025, 9.0, CZ0 + 0.14, (40, 40, 44))
+    for x in (-1.7, 1.6): R.box(sc, x, -4, CZM - 0.05, x + 0.05, 8, CZM + 0.05, (110, 114, 120))
     for n in (0, 1):
-        R.decal(sc, (-1.6, 1.7 + n * FLOOR_H, -1.0), (1, 0, 0), 0.5, 0.5, plate(30, 30, [str(n + 1)], bg=(200, 200, 190), colors=[RED], border=None, pad=2))
-    sc.lights.append(((0, 2.0, -3.1), (1.0, 0.92, 0.75), 3.2, 0.9 * lamp_on + 0.1))
+        R.decal(sc, (-1.8, 1.7 + n * FLOOR_H, -1.0), (1, 0, 0), 0.5, 0.5, plate(30, 30, [str(n + 1)], bg=(200, 200, 190), colors=[RED], border=None, pad=2))
+    sc.lights.append(((0, 2.2, CZM), (1.0, 0.92, 0.75), 3.4, 0.9 * lamp_on + 0.1))
     sc.amb = 0.42 + 0.25 * lamp_on
     return sc
 
@@ -213,11 +217,11 @@ def cabin_scene(lamp_on=1.0, lit=None, speaker=0.0, t=0.0):
 def shaft_scene():
     sc = R.Scene(sky=(8, 8, 12))
     sc.fog = (np.array((14, 14, 20), np.float32), 4.0, 26.0)
-    x0, x1, z0, z1 = -0.9, 0.9, -4.05, -2.3
+    x0, x1, z0, z1 = -1.1, 1.1, -4.45, -2.3
     R.box(sc, x0, -3, z0, x1, 30, z1, (180, 180, 180), inside=True, faces='BLR', tex={'B': SHAFT_TEX, 'L': SHAFT_TEX, 'R': SHAFT_TEX},
           tile=(0.9, 0.9))
     for x in (x0 + 0.06, x1 - 0.1):                                                                 # guide rails
-        R.box(sc, x, -3, -3.2, x + 0.04, 30, -3.1, (120, 124, 130))
+        R.box(sc, x, -3, CZM - 0.05, x + 0.04, 30, CZM + 0.05, (120, 124, 130))
     R.box(sc, -0.55, -3, z0 + 0.02, -0.25, 30, z0 + 0.08, (60, 60, 66))                             # counterweight track
     for n in range(1, 10):
         y = (n - 1) * FLOOR_H
@@ -232,12 +236,12 @@ def cabin_outside(y=0.0, hatch_open=True):
     """cabin exterior + roof (dynamic, rides up and down the shaft): steel box, hatch, cables, a red lamp"""
     m = R.Mesh()
     sc = R.Scene()
-    R.box(sc, -0.66, -0.1, -3.9, 0.66, 2.22, -2.42, (150, 150, 140), faces='TLRF', cols={'T': (110, 110, 104)})
-    R.box(sc, -0.28, 2.22, -3.42, 0.28, 2.235, -2.88, (20, 16, 14), faces='T')                       # the open hatch hole (centre)
-    if hatch_open: R.box(sc, -0.28, 2.235, -3.46, 0.28, 2.75, -3.43, (110, 86, 60))                     # the lid standing up behind it
-    R.box(sc, -0.6, 2.22, -3.85, 0.6, 2.42, -3.7, (80, 80, 86))                                      # crossbeam at the back edge
-    for x in (-0.12, 0.0, 0.12): R.box(sc, x, 2.42, -3.8, x + 0.025, 40.0, -3.76, (40, 40, 44))       # cables up the shaft (back)
-    R.box(sc, 0.5, 2.22, -2.6, 0.58, 2.32, -2.5, (255, 60, 50))                                      # red lamp
+    R.box(sc, -CX - 0.04, -0.1, CZ0 - 0.05, CX + 0.04, ROOF, CZ1 + 0.03, (150, 150, 140), faces='TLRF', cols={'T': (110, 110, 104)})
+    R.box(sc, -0.3, ROOF, CZM - 0.3, 0.3, ROOF + 0.015, CZM + 0.3, (20, 16, 14), faces='T')                 # the open hatch hole (centre)
+    if hatch_open: R.box(sc, -0.32, ROOF, CZM - 0.92, 0.32, ROOF + 0.04, CZM - 0.32, (110, 86, 60))           # the lid lying open behind
+    R.box(sc, -0.7, ROOF, CZ0 + 0.02, 0.7, ROOF + 0.2, CZ0 + 0.17, (80, 80, 86))                             # crossbeam at the back
+    for x in (-0.12, 0.0, 0.12): R.box(sc, x, ROOF + 0.2, CZ0 + 0.07, x + 0.025, 40.0, CZ0 + 0.11, (40, 40, 44))
+    R.box(sc, 0.6, ROOF, CZ1 - 0.18, 0.68, ROOF + 0.1, CZ1 - 0.08, (255, 60, 50))                            # red lamp
     for mm in sc.meshes:
         m.tris += mm.tris; m.cols += mm.cols; m.sids += mm.sids; m.uvs += mm.uvs; m.texs += mm.texs
     return [(m, (0, y, 0))]
