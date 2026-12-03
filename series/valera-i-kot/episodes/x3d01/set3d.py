@@ -233,10 +233,10 @@ def cabin_outside(y=0.0, hatch_open=True):
     m = R.Mesh()
     sc = R.Scene()
     R.box(sc, -0.66, -0.1, -3.9, 0.66, 2.22, -2.42, (150, 150, 140), faces='TLRF', cols={'T': (110, 110, 104)})
-    R.box(sc, -0.2, 2.22, -3.35, 0.2, 2.25, -2.95, (20, 16, 14), faces='T')                          # the open hatch hole
-    if hatch_open: R.box(sc, -0.2, 2.25, -3.37, 0.2, 2.65, -3.35, (110, 86, 60))                        # the lid standing up
-    R.box(sc, -0.5, 2.22, -3.2, 0.5, 2.4, -3.1, (80, 80, 86))                                        # crossbeam
-    for x in (-0.12, 0.0, 0.12): R.box(sc, x, 2.4, -3.17, x + 0.025, 40.0, -3.13, (40, 40, 44))       # cables up the shaft
+    R.box(sc, -0.28, 2.22, -3.42, 0.28, 2.235, -2.88, (20, 16, 14), faces='T')                       # the open hatch hole (centre)
+    if hatch_open: R.box(sc, -0.28, 2.235, -3.46, 0.28, 2.75, -3.43, (110, 86, 60))                     # the lid standing up behind it
+    R.box(sc, -0.6, 2.22, -3.85, 0.6, 2.42, -3.7, (80, 80, 86))                                      # crossbeam at the back edge
+    for x in (-0.12, 0.0, 0.12): R.box(sc, x, 2.42, -3.8, x + 0.025, 40.0, -3.76, (40, 40, 44))       # cables up the shaft (back)
     R.box(sc, 0.5, 2.22, -2.6, 0.58, 2.32, -2.5, (255, 60, 50))                                      # red lamp
     for mm in sc.meshes:
         m.tris += mm.tris; m.cols += mm.cols; m.sids += mm.sids; m.uvs += mm.uvs; m.texs += mm.texs

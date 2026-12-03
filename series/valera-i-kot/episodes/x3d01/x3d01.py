@@ -57,12 +57,33 @@ FV = M.Face(_tr([(0.0, 0, 'panic'), ('zina', 0, 'stunned'), ('bell', 0, 'command
 def mouth(who, t, k=1.7): return M.mouth(talk, who, t, k)
 
 
-def bake(fn, unit, feet=(180, 610)):
-    """draw a folk-rig hero on the stage canvas (360×640, PX 1) → RGBA billboard; ppm from the hero's 25-unit = 1.75 m height"""
-    v = ST.view_at(CANVAS, 180, 320, 1.0, 180, 320); ST.set_px(1)
-    CH = ST.Chars(); fn(CH, v.cam(feet[0], feet[1], unit))
-    img = np.zeros((640, 360, 4), np.uint8); img[..., :3] = CH.col; img[..., 3] = CH.m * 255
+BW, BH = 720, 1280                               # hero canvas: big enough that no pose (arms up, hat) is ever cut by its edge
+_BGRID = None
+
+
+def bake(fn, unit=None, feet=None):
+    """draw a folk-rig hero on a 720×1280 canvas → RGBA billboard (fixed: the old 360×640 canvas cut heads/hands with a straight
+    edge on close-ups — owner 03.12.2026). Hero: 25 units = 1.75 m, unit 42 → 1050 px tall, feet at (360, 1200)."""
+    global _BGRID
+    import scene as SC
+    unit, feet = 42.0, (360.0, 1200.0)
+    if _BGRID is None:
+        yy, xx = [a.astype(np.float32) + 0.5 for a in np.mgrid[0:BH, 0:BW]]
+        _BGRID = (xx, yy)
+    ST.set_px(1)
+    SC.W, SC.H = BW, BH; SC.XX, SC.YY = _BGRID
+    try:
+        CH = ST.Chars()
+        fn(CH, _cam(feet, unit))
+        img = np.zeros((BH, BW, 4), np.uint8); img[..., :3] = CH.col; img[..., 3] = CH.m * 255
+    finally:
+        ST.set_px(1)
     return dict(img=img, anchor=feet, ppm=unit * 25 / 1.75)
+
+
+def _cam(feet, unit):
+    """the same mapping as View.cam: unit coords (1000 ± x, 1000 − h) → canvas px around the feet"""
+    return ST.ACam(1000.0, 1000.0, feet[0], feet[1], unit)
 
 
 def tint(sp, k):
@@ -77,7 +98,7 @@ def valera(t, pos, pose='stand', flip=False, unit=22.0, base=(0.6, 0.0), cut_y=N
     P = F.VPOSE[pose] if isinstance(pose, str) else pose
     kw.setdefault('hat', 'ushanka')
     sp = bake(lambda CH, c: F.valera(CH, ST.ACam(c.ax, c.ay, c.sx, c.sy, c.sc, flip) if flip else c, P, t, m, E, 'home',
-                                     look=FV.look(t, base), body='s3', **kw), 34.0 if cu else unit, (180, 868) if cu else (180, 610))
+                                     look=FV.look(t, base), body='s3', **kw))
     sp['pos'] = (pos[0], pos[1] + M.bob(t, m) * 0.004, pos[2])
     if cut_y is not None: sp['cut_y'] = cut_y
     return sp
@@ -85,20 +106,20 @@ def valera(t, pos, pose='stand', flip=False, unit=22.0, base=(0.6, 0.0), cut_y=N
 
 def zina(t, pos, expr='smug', look=0.4, unit=22.0, flip=False, cu=False):
     sp = bake(lambda CH, c: F.babushka(CH, ST.ACam(c.ax, c.ay, c.sx, c.sy, c.sc, flip) if flip else c, t, 'zina', 'stand',
-                                       mouth('zina', t, 2.0), expr, look=look), 34.0 if cu else unit, (180, 800) if cu else (180, 610))
+                                       mouth('zina', t, 2.0), expr, look=look))
     sp['pos'] = pos; return sp
 
 
 def gena(t, pos, pose=None, unit=22.0, flip=False, expr='happy', cu=False):
     P = pose or F.VPOSE['stand']
-    sp = bake(lambda CH, c: G.gena(CH, ST.ACam(c.ax, c.ay, c.sx, c.sy, c.sc, flip) if flip else c, P, t, mouth('gena', t), expr), 34.0 if cu else unit, (180, 868) if cu else (180, 610))
+    sp = bake(lambda CH, c: G.gena(CH, ST.ACam(c.ax, c.ay, c.sx, c.sy, c.sc, flip) if flip else c, P, t, mouth('gena', t), expr))
     sp['pos'] = pos; return sp
 
 
 def cat(t, pos, pose='sit', unit=22.0, lid=None, cu=False):
     m = mouth('cat', t, 2.0)
     l = lid if lid is not None else (1.0 if (t % 4.3) < 0.1 else max(0.25, 0.55 - 0.25 * m))
-    sp = bake(lambda CH, c: F.cat(CH, ST.ACam(c.ax, c.ay, c.sx, c.sy, c.sc * 0.42, False), t=t, pose=pose, mouth=m, lid=l), unit * (2.0 if cu else 1.0), (180, 620))
+    sp = bake(lambda CH, c: F.cat(CH, ST.ACam(c.ax, c.ay, c.sx, c.sy, c.sc * 0.42, False), t=t, pose=pose, mouth=m, lid=l))
     sp['pos'] = pos
     return sp
 
@@ -185,7 +206,7 @@ def r_cat(t, u):
 def r_roof(t, u, dur=0.6):
     """Valera's head and torso pop out of the hatch into the dark shaft"""
     up = sm(u / 0.5)
-    sp = valera(t, (0.3, 2.22 - 1.15 + 0.4 * up, -3.0), 'proud', False, base=(0.6, 0.3), cut_y=2.25)
+    sp = valera(t, (0.0, 2.22 - 1.15 + 0.4 * up, -3.15), 'proud', False, base=(0.6, 0.3), cut_y=2.23)
     keys = [(0.0, (1.3, 3.6, 0.6), (0.1, 2.6, -3.15), 52), (dur, (1.1, 3.5, 0.3), (0.1, 2.65, -3.15), 50)]
     return shot(SHAFT, keys, t, u, [sp], dyn=S3.cabin_outside(0.0), warm=-0.05)
 
@@ -208,7 +229,7 @@ def r_zina_up(t, u):
 
 def r_v_roof(t, u):
     """«Отставить! Я… проверяю шахту!» — Valera on the cabin roof, saluting with dignity"""
-    sp = valera(t, (0.3, 2.22 - 0.35, -3.0), 'salute' if u > 1.2 else 'stand', False, base=(0.6, 0.4), cut_y=2.25)
+    sp = valera(t, (0.0, 2.22, -3.0), 'salute' if u > 1.2 else 'stand', False, base=(0.6, 0.4)); sp['eps'] = 0.7
     keys = [(0.0, (1.2, 3.4, 0.4), (0.2, 3.0, -3.1), 48), (3.0, (0.8, 3.3, -0.4), (0.2, 3.05, -3.1), 44)]
     return shot(SHAFT, keys, t, u, [sp], dyn=S3.cabin_outside(0.0), warm=-0.05)
 
@@ -224,7 +245,7 @@ def r_gena_press(t, u):
 def r_rush(t, u):
     """the cabin rushes up the shaft with Valera on the roof, floor numbers fly past; the camera chases it from the side"""
     y = 9.0 * sm(u / 2.4) ** 1.4
-    sp = valera(t, (0.3, y + 2.22 - 0.35, -3.0), 'shout', False, base=(0.4, 0.8), cut_y=y + 2.25)
+    sp = valera(t, (0.0, y + 2.22, -3.0), 'shout', False, base=(0.4, 0.8)); sp['eps'] = 0.7
     cy = y * 0.9 + 2.6
     keys = [(0.0, (1.2, cy + 0.8, 0.6), (0.1, y + 2.6, -3.15), 56)]
     return shot(SHAFT, keys, t, 0.0, [sp], dyn=S3.cabin_outside(y), warm=-0.05)
