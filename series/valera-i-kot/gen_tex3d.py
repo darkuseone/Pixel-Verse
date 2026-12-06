@@ -16,6 +16,15 @@ TEX = {
                  'lots of scratches, scribbles of abstract doodles, a burnt mark, chewing-gum spots, warm brown tones.',
     'shaft_wall': 'The concrete wall of an elevator shaft: rough grey concrete blocks with dark stains, rust streaks from bolts, '
                   'cobwebs in the corners, dust.',
+    'door_leather': 'A Soviet apartment front door upholstered in brown leatherette, quilted with rows of brass studs forming diamonds, '
+                    'worn and scuffed, fills the whole image.',
+    'clinic_wall': 'A Soviet polyclinic corridor wall: lower 60 percent glossy pale turquoise oil paint, a thin dark line, upper part '
+                   'white paint, slightly scuffed, a few chips, clean institutional look.',
+    'train_panel': 'The inside wall panel of an old Soviet sleeper train carriage: light grey-green plastic laminate with a fine '
+                   'speckle pattern, aluminium trim strips, a few scratches.',
+    'garage_brick': 'An old garage wall of dark red Soviet bricks with crumbling mortar, oil stains, soot and a few chips, slightly '
+                    'uneven.',
+    'snow_ice': 'Frozen lake ice seen from above: pale blue ice with white cracks, patches of blown snow, a few scratches from skates.',
 }
 
 

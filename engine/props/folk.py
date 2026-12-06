@@ -757,13 +757,16 @@ GZ = dict(skin=(236, 196, 172), skin_hi=(250, 216, 196), skin_sh=(204, 160, 138)
 GL = dict(skin=(242, 200, 176), skin_hi=(252, 220, 200), skin_sh=(210, 162, 140), coat=(70, 96, 84), coat_hi=(90, 120, 104),
           coat_sh=(50, 72, 62), shawl=(176, 172, 168), shawl_hi=(206, 202, 198), shawl_sh=(140, 136, 134), cheek=(236, 134, 124),
           boot=(92, 84, 76), thermos=(196, 60, 50))
+# Раиса Захаровна, тёща Гены (3D-скетчи 06.12.2026): Lyuba's round build, but a crimson-and-gold shawl, a plum coat, rosy cheeks
+GR = dict(GL, skin=(244, 198, 172), coat=(128, 52, 120), coat_hi=(160, 76, 150), coat_sh=(92, 34, 88), shawl=(214, 44, 58),
+          shawl_hi=(246, 196, 70), shawl_sh=(150, 26, 40), cheek=(240, 110, 120), boot=(60, 40, 34), thermos=(236, 190, 60))
 
 
 def babushka(CH, cam, t=0.0, who='zina', pose='sit', mouth=0.0, expr='normal', look=0.0, hand_n=None, prop_n=None,
              knit=False, tint=None):
     """grannies of the entrance bench. who: zina (thin, tall fur hat, big glasses) | lyuba (round, grey shawl, valenki).
     pose: sit (on a bench at h=0, anchor = bench seat point under the hips... feet hang to h=-6) | stand."""
-    P = dict(GZ if who == 'zina' else GL)
+    P = dict(GZ if who == 'zina' else GR if who == 'raisa' else GL)
     if tint is not None: P = {k: tuple(int(min(255, c * m)) for c, m in zip(v, tint)) for k, v in P.items()}
     L = Layer(cam)
     br = 0.1 * math.sin(t * 1.7 + (0 if who == 'zina' else 1.3))
@@ -920,10 +923,11 @@ def nina(CH, cam, t=0.0, mouth=0.0, expr='bored', bath=True, hand_n=None, prop_n
     """Nina Petrovna from the ZhEK: tall beehive, pencil-thin arched brows, big glasses on a chain, red lips, a mole.
     Anchor = waterline (bath) / desk line. Only the upper body is drawn; in the bath foam covers the chest.
     expr: bored | smug | blissful | stern | shock | angry;  cap_: shower cap over the beehive; cold 0..1: icy blue skin + frost;
-    outfit (not in the bath): cardi | robe (pink bathrobe) | coat (grey coat over the robe)"""
+    outfit (not in the bath): cardi | robe (pink bathrobe) | coat (grey coat over the robe) | doctor (white coat)"""
     P = dict(NC)
     if outfit == 'robe': P.update(cardi=(236, 150, 180), cardi_hi=(250, 184, 206), cardi_sh=(196, 112, 146))
     elif outfit == 'coat': P.update(cardi=(110, 112, 120), cardi_hi=(140, 142, 150), cardi_sh=(80, 82, 90))
+    elif outfit == 'doctor': P.update(cardi=(244, 246, 250), cardi_hi=(255, 255, 255), cardi_sh=(196, 206, 222))   # white coat
     if cold > 0:
         for k in ('skin', 'skin_hi', 'skin_sh'):
             P[k] = tuple(int(c * (1 - 0.45 * cold) + b * 0.45 * cold) for c, b in zip(P[k], (176, 206, 255)))

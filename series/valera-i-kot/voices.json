@@ -244,6 +244,21 @@
       "previous_voice_ids": [
         "ZszdQcL5WjzUTdPEv3YN"
       ]
+    },
+    "raisa": {
+      "name": "Тёща Раиса Захаровна (тёща Гены)",
+      "voice_id": "Fy6bUBXCIVErEtK9FN5d",
+      "voice": "Валера и кот — raisa",
+      "library": {
+        "public_owner_id": "f46967951c3eaff3868d4466c03a01bb76aceeb1c4ca7bf295f6182f604d8c87",
+        "voice_id": "Fy6bUBXCIVErEtK9FN5d"
+      },
+      "color_caption": [
+        255,
+        120,
+        200
+      ],
+      "style": "[loud] [bossy] [warm] — громкая хозяйственная тёща"
     }
   },
   "music": {},
