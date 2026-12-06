@@ -22,6 +22,7 @@ import timeline as TL
 EPI = Episode(TL.EP, TL.VOICE, TL.DUR, TL.FPS, colors=K.COL, slug=TL.SLUG, promo='ru',
               endcard=dict(style='winter', lang='ru', promise='ЗАВТРА: ЗДЕСЬ РЫБЫ НЕТ'))
 T0 = TL.T0
+CUTS, NAMES = TL.CUTS + [TL.DUR], TL.NAMES          # per-shot render (python3 kNN.py shots <i|name>)
 KIT = V.Kit3D(EPI, T0, faces={'valera': [(0.0, 0, 'stunned'), ('lights', 0, 'command'), ('raisa_door', 0, 'shock'), ('dark', 0, 'whisper'),
                                          ('pies', 0, 'stunned'), ('open', 0, 'shock'), ('twist', 0, 'stunned'), ('v_yes', 0, 'tired'),
                                          ('daughter', 0, 'shock'), ('family', 0, 'defeated'), ('run', 0, 'panic'), ('fed', 0, 'joy')]})

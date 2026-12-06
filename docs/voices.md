@@ -4,7 +4,7 @@
 Голос героя не меняется никогда: для сезона 2 берём `voice_id` отсюда; если статус `deleted` — `python3 engine/voices.py restore <slug> <char>`
 (клон из записанных реплик, занимает слот). Личные голоса владельца (NIKITA, NIKITA2, Cartman) не трогаем никогда.
 
-Обновлено: 2026-11-29 21:53.
+Обновлено: 2026-12-06 15:38.
 
 ## agent-dibs
 
@@ -135,16 +135,17 @@
 
 | Герой | char | voice_id | Статус | Реплик / серий | Голос |
 |---|---|---|---|---|---|
-| Валера | `valera` | `1q0c8LfKB7t97Mup7LOS` | active | 90 / 15 | valera-i-kot — Валера (restored) |
-| Кот Дембель | `cat` | `YVkh6e91HD5qbnYVass7` | active | 49 / 15 | valera-i-kot — Кот Дембель (restored) |
-| Баба Зина | `zina` | `zYrh5fGxYuTn3sXH3sMw` | active | 25 / 7 | valera-i-kot — Баба Зина (restored) |
-| Нина Петровна (ЖЭК) | `nina` | `pVPuMCjFhiIm88pqmX0y` | active | 17 / 7 | valera-i-kot — Нина Петровна (ЖЭК) (restored) |
-| Кассирша Тамара | `tamara` | `EJfoq1w8EoRCsRnCWoOc` | active | 13 / 3 | valera-i-kot — Кассирша Тамара (restored) |
+| Валера | `valera` | `1q0c8LfKB7t97Mup7LOS` | active | 133 / 22 | valera-i-kot — Валера (restored) |
+| Кот Дембель | `cat` | `YVkh6e91HD5qbnYVass7` | active | 71 / 22 | valera-i-kot — Кот Дембель (restored) |
+| Баба Зина | `zina` | `zYrh5fGxYuTn3sXH3sMw` | active | 33 / 11 | valera-i-kot — Баба Зина (restored) |
+| Нина Петровна (ЖЭК) | `nina` | `pVPuMCjFhiIm88pqmX0y` | active | 23 / 10 | valera-i-kot — Нина Петровна (ЖЭК) (restored) |
+| Кассирша Тамара | `tamara` | `EJfoq1w8EoRCsRnCWoOc` | active | 20 / 5 | valera-i-kot — Кассирша Тамара (restored) |
+| Баба Люба | `lyuba` | `bB7ZYDhHF7rhyK82vKpu` | active | 14 / 8 | valera-i-kot — Баба Люба (restored) |
 | Семёныч | `semenych` | `wB7e2HF2LrmqM3QcPn0B` | active | 11 / 2 | valera-i-kot — Семёныч (restored) |
-| Баба Люба | `lyuba` | `bB7ZYDhHF7rhyK82vKpu` | active | 10 / 5 | valera-i-kot — Баба Люба (restored) |
-| Гена (сосед сверху) | `gena` | `swpegm3E4h1atXJf2i0e` | active | 4 / 2 | Валера и кот — Гена (сосед сверху) |
+| Гена (сосед сверху) | `gena` | `swpegm3E4h1atXJf2i0e` | active | 8 / 5 | valera-i-kot — Гена (сосед сверху) (restored) |
 | Колян | `kolyan` | `obfzPRwPXc0avd4LPuzH` | deleted 2026-10-12 | 10 / 2 | Валера и кот — Колян |
 | Автоответчик ЖЭКа | `robot` | `uQiZyJqZ7ePaB8bwME8n` | library_or_premade | 2 / 1 | Marusya G – Persuasive Outbound Caller |
+| raisa | `raisa` | `Fy6bUBXCIVErEtK9FN5d` | library_or_premade | 0 / 0 | Валера и кот — raisa |
 
 ## Защищённые (личные голоса владельца)
 

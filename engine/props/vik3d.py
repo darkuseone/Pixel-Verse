@@ -178,3 +178,24 @@ def beam(big, x, y, t, w=120.0, col=(255, 246, 200), a=0.55):
     f = big.astype(np.float32)
     f += m[..., None] * (np.array(col, np.float32) - f) * 0.8
     big[:] = np.clip(f, 0, 255).astype(np.uint8)
+
+
+def tilt(sp, ang, rest=220.0, center=0.5):
+    """lay a baked standing hero over: rotate the billboard by `ang` degrees (+ = head to screen-right, 90 = lying) around its body
+    centre; the new anchor is `rest` px below the body centre (rotated), so pos = the surface he lies on (a bunk, the floor)."""
+    from PIL import Image
+    img = Image.fromarray(sp['img'])
+    ax, ay = sp['anchor']
+    hgt = UNIT * 25
+    cx, cy = ax, ay - hgt * center                                   # body centre in the bake
+    rot = img.rotate(-ang, resample=Image.NEAREST, expand=True)
+    W0, H0 = img.size; W1, H1 = rot.size
+    a = math.radians(ang)
+    # where the centre lands in the expanded image: PIL expands around the image centre
+    ox, oy = cx - W0 / 2, cy - H0 / 2
+    nx = ox * math.cos(a) - oy * math.sin(a) + W1 / 2
+    ny = ox * math.sin(a) + oy * math.cos(a) + H1 / 2
+    w = min(1.0, abs(math.sin(a)))
+    sp = dict(sp); sp['img'] = np.ascontiguousarray(np.array(rot))
+    sp['anchor'] = (nx, ny + rest * w + (hgt * center) * (1 - w))
+    return sp

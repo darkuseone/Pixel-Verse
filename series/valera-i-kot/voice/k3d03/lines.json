@@ -1,13 +1,58 @@
 {
-  "v1": ["valera", "[loud, confident, walking along a queue] Гра́ждане! Я то́лько спроси́ть!"],
-  "z1": ["zina", "[sarcastic, dry, not looking up] Мы тут все — то́лько спроси́ть. С шести́ утра́."],
-  "l1": ["lyuba", "[tired, sweet, sighing] А я спроси́ть — ещё с про́шлого вто́рника."],
-  "v2": ["valera", "[proud, booming] Два́дцать лет в а́рмии! Ветера́нам — без о́череди!"],
-  "z2": ["zina", "[smug, deadpan] А мы — ветера́ны о́череди."],
-  "v3": ["valera", "[whispering, determined] Тогда́ — по-пласту́нски."],
-  "n1": ["nina", "[bored, flat, doctor] Слу́шаю."],
-  "v4": ["valera", "[polite, breathless, innocent] Я то́лько спроси́ть: кто после́дний?"],
-  "z3": ["zina", "[eager, loud, together] Ну?! Что сказа́ли?!"],
-  "v5": ["valera", "[defeated, flat] После́дний — я."],
-  "c1": ["cat", "[deadpan, dry] А я — по́сле тебя́."]
+  "v1": [
+    "valera",
+    "[loud, confident, walking along a queue] Гра́ждане! Я то́лько спроси́ть!"
+  ],
+  "z1": [
+    "zina",
+    "[sarcastic, dry, not looking up] Мы тут все — то́лько спроси́ть. С шести́ утра́."
+  ],
+  "l1": [
+    "lyuba",
+    "[tired, sweet, sighing] А я спроси́ть — ещё с про́шлого вто́рника."
+  ],
+  "v2": [
+    "valera",
+    "[proud, booming] Два́дцать лет в а́рмии! Ветера́нам — без о́череди!"
+  ],
+  "z2": [
+    "zina",
+    "[smug, deadpan] А мы — ветера́ны о́череди."
+  ],
+  "v3": [
+    "valera",
+    "[whispering, determined] Тогда́ — по-пласту́нски."
+  ],
+  "n1": [
+    "nina",
+    "[bored, flat, doctor] Слу́шаю."
+  ],
+  "v4": [
+    "valera",
+    "[polite, breathless, innocent] Я то́лько спроси́ть: кто после́дний?"
+  ],
+  "z3": [
+    "zina",
+    "[eager, loud, together] Ну?! Что сказа́ли?!"
+  ],
+  "v5": [
+    "valera",
+    "[defeated, flat] После́дний — я."
+  ],
+  "c1": [
+    "cat",
+    "[deadpan, dry] А я — по́сле тебя́."
+  ],
+  "n2": [
+    "nina",
+    "[bored, flat, not looking up] Вы. Сле́дующий!"
+  ],
+  "l2": [
+    "lyuba",
+    "[confused, worried] А мы тогда́ — кто?"
+  ],
+  "z4": [
+    "zina",
+    "[proud, deadpan] А мы — то́лько спроси́ть."
+  ]
 }
