@@ -1,0 +1,113 @@
+{
+  "cartoon": "DAD vs DECEMBER",
+  "slug": "dad-vs-december",
+  "lang": "us",
+  "tts_model": "eleven_v4",
+  "characters": {
+    "ron": {
+      "name": "Ron Pickett",
+      "color_caption": [
+        255,
+        200,
+        90
+      ],
+      "style": "[confident] [dad energy] -> [panicking] — Jersey dad with a SYSTEM, assistant regional manager at Mattress Kingdom",
+      "voice_id": "2UyW0L6yjNuo3ZH3XnoV",
+      "voice": "DAD vs DECEMBER — Ron Pickett",
+      "library": {
+        "public_owner_id": "58a1b336e4a4d8b25879b28ff2674b2f2aea148415ba144af04cd51f9b51a438",
+        "voice_id": "2UyW0L6yjNuo3ZH3XnoV"
+      }
+    },
+    "tinsel": {
+      "name": "Tinsel (the shelf elf)",
+      "color_caption": [
+        120,
+        220,
+        255
+      ],
+      "style": "[deadpan] [grumpy little man] — the elf on the shelf who files reports to the North Pole, talks only to camera",
+      "voice_id": "m2FyY53BxwLLDu7VNDFb",
+      "voice": "DAD vs DECEMBER — Tinsel (the shelf elf)",
+      "library": {
+        "public_owner_id": "6f69b4aada445818045e8b7a6c189efc1c76fa3f339a2ebf16afdb51202f5b75",
+        "voice_id": "m2FyY53BxwLLDu7VNDFb"
+      }
+    },
+    "linda": {
+      "name": "Linda Pickett",
+      "color_caption": [
+        255,
+        150,
+        190
+      ],
+      "style": "[dry] [sarcastic] — the wife: one word 'Ron.' says everything",
+      "voice_id": "VWH2c3eNaWZMOIq4VMUS",
+      "voice": "DAD vs DECEMBER — Linda Pickett",
+      "library": {
+        "public_owner_id": "ecfdfcb657a3727911f8446c949c0ae3e006b3910bde9390d5bf7a64a059567e",
+        "voice_id": "VWH2c3eNaWZMOIq4VMUS"
+      }
+    },
+    "kay": {
+      "name": "Kayleigh",
+      "color_caption": [
+        190,
+        160,
+        255
+      ],
+      "style": "[bored tween] [vlogger] — 12, runs #ELFDAD, unimpressed",
+      "voice_id": "RVdyKCVrUbml5wWND689",
+      "voice": "DAD vs DECEMBER — Kayleigh",
+      "library": {
+        "public_owner_id": "f088f9c6753bff80ac311af855f76e4d70011fc3e8417e33ec2ea35e09186ce7",
+        "voice_id": "RVdyKCVrUbml5wWND689"
+      }
+    },
+    "chad": {
+      "name": "Chad Brandt",
+      "color_caption": [
+        255,
+        170,
+        60
+      ],
+      "style": "[bro] [hype] — hustle-bro neighbor, everything is 'bro'",
+      "voice_id": "eadgjmk4R4uojdsheG9t",
+      "voice": "DAD vs DECEMBER — Chad Brandt",
+      "library": {
+        "public_owner_id": "b8fbefde9202c3c4b6a70b128f1ad891603585a62e3273e1e6c32be89a27d1bc",
+        "voice_id": "eadgjmk4R4uojdsheG9t"
+      }
+    },
+    "fenwick": {
+      "name": "Mr. Fenwick",
+      "color_caption": [
+        120,
+        230,
+        140
+      ],
+      "style": "[nerdy] [cheery] — regional manager, karaoke mic, cheap",
+      "voice_id": "R9EZoy8pXSL8Yh4yxiew",
+      "voice": "DAD vs DECEMBER — Mr. Fenwick",
+      "library": {
+        "public_owner_id": "d0e90cf1a6e84240410ff2e5c26057fcace2eefae12b00b1109c678020168b3b",
+        "voice_id": "R9EZoy8pXSL8Yh4yxiew"
+      }
+    },
+    "happi": {
+      "name": "HAPPI (Amazin' chatbot)",
+      "color_caption": [
+        120,
+        240,
+        255
+      ],
+      "style": "[robotic] [friendly] — support chatbot that never helps",
+      "voice_id": "KNCVWpJC415rKzE8bX73",
+      "voice": "DAD vs DECEMBER — HAPPI (Amazin' chatbot)",
+      "library": {
+        "public_owner_id": "f808db51c43cbf85b6a213b40f95d2dc60cb948e6400fc09d230bf56ec1c249f",
+        "voice_id": "KNCVWpJC415rKzE8bX73"
+      }
+    }
+  }
+}
