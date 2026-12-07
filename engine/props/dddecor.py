@@ -97,4 +97,5 @@ def dress(name, W):
             (D.plate(90, 18, ['SOCK EMPORIUM'], bg=(250, 236, 200), fg=BLUE, border=GOLD), 758, 152),
             (D.plate(56, 22, ['SANTA BREAK', '2-3 PM'], bg=WH, fg=RED, border=RED), 470, 420),
             (D.plate(76, 20, ['PRINTS EXTRA'], bg=YEL, fg=BLK, border=BLK), 1110, 440),
+            (D.plate(40, 22, ['BACK IN', '5 MIN'], bg=WH, fg=RED, border=RED), 545, 392),
         ])
