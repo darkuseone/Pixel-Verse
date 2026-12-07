@@ -74,6 +74,13 @@ def X(expr):
     return dict(XTRA.get(expr) or EXPR.get(expr, EXPR['normal']))
 
 
+def _blush(sp, x, y, rx, ry, col, *_a, **_k):
+    """solid soft cheek tint (no dither checkerboard: it reads as noise on small faces)"""
+    m = sp.m_ell(x, y, rx, ry)[0] & sp.m & ~sp.keep
+    c = sp.col.astype(np.float32); c[m] = c[m] * 0.55 + np.array(col, np.float32) * 0.45
+    sp.col = c.astype(np.uint8)
+
+
 def _near_arm_outline(sp, before):
     new = sp.m & ~before
     o = dilate(new) & ~sp.m & before
@@ -281,8 +288,8 @@ def ron(sp, t=0.0, expr='normal', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_
     sp.cap(Q(2.6, 51.0), Q(3.0, 56.0), 4.0, 4.0, tones(dark(SKIN_R, 0.9)))
     head = sp.union([sp.m_ell(hx, hy, 9.6, 9.8)], tones(SKIN_R))
     sp.ell(hx - 7.4, hy - 0.4, 1.8, 2.6, tones(dark(SKIN_R, 0.92)))                                    # ear
-    DX.blush(sp, hx + 6.2, hy - 2.4, 2.4, 1.6, CHEEK)
-    DX.blush(sp, hx - 2.2, hy - 2.6, 1.8, 1.4, CHEEK)
+    _blush(sp, hx + 6.2, hy - 2.4, 2.4, 1.6, CHEEK)
+    _blush(sp, hx - 2.2, hy - 2.6, 1.8, 1.4, CHEEK)
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_R, (70, 110, 160), INK, HAIR_R, mouth_, eye_w=(4.4, 3.8), bold=1,
                       mouth_w=5.4, maxh=6.0, brow_th=2, bushy=True)
     sp.ell(hx + 9.0, hy - 1.4, 2.4, 2.6, tones(dark(SKIN_R, 0.97)), gloss=1.0)                         # potato nose
@@ -297,7 +304,7 @@ def ron(sp, t=0.0, expr='normal', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_
         for q in range(-3, 4): thin(sp, (mx + q * 1.2, my + 3.4), (mx + q * 1.3, my + 1.0), dark(HAIR_R, 0.6), 0.16, mask=ms)
     # flat-top + glasses on the forehead (always — the gag); glasses_on = on the eyes
     if santa:
-        hat = sp.union([sp.m_poly([Q(-8.4, 70.0), Q(12.4, 70.5), Q(4.0, 82.0), Q(-10.0, 78.0)])], tones(SANTA))
+        hat = sp.poly([Q(-8.4, 70.0), Q(12.4, 70.5), Q(4.0, 82.0), Q(-10.0, 78.0)], tones(SANTA), grad=(Q(0, 82.0)[1], Q(0, 70.0)[1]))
         sp.union([sp.m_super(hx + 1.6, hy + 7.6, 11.0, 2.0, 3.0)], tones(FUR))
         sp.ell(*Q(-11.0, 76.0), 2.2, 2.2, tones(FUR))
     else:
@@ -371,9 +378,9 @@ def linda(sp, t=0.0, expr='bored', mouth_=0.0, look=(0.6, 0.0), blink=None, hand
     hx, hy = Q(2.4, 69.0)
     sp.cap(Q(2.2, 58.0), Q(2.4, 62.0), 2.6, 2.6, tones(KNIT_L))                             # turtleneck collar
     head = sp.union([sp.m_ell(hx, hy, 6.6, 7.6)], tones(SKIN_L))
-    DX.blush(sp, hx + 4.4, hy - 2.4, 1.6, 1.0, (230, 140, 130))
+    _blush(sp, hx + 5.0, hy - 1.4, 1.3, 0.9, (236, 140, 140))
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_L, (90, 120, 80), INK, dark(HAIR_L, 0.7), mouth_, eye_w=(3.8, 3.2),
-                      lipc=(180, 80, 90), mouth_w=4.2, maxh=4.6)
+                      lipc=(180, 80, 90), mouth_w=4.8, maxh=4.8)
     sp.ell(hx + 6.8, hy - 1.0, 1.4, 1.8, tones(dark(SKIN_L, 0.97)), gloss=1.0)
     hair = sp.union([sp.m_ell(hx - 0.6, hy + 3.4, 7.6, 5.6), sp.m_super(hx - 4.6, hy - 1.6, 4.0, 6.6, 3.0),
                      sp.m_super(hx + 4.4, hy + 4.6, 3.6, 2.4, 3.0)], tones(HAIR_L),
@@ -419,7 +426,7 @@ def kay(sp, t=0.0, expr='bored', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_n
     for s_ in (-1, 1): thin(sp, Q(2.0 + s_ * 1.4, hb + 27.0), Q(2.4 + s_ * 1.6, hb + 21.0), WHITE, 0.25)   # strings
     hx, hy = Q(1.8, hb + 36.0)
     head = sp.union([sp.m_ell(hx, hy, 6.4, 7.0)], tones(SKIN_K))
-    DX.blush(sp, hx + 4.2, hy - 2.2, 1.6, 1.0, (236, 140, 140))
+    _blush(sp, hx + 5.0, hy - 1.2, 1.3, 0.9, (240, 140, 150))
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_K, (110, 80, 50), INK, dark(HAIR_K, 0.8), mouth_, eye_w=(4.0, 3.4),
                       lipc=(190, 90, 100), mouth_w=4.0, maxh=4.4)
     if max(mouth_, E['mo']) > 0.25:                                                                  # braces
@@ -499,7 +506,7 @@ def tinsel(sp, t=0.0, expr='noir', mouth_=0.0, look=(0.9, 0.0), blink=None, pose
     DX.mouth(sp, mx, my, 3.6, E, mouth_, (170, 60, 70), inside=(90, 24, 34), skin=SKIN_T, maxh=3.6)
     # tall pointy hat leaning back
     tip = (hx - 8.0 - sw * 0.6, hy + 20.0)
-    sp.union([sp.m_poly([(hx - 7.2, hy + 4.6), (hx + 7.4, hy + 5.0), tip])], tones(FELT))
+    sp.poly([(hx - 7.2, hy + 4.6), (hx + 7.4, hy + 5.0), tip], tones(FELT), grad=(tip[1], hy + 4.6))
     sp.union([sp.m_super(hx, hy + 5.0, 7.8, 1.6, 3.0)], tones(FELT_W))
     if snow_cap: sp.union([sp.m_ell(tip[0] + 2.0, tip[1] - 3.0, 3.0, 1.4)], tones((246, 250, 255)))
     if buried > 0:                                                                                   # marshmallows up to the neck
@@ -588,7 +595,9 @@ def fenwick(sp, t=0.0, expr='beaming', mouth_=0.0, look=(0.6, 0.0), blink=None, 
             else:
                 sp.cap(Q(dx, 14.0), Q(dx, 4.0), 3.0, 2.6, tones(c))
                 sp.sup(*Q(dx + 1.6, 2.0), 3.8, 2.0, tones((70, 46, 34)), n=2.4)
-    body = sp.union([sp.m_poly([Q(-8.0, 46.0), Q(9.0, 46.0), Q(15.0, 12.0), Q(-13.0, 12.0)]), sp.m_ell(*Q(1.0, 14.0), 14.0, 4.0)],
+    _pm = sp.m_poly([Q(-8.0, 46.0), Q(9.0, 46.0), Q(15.0, 12.0), Q(-13.0, 12.0)])
+    _bx = np.clip((DX.XC - Q(1, 0)[0]) / 14.0, -0.9, 0.9)
+    body = sp.union([(_pm, _bx, _bx * 0.0), sp.m_ell(*Q(1.0, 14.0), 14.0, 4.0)],
                     tones(SHIRT_F))
     vest = body & ~sp.m_poly([Q(0.0, 47.0), Q(6.0, 47.0), Q(3.0, 24.0)])
     sp.paint(vest, tones(VEST_F), DX.lit(np.clip((DX.XC - Q(1, 0)[0]) / 14.0, -0.9, 0.9), np.clip((DX.YC - Q(0, 30)[1]) / 18.0, -0.9, 0.9)))
@@ -602,7 +611,7 @@ def fenwick(sp, t=0.0, expr='beaming', mouth_=0.0, look=(0.6, 0.0), blink=None, 
     head = sp.union([sp.m_ell(hx, hy, 7.6, 7.4)], tones(SKIN_F))
     sp.ell(hx - 7.2, hy - 0.4, 1.4, 2.0, tones(dark(SKIN_F, 0.92)))
     sp.fill(sp.m_ell(hx - 5.4, hy + 0.4, 2.0, 3.2)[0] & head, (176, 176, 180))                       # grey fringe
-    DX.blush(sp, hx + 4.4, hy - 2.6, 1.8, 1.2, (236, 130, 120))
+    _blush(sp, hx + 4.4, hy - 2.6, 1.8, 1.2, (236, 130, 120))
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_F, (80, 110, 90), INK, (150, 150, 156), mouth_, eye_w=(3.4, 3.0),
                       lipc=(170, 80, 80), mouth_w=5.0, maxh=5.0)
     for (ex, w) in ((hx + 4.2, 2.6), (hx - 0.8, 2.2)):                                                # round glasses
@@ -610,8 +619,8 @@ def fenwick(sp, t=0.0, expr='beaming', mouth_=0.0, look=(0.6, 0.0), blink=None, 
         sp.fill(r_ & ~erode(r_), (60, 50, 40))
     thin(sp, (hx + 1.4, hy + 1.6), (hx + 1.8, hy + 1.6), (60, 50, 40), 0.3)
     sp.ell(hx + 7.4, hy - 1.0, 1.6, 2.0, tones(dark(SKIN_F, 0.97)), gloss=1.0)
-    tip = (hx + 9.0 + 0.8 * math.sin(t * 3), hy + 10.0)
-    sp.union([sp.m_poly([(hx - 6.6, hy + 4.6), (hx + 6.6, hy + 5.4), (hx + 2.0, hy + 13.0), tip])], tones(ELFHAT))
+    tip = (hx + 13.0 + 0.8 * math.sin(t * 3), hy + 13.0)
+    sp.poly([(hx - 7.0, hy + 4.6), (hx + 7.0, hy + 5.4), (hx + 5.0, hy + 17.0), tip], tones(ELFHAT), grad=(hy + 17.0, hy + 4.0))
     sp.union([sp.m_super(hx, hy + 5.0, 7.6, 1.4, 3.0)], tones((230, 50, 60)))
     sp.ell(tip[0] + 0.8, tip[1] - 0.4, 1.4, 1.4, tones(GOLD), gloss=1.0)
     sp.anchors.update(head=(hx, hy), mouth=(mx, my), eyes=(hx + 1.6, hy + 1.4))

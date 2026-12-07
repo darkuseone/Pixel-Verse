@@ -20,7 +20,7 @@ from props import dddecor as DEC
 SLUG = 'dad-vs-december'
 COL = dict(ron=(255, 200, 90), tinsel=(120, 220, 255), linda=(255, 150, 190), kay=(190, 160, 255), chad=(255, 170, 60),
            fenwick=(120, 230, 140), happi=(120, 240, 255))
-WS = dict(living=3.3, kitchen=4.4, yard=1.7, porch=3.0, office=2.9, lot=2.2, mall=2.4)
+WS = dict(living=5.2, kitchen=5.0, yard=1.4, porch=4.9, office=4.6, lot=2.6, mall=3.2)
 RED, GREEN, CREAM, NAVY, ICE, GOLD = (214, 36, 52), (34, 120, 70), (250, 244, 232), (22, 26, 48), (150, 214, 255), (246, 200, 76)
 INK = DP.INK
 
