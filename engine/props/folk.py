@@ -762,6 +762,72 @@ GR = dict(GL, skin=(244, 198, 172), coat=(128, 52, 120), coat_hi=(160, 76, 150),
           shawl_hi=(246, 196, 70), shawl_sh=(150, 26, 40), cheek=(240, 110, 120), boot=(60, 40, 34), thermos=(236, 190, 60))
 
 
+def _raisa_face(Hd, F, P, expr, mouth, look, t):
+    """the mother-in-law's face (Raisa Pavlovna, week 2): real eyes with whites, pupils and lids, grey brows that act,
+    crow's feet, a mouth per emotion and puffed «mouth-full» cheeks (expr 'chew')"""
+    INK, WHITE, BROW = (34, 26, 30), (246, 242, 236), (128, 116, 116)
+    lid = {'angry': 0.38, 'smug': 0.52, 'shock': 0.0, 'sad': 0.42, 'normal': 0.18, 'chew': 0.3, 'tired': 0.55}.get(expr, 0.2)
+    lk = max(-1.0, min(1.0, look))
+    for i, x in enumerate((0.45, 1.85)):
+        if expr == 'joy':                                                                    # happy closed arcs ^^
+            cap(Hd, F(x - 0.34, 0.35), F(x, 0.62), 0.1, 0.1, INK); cap(Hd, F(x, 0.62), F(x + 0.34, 0.35), 0.1, 0.1, INK)
+            continue
+        rx, ry = (0.44, 0.44) if expr == 'shock' else (0.4, 0.34)
+        ell(Hd, F(x, 0.5), rx + 0.06, ry + 0.06, INK)                                        # outline
+        ell(Hd, F(x, 0.5), rx, ry, WHITE)
+        pr = 0.15 if expr == 'shock' else 0.2
+        dot(Hd, F(x + 0.14 * lk, 0.46), (70, 52, 44), pr + 0.04)                              # iris
+        dot(Hd, F(x + 0.14 * lk, 0.46), INK, pr * 0.7)                                       # pupil
+        dot(Hd, F(x + 0.14 * lk + 0.08, 0.56), (255, 255, 255), 0.06)                        # glint
+        if lid > 0.02:                                                                        # the upper lid in skin tone
+            edge = 0.5 + ry - 2 * ry * lid
+            ell(Hd, F(x, edge + ry * 1.05), rx + 0.1, ry * 1.05, P['skin'])
+            cap(Hd, F(x - rx, edge + 0.04), F(x + rx, edge + 0.04), 0.07, 0.07, INK)
+        cap(Hd, F(x + (-0.5 if i == 0 else 0.5), 0.55), F(x + (-0.68 if i == 0 else 0.68), 0.7), 0.035, 0.035, P['skin_sh'])
+        cap(Hd, F(x + (-0.5 if i == 0 else 0.5), 0.42), F(x + (-0.7 if i == 0 else 0.7), 0.36), 0.035, 0.035, P['skin_sh'])
+    # brows: (inner h, outer h) per emotion
+    bi, bo = {'angry': (0.92, 1.32), 'sad': (1.36, 1.0), 'shock': (1.5, 1.38), 'smug': (1.1, 1.22), 'joy': (1.22, 1.12),
+              'chew': (1.12, 1.18), 'tired': (1.05, 1.0)}.get(expr, (1.12, 1.14))
+    for i, x in enumerate((0.45, 1.85)):
+        inner, outer = (x + 0.36, x - 0.42) if i == 0 else (x - 0.36, x + 0.42)
+        o2 = outer if not (expr == 'smug' and i == 1) else outer
+        cap(Hd, F(inner, bi), F(o2, bo + (0.22 if expr == 'smug' and i == 1 else 0.0)), 0.13, 0.1, BROW)
+    if expr == 'angry': cap(Hd, F(1.05, 1.0), F(1.25, 0.86), 0.04, 0.04, P['skin_sh'])      # the frown crease
+    # cheeks (puffed when chewing) and the nose
+    pc = 1.0
+    ell(Hd, F(0.1, -0.55), 0.55 * pc, 0.38 * pc, P['cheek']); ell(Hd, F(2.3, -0.55), 0.5 * pc, 0.36 * pc, P['cheek'])
+    if expr == 'chew':
+        ell(Hd, F(0.05, -0.72), 0.56, 0.5, P['skin'], 0, P['skin_hi'], None); ell(Hd, F(2.45, -0.72), 0.54, 0.48, P['skin'], 0, P['skin_hi'], None)
+        ell(Hd, F(0.05, -0.66), 0.36, 0.24, P['cheek']); ell(Hd, F(2.45, -0.66), 0.34, 0.23, P['cheek'])
+    ell(Hd, F(1.25, -0.1), 0.46, 0.44, P['skin'], 0, P['skin_hi'], P['skin_sh'])            # round nose
+    dot(Hd, F(1.12, -0.28), P['skin_sh'], 0.09); dot(Hd, F(1.42, -0.28), P['skin_sh'], 0.09)
+    mc = F(1.25, -1.2)
+    if expr == 'chew':                                                                       # mouth full: a tight wobbling pucker
+        w = 0.22 + 0.06 * math.sin(t * 22)
+        ell(Hd, mc, w + 0.06, 0.16, (170, 80, 80)); cap(Hd, (mc[0] - w, mc[1]), (mc[0] + w, mc[1]), 0.05, 0.05, (110, 30, 40))
+    elif mouth > 0.08:
+        big = expr in ('angry', 'shock', 'shout')
+        mw, mh = (0.62 if big else 0.45), (0.22 + (0.5 if big else 0.36) * mouth)
+        ell(Hd, mc, mw + 0.06, mh + 0.06, (120, 50, 56))
+        ell(Hd, mc, mw, mh, (96, 22, 34))
+        if big:
+            ell(Hd, (mc[0], mc[1] - mh * 0.55), mw * 0.82, max(0.08, mh * 0.28), (246, 244, 236))  # teeth
+        ell(Hd, (mc[0], mc[1] + mh * 0.5), mw * 0.6, mh * 0.35, (220, 96, 110))                      # tongue
+    else:
+        if expr in ('smug',):
+            cap(Hd, (mc[0] - 0.38, mc[1] + 0.02), (mc[0] + 0.4, mc[1] - 0.16), 0.09, 0.09, (150, 60, 66))
+        elif expr in ('sad', 'angry'):                                                      # (H coords: +y is down)
+            cap(Hd, (mc[0] - 0.38, mc[1] + 0.14), (mc[0], mc[1] - 0.02), 0.09, 0.09, (150, 60, 66))
+            cap(Hd, (mc[0], mc[1] - 0.02), (mc[0] + 0.38, mc[1] + 0.14), 0.09, 0.09, (150, 60, 66))
+        elif expr == 'joy':
+            cap(Hd, (mc[0] - 0.42, mc[1] - 0.08), (mc[0], mc[1] + 0.14), 0.09, 0.09, (150, 60, 66))
+            cap(Hd, (mc[0], mc[1] + 0.14), (mc[0] + 0.42, mc[1] - 0.08), 0.09, 0.09, (150, 60, 66))
+        else:
+            cap(Hd, (mc[0] - 0.35, mc[1]), (mc[0] + 0.35, mc[1]), 0.09, 0.09, (150, 70, 70))
+    for k in range(2):                                                                       # chin wrinkles
+        cap(Hd, F(0.95 + k * 0.3, -1.72 - k * 0.08), F(1.25 + k * 0.3, -1.76 - k * 0.08), 0.035, 0.035, P['skin_sh'])
+
+
 def babushka(CH, cam, t=0.0, who='zina', pose='sit', mouth=0.0, expr='normal', look=0.0, hand_n=None, prop_n=None,
              knit=False, tint=None):
     """grannies of the entrance bench. who: zina (thin, tall fur hat, big glasses) | lyuba (round, grey shawl, valenki).
@@ -815,13 +881,17 @@ def babushka(CH, cam, t=0.0, who='zina', pose='sit', mouth=0.0, expr='normal', l
         ell(Hd, F(0.6, 0.6), 3.0, 3.2, P['shawl'], 0, P['shawl_hi'], P['shawl_sh'])          # shawl around the head
         ell(Hd, F(0.9, 0.0), 2.0, 2.1, P['skin'], 0, P['skin_hi'], P['skin_sh'])
         cap(Hd, F(-0.8, -2.2), F(2.4, -2.4), 0.7, 0.7, P['shawl_sh'])                           # knot
-        for x in (0.5, 1.8):
-            cap(Hd, F(x - 0.3, 0.45), F(x + 0.3, 0.45), 0.12, 0.12, (30, 24, 30))               # squinty eyes
-        ell(Hd, F(0.2, -0.5), 0.55, 0.35, P['cheek']); ell(Hd, F(2.2, -0.5), 0.5, 0.33, P['cheek'])
-        ell(Hd, F(2.4, -0.1), 0.45, 0.45, P['skin'], 0, P['skin_hi'], P['skin_sh'])           # round nose
-        mc = F(1.5, -1.1)
-        if mouth > 0.08: ell(Hd, mc, 0.4, 0.18 + 0.35 * mouth, (110, 30, 40))
-        else: cap(Hd, (mc[0] - 0.35, mc[1]), (mc[0] + 0.35, mc[1]), 0.1, 0.1, (150, 70, 70))
+        if who == 'raisa':
+            _raisa_face(Hd, F, P, expr, mouth, look, t)
+            mc = F(1.25, -1.2)
+        else:
+            for x in (0.5, 1.8):
+                cap(Hd, F(x - 0.3, 0.45), F(x + 0.3, 0.45), 0.12, 0.12, (30, 24, 30))           # squinty eyes
+            ell(Hd, F(0.2, -0.5), 0.55, 0.35, P['cheek']); ell(Hd, F(2.2, -0.5), 0.5, 0.33, P['cheek'])
+            ell(Hd, F(2.4, -0.1), 0.45, 0.45, P['skin'], 0, P['skin_hi'], P['skin_sh'])       # round nose
+            mc = F(1.5, -1.1)
+            if mouth > 0.08: ell(Hd, mc, 0.4, 0.18 + 0.35 * mouth, (110, 30, 40))
+            else: cap(Hd, (mc[0] - 0.35, mc[1]), (mc[0] + 0.35, mc[1]), 0.1, 0.1, (150, 70, 70))
     _merge(L, Hd)
     # near arm
     A = Layer(cam)

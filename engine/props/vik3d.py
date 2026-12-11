@@ -48,9 +48,12 @@ def bake(fn):
     return dict(img=img, anchor=FEET, ppm=PPM)
 
 
-def hand_to(c2, pos, world, pose, key='n', flip=False):
+MID = 0.0          # billboard reference height (m); week-2 episodes set V.MID = 0.85 (scale by the body's middle, see r3d.draw_sprite)
+
+
+def hand_to(c2, pos, world, pose, key='n', flip=False, mid=None):
     """a pose whose near ('n') or far ('f') hand lands on a 3D point as seen through camera c2"""
-    dx, dy = R.aim(c2, dict(pos=pos, ppm=PPM), world)
+    dx, dy = R.aim(c2, dict(pos=pos, ppm=PPM, mid=MID if mid is None else mid), world)
     P = dict(F.VPOSE[pose] if isinstance(pose, str) else pose)
     P[key] = ((-dx if flip else dx), dy)
     return P
@@ -74,6 +77,7 @@ class Kit3D:
 
     def _place(s, sp, pos, t=None, m=0.0, cut_y=None, eps=None):
         sp['pos'] = (pos[0], pos[1] + (M.bob(t, m) * 0.004 if t is not None else 0.0), pos[2])
+        sp.setdefault('mid', MID)
         if cut_y is not None: sp['cut_y'] = cut_y
         if eps is not None: sp['eps'] = eps
         return sp
@@ -121,6 +125,7 @@ class Kit3D:
         m = s.mouth('cat', t, 2.0)
         l = lid if lid is not None else (1.0 if (t % 4.3) < 0.1 else max(0.25, 0.55 - 0.25 * m))
         sp = bake(lambda CH: F.cat(CH, _cam(False, 0.42), t=t, pose=pose, mouth=m, lid=l, expr=expr, **kw))
+        if MID: sp['mid'] = 0.2
         return s._place(sp, pos)
 
     def nina(s, t, pos, expr='smug', look=0.4, flip=False, outfit='cardi', **kw):

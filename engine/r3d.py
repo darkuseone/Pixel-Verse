@@ -268,14 +268,16 @@ def render(scene, cam, sprites=(), particles=None, outline=True, fog=True, extra
 def draw_sprite(out, zb, cam, sp):
     """sp = dict(img=RGBA, pos=(x,y,z) world point of the anchor, anchor=(ax, ay) px in img, ppm=img px per metre,
     eps=depth tolerance (m)): a billboard facing the camera, depth-tested against the scene"""
-    Vc = cam.view(np.array(sp['pos'], np.float32))
+    mid = sp.get('mid', 0.0)                                   # reference height (m) above the anchor: scale/depth from the body's
+    px_, py_, pz_ = sp['pos']                                  # middle, not the feet — a tilted camera no longer inflates the hero
+    Vc = cam.view(np.array((px_, py_ + mid, pz_), np.float32))
     z = float(Vc[2])
     if z <= NEAR: return
     img = sp['img']; ax, ay = sp['anchor']
     k = cam.f / z / sp['ppm']                                  # screen px per image px
     sx, sy = cam.W / 2 + cam.f * Vc[0] / z, cam.H / 2 - cam.f * Vc[1] / z
     h, w = img.shape[:2]
-    X0, Y0 = sx - ax * k, sy - ay * k
+    X0, Y0 = sx - ax * k, sy - (ay - mid * sp['ppm']) * k
     x0, x1 = max(int(X0), 0), min(int(X0 + w * k) + 1, out.shape[1])
     y0, y1 = max(int(Y0), 0), min(int(Y0 + h * k) + 1, out.shape[0])
     if x0 >= x1 or y0 >= y1: return
@@ -411,8 +413,10 @@ def whip(big, k, dx=1):
 def aim(cam2, sp, world, unit=42.0):
     """rig-unit offset (x, h) from a billboard's feet to where `world` point appears on screen — so a hero's hand lands exactly on a
     3D button / handle (the billboard is flat, so its hand must be aimed in screen space). cam2: the hi-res camera."""
-    P = cam2.project(cam2.view(np.array([sp['pos'], world], np.float32)))
-    z = float(cam2.view(np.array(sp['pos'], np.float32))[2])
+    mid = sp.get('mid', 0.0)
+    ref = (sp['pos'][0], sp['pos'][1] + mid, sp['pos'][2])
+    P = cam2.project(cam2.view(np.array([ref, world], np.float32)))
+    z = float(cam2.view(np.array(ref, np.float32))[2])
     k = cam2.f / z / sp['ppm']                                 # screen px per sprite px
-    dx, dy = (P[1, 0] - P[0, 0]) / k / unit, (P[0, 1] - P[1, 1]) / k / unit
+    dx, dy = (P[1, 0] - P[0, 0]) / k / unit, (mid * sp['ppm'] + (P[0, 1] - P[1, 1]) / k) / unit
     return dx, dy
