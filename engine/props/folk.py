@@ -433,7 +433,18 @@ def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, 
     if cold > 0.5:                                                                                  # icicles
         for k2 in range(5):
             cap(Hd, F(1.6 + k2 * 0.65, my - 0.4), F(1.6 + k2 * 0.65, my - 1.0 - (k2 % 2) * 0.45), 0.15, 0.04, (220, 240, 255))
-    if outfit == 'street' or hat == 'ushanka':
+    if outfit == 'dm' or hat == 'dm':                                                              # cotton beard on an elastic + red hat
+        W_, W_h, W_s = (246, 246, 250), (255, 255, 255), (206, 212, 226)
+        cap(Hd, F(-1.6, 21.0), F(0.6, 18.0), 0.07, 0.07, (240, 240, 240))
+        cap(Hd, F(4.9, 20.6), F(4.4, 18.2), 0.07, 0.07, (240, 240, 240))
+        ell(Hd, F(2.6, 16.9), 3.0, 2.3, W_, 0, W_h, W_s)
+        ell(Hd, F(2.7, 15.0), 2.0, 1.4, W_, 0, W_h, W_s)
+        for k2 in range(5): cap(Hd, F(0.6 + k2 * 0.9, 17.6), F(0.8 + k2 * 0.9, 15.6), 0.09, 0.06, W_s)
+        ell(Hd, F(0.6, 24.3), 3.8, 2.0, (200, 40, 50), 0, (232, 70, 76), (150, 24, 36))
+        cap(Hd, F(-1.6, 25.6), F(-3.8, 24.6), 1.0, 0.6, (200, 40, 50), (232, 70, 76), (150, 24, 36))
+        dot(Hd, F(-4.2, 24.4), W_, 0.85)
+        cap(Hd, F(-3.0, 22.9), F(4.3, 22.9), 0.95, 0.95, W_, W_h, W_s)
+    elif outfit == 'street' or hat == 'ushanka':
         u = 1.1 if isinstance(expr, dict) else 0.0                                                 # S03: brim higher, brows visible
         ell(Hd, F(0.7, 24.0 + u), 3.7, 1.9, P['ushanka'], 0, P['ushanka_hi'], P['ushanka_sh'])
         cap(Hd, F(-2.8, 23.1 + u), F(4.2, 23.1 + u), 0.9, 0.9, P['ushanka_hi'], None, P['ushanka'])
@@ -463,10 +474,11 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
             if k2 in ('eye', 'white'): continue
             P[k2] = tuple(int(min(255, c * m)) for c, m in zip(P[k2], tint))
     top = {'home': ('tel_w', 'tel_w_hi', 'tel_w_sh'), 'towel': ('skin', 'skin_hi', 'skin_sh'),
-           'street': ('camo', 'camo_hi', 'camo_sh'), 'sheet': ('sheet', 'sheet_hi', 'sheet_sh'), 'robe': None}[outfit]
-    tc = [P[k2] for k2 in top] if top else [(150, 60, 56), (178, 80, 72), (118, 44, 42)]
+           'street': ('camo', 'camo_hi', 'camo_sh'), 'sheet': ('sheet', 'sheet_hi', 'sheet_sh'), 'robe': None, 'dm': None}[outfit]
+    tc = [P[k2] for k2 in top] if top else ([(200, 40, 50), (232, 70, 76), (150, 24, 36)] if outfit == 'dm' else [(150, 60, 56), (178, 80, 72), (118, 44, 42)])
     legc = [P['pants'], P['pants_hi'], P['pants_sh']] if outfit not in ('towel', 'robe') else [P['skin'], P['skin_hi'], P['skin_sh']]
-    footc = (P['boot'], P['boot_hi'], P['boot']) if outfit == 'street' else (P['slip'], P['slip_hi'], P['slip_sh'])
+    if outfit == 'dm': legc = [(200, 40, 50), (232, 70, 76), (150, 24, 36)]
+    footc = (P['boot'], P['boot_hi'], P['boot']) if outfit in ('street', 'dm') else (P['slip'], P['slip_hi'], P['slip_sh'])
     ln = lean
     sh_n, sh_f = H(3.2 + ln, 17.4 + br), H(-3.0 + ln, 17.6 + br)
     hp_n, hp_f = H(1.5, 8.6), H(-1.3, 8.6)
@@ -532,6 +544,10 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
         recolor(T, cm1 & ~cm2, [(P['camo'], P['camo_a']), (P['camo_hi'], P['camo_b']), (P['camo_sh'], P['camo_a'])])
         recolor(T, cm2 & ~cm1, [(P['camo'], P['camo_b'])])
         cap(T, H(1.3 + ln, 18.5), H(1.5, 7.4), 0.22, 0.22, (60, 70, 44))
+    elif outfit == 'dm':                                                                         # Ded Moroz coat: white fur trim
+        cap(T, H(1.2 + ln, 18.0), H(1.6, 7.6), 0.75, 0.75, (246, 246, 250), (255, 255, 255), (206, 212, 226))
+        cap(T, H(-3.6, 7.9), H(6.0, 7.9), 0.85, 0.85, (246, 246, 250), (255, 255, 255), (206, 212, 226))
+        for yy in (14.0, 11.0): dot(T, H(2.0 + ln * 0.3, yy), (250, 214, 60), 0.35)
     elif outfit == 'robe':
         cap(T, H(-0.8 + ln, 18.2), H(2.8, 11.0), 0.8, 0.8, (236, 214, 120))
         cap(T, H(-4.0, 11.6), H(6.0, 11.6), 0.5, 0.5, (236, 214, 120))
@@ -631,7 +647,7 @@ def cat_whiskers(L, Q, k=1.0, P=KC):
             cap(L, Q(sx * 1.6, dy), Q(sx * 4.2, dy + 0.35 - j * 0.35), 0.05 * k, 0.05 * k, P['whisk'])
 
 
-def cat(CH, cam, t=0.0, pose='loaf', mouth=0.0, lid=0.55, look=(0.0, 0.0), expr='deadpan', tail=0.0, tint=None, towel=False):
+def cat(CH, cam, t=0.0, pose='loaf', mouth=0.0, lid=0.55, look=(0.0, 0.0), expr='deadpan', tail=0.0, tint=None, towel=False, kokoshnik=False):
     """Dembel. pose: loaf (lying, head frontal) | sit | walk | bath (only the head + towel turban above foam)"""
     P = KC if tint is None else {k: tuple(int(min(255, c * m)) for c, m in zip(v, tint)) for k, v in KC.items()}
     L = Layer(cam)
@@ -684,6 +700,16 @@ def cat(CH, cam, t=0.0, pose='loaf', mouth=0.0, lid=0.55, look=(0.0, 0.0), expr=
         for j in range(4): cap(L, H(-4.0 + j * 1.9, 8.1), H(-4.3 + j * 1.9, 6.1), 0.36, 0.2, P['stripe'])
         hc = H(5.4, 8.0 + br)
         Q = cat_head(L, hc, 3.3, lid, mouth, look, t, expr, P)
+    if kokoshnik:                                                    # Snegurochka's kokoshnik: a blue arch with pearls and a gold rim
+        kx, ky = hc[0], hc[1] - 3.1
+        arch = [(kx + 3.0 * math.cos(a), ky - 3.6 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
+        poly(L, arch + [(kx - 3.0, ky + 0.4), (kx + 3.0, ky + 0.4)][::-1], (236, 184, 60))
+        arch2 = [(kx + 2.5 * math.cos(a), ky - 3.0 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
+        poly(L, arch2 + [(kx - 2.5, ky + 0.1), (kx + 2.5, ky + 0.1)][::-1], (70, 130, 220))
+        for a in np.linspace(0.25, math.pi - 0.25, 7):
+            ell(L, (kx + 2.0 * math.cos(a), ky - 2.4 * math.sin(a)), 0.32, 0.32, (250, 250, 255))
+        ell(L, (kx, ky - 1.2), 0.7, 0.9, (240, 70, 110), 0, (255, 160, 190), None)
+        for sx in (-1, 1): cap(L, (kx + sx * 2.8, ky + 0.3), (kx + sx * 3.1, ky + 1.6), 0.25, 0.25, (250, 250, 255))
     outline(L, P['ol'])
     if cam.sc > 4.5:
         W = Layer(cam); cat_whiskers(W, Q, 1.0, P); L.col[W.m] = W.col[W.m]; L.m |= W.m
@@ -846,11 +872,17 @@ def _raisa_face(Hd, F, P, expr, mouth, look, t):
 
 
 def babushka(CH, cam, t=0.0, who='zina', pose='sit', mouth=0.0, expr='normal', look=0.0, hand_n=None, prop_n=None,
-             knit=False, tint=None):
+             knit=False, tint=None, costume=None):
     """grannies of the entrance bench. who: zina (thin, tall fur hat, big glasses) | lyuba (round, grey shawl, valenki).
     pose: sit (on a bench at h=0, anchor = bench seat point under the hips... feet hang to h=-6) | stand."""
     P = dict(GZ if who == 'zina' else GR if who == 'raisa' else GL)
     if tint is not None: P = {k: tuple(int(min(255, c * m)) for c, m in zip(v, tint)) for k, v in P.items()}
+    if costume == 'snowflake':                                     # matinee snowflake: white-blue dress
+        P.update(coat=(220, 236, 250), coat_hi=(250, 252, 255), coat_sh=(160, 190, 226), fur=(250, 250, 255), fur_hi=(255, 255, 255))
+    elif costume == 'bunny':
+        P.update(coat=(236, 236, 240), coat_hi=(255, 255, 255), coat_sh=(190, 192, 204))
+    elif costume == 'crown':
+        P.update(coat=(120, 60, 160), coat_hi=(156, 96, 196), coat_sh=(84, 36, 120))
     L = Layer(cam)
     br = 0.1 * math.sin(t * 1.7 + (0 if who == 'zina' else 1.3))
     sit = pose == 'sit'
@@ -909,6 +941,24 @@ def babushka(CH, cam, t=0.0, who='zina', pose='sit', mouth=0.0, expr='normal', l
             mc = F(1.5, -1.1)
             if mouth > 0.08: ell(Hd, mc, 0.4, 0.18 + 0.35 * mouth, (110, 30, 40))
             else: cap(Hd, (mc[0] - 0.35, mc[1]), (mc[0] + 0.35, mc[1]), 0.1, 0.1, (150, 70, 70))
+    if costume == 'snowflake':                                     # a cardboard star tiara + a tinsel tutu
+        top = 5.0 if who == 'zina' else 3.8
+        for k in range(5):
+            a_ = -math.pi / 2 + k * 2 * math.pi / 5
+            cap(Hd, F(0.5, top + 1.3), F(0.5 + 1.5 * math.cos(a_), top + 1.3 - 1.5 * math.sin(a_)), 0.32, 0.05, (250, 230, 120))
+        dot(Hd, F(0.5, top + 1.3), (255, 246, 200), 0.45)
+        cap(Hd, F(-1.6, top), F(2.6, top), 0.22, 0.22, (200, 220, 250))
+    elif costume == 'bunny':                                       # bunny ears on a hairband
+        for ex_, tilt_ in ((-0.4, -0.5), (1.6, 0.4)):
+            cap(Hd, F(ex_, 3.0), F(ex_ + tilt_, 7.6), 0.75, 0.6, (240, 240, 246), (255, 255, 255), (196, 198, 210))
+            cap(Hd, F(ex_ + 0.05, 3.6), F(ex_ + tilt_ * 0.9, 6.9), 0.32, 0.25, (250, 186, 200))
+    elif costume == 'crown':                                       # a paper crown
+        for k in range(4):
+            x_ = -1.4 + k * 1.2
+            F_ = [F(x_, 3.4), F(x_ + 0.6, 5.2), F(x_ + 1.2, 3.4)]
+            poly(Hd, F_, (250, 206, 60))
+        cap(Hd, F(-1.5, 3.3), F(3.4, 3.3), 0.45, 0.45, (236, 180, 40))
+        for k in range(3): dot(Hd, F(-0.6 + k * 1.3, 3.3), (214, 44, 70), 0.22)
     _merge(L, Hd)
     # near arm
     A = Layer(cam)
