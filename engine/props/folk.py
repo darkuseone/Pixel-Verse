@@ -437,13 +437,10 @@ def _valera_head(Hd, F, P, expr, t, mouth, look, cold, wet, hat, outfit, blink, 
         W_, W_h, W_s = (246, 246, 250), (255, 255, 255), (206, 212, 226)
         cap(Hd, F(-1.6, 21.0), F(0.6, 18.0), 0.07, 0.07, (240, 240, 240))
         cap(Hd, F(4.9, 20.6), F(4.4, 18.2), 0.07, 0.07, (240, 240, 240))
-        ell(Hd, F(2.6, 16.9), 3.0, 2.3, W_, 0, W_h, W_s)
-        ell(Hd, F(2.7, 15.0), 2.0, 1.4, W_, 0, W_h, W_s)
-        for k2 in range(5): cap(Hd, F(0.6 + k2 * 0.9, 17.6), F(0.8 + k2 * 0.9, 15.6), 0.09, 0.06, W_s)
         ell(Hd, F(0.6, 24.3), 3.8, 2.0, (200, 40, 50), 0, (232, 70, 76), (150, 24, 36))
         cap(Hd, F(-1.6, 25.6), F(-3.8, 24.6), 1.0, 0.6, (200, 40, 50), (232, 70, 76), (150, 24, 36))
-        dot(Hd, F(-4.2, 24.4), W_, 0.85)
-        cap(Hd, F(-3.0, 22.9), F(4.3, 22.9), 0.95, 0.95, W_, W_h, W_s)
+        ell(Hd, F(-4.2, 24.4), 0.95, 0.95, W_, 0, W_h, W_s)
+        cap(Hd, F(-2.5, 22.9), F(3.9, 22.9), 0.8, 0.8, W_, W_h, W_s)
     elif outfit == 'street' or hat == 'ushanka':
         u = 1.1 if isinstance(expr, dict) else 0.0                                                 # S03: brim higher, brows visible
         ell(Hd, F(0.7, 24.0 + u), 3.7, 1.9, P['ushanka'], 0, P['ushanka_hi'], P['ushanka_sh'])
@@ -546,7 +543,7 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
         cap(T, H(1.3 + ln, 18.5), H(1.5, 7.4), 0.22, 0.22, (60, 70, 44))
     elif outfit == 'dm':                                                                         # Ded Moroz coat: white fur trim
         cap(T, H(1.2 + ln, 18.0), H(1.6, 7.6), 0.75, 0.75, (246, 246, 250), (255, 255, 255), (206, 212, 226))
-        cap(T, H(-3.6, 7.9), H(6.0, 7.9), 0.85, 0.85, (246, 246, 250), (255, 255, 255), (206, 212, 226))
+        cap(T, H(-2.8, 7.9), H(5.2, 7.9), 0.7, 0.7, (246, 246, 250), (255, 255, 255), (206, 212, 226))
         for yy in (14.0, 11.0): dot(T, H(2.0 + ln * 0.3, yy), (250, 214, 60), 0.35)
     elif outfit == 'robe':
         cap(T, H(-0.8 + ln, 18.2), H(2.8, 11.0), 0.8, 0.8, (236, 214, 120))
@@ -575,6 +572,15 @@ def valera(CH, cam, pose=None, t=0.0, mouth=0.0, expr='normal', outfit='home', l
     ell(A, ena, 1.25, 1.18, P['skin'], 0, P['skin_hi'], P['skin_sh'])
     if prop_n: prop_n(A, ena)
     _merge(L, A)
+    if outfit == 'dm' or hat == 'dm':                                              # Ded Moroz cotton beard over the chest (and the near arm)
+        Bd = Layer(cam)
+        W_, W_h, W_s = (246, 246, 250), (255, 255, 255), (206, 212, 226)
+        ell(Bd, F(2.5, 16.6), 3.3, 2.1, W_, 0, W_h, W_s)
+        ell(Bd, F(2.6, 14.6), 2.7, 1.9, W_, 0, W_h, W_s)
+        ell(Bd, F(2.8, 12.7), 1.8, 1.4, W_, 0, W_h, W_s)
+        for k2 in range(6): cap(Bd, F(0.3 + k2 * 0.95, 17.4), F(0.6 + k2 * 0.85, 13.6 + (k2 % 2) * 0.8), 0.1, 0.07, W_s)
+        outline(Bd, OL)
+        _merge(L, Bd)
     if outfit == 'sheet':
         Sh = Layer(cam)
         ell(Sh, H(0.8, 13.0), 6.3, 9.8, P['sheet'], 0, P['sheet_hi'], P['sheet_sh'])
