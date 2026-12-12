@@ -21,6 +21,7 @@ import set as S
 import timeline as TL
 
 V.MID = 0.85                                         # billboards scale by the body's middle (tilted cameras)
+V.comic()                                            # comic ink: contours in the heroes, boiling ring, thick world silhouettes
 
 EPI = Episode(TL.EP, TL.VOICE, TL.DUR, TL.FPS, colors=K.COL, slug=TL.SLUG, promo='ru',
               endcard=dict(style='winter', lang='ru', promise='ЗАВТРА: ГДЕ МОЯ МАШИНА?!'))
@@ -34,11 +35,11 @@ def _with_light(sc, pos, col, rad, st):
     sc.lights.append((pos, col, rad, st)); return sc
 
 
-FRIDGE_LIGHT = ((-0.9, 1.25, -2.15), (0.9, 0.97, 1.1), 1.6, 0.7)
+FRIDGE_LIGHT = ((-0.9, 1.25, -2.15), (0.55, 0.6, 0.7), 1.6, 0.7)
 DAY = S.build('day', 'fridge')
 DAY_IN = _with_light(S.build('day', 'fridge'), *FRIDGE_LIGHT)
 NIGHT = S.build('night', 'night')
-NIGHT_OPEN = _with_light(S.build('night', 'night'), (-0.9, 1.2, -2.2), (0.8, 0.9, 1.05), 1.2, 0.45)
+NIGHT_OPEN = _with_light(S.build('night', 'night'), (-0.9, 1.2, -2.2), (0.6, 0.68, 0.8), 1.2, 0.45)
 LIT = S.build('lit', 'table')
 
 GP = (-1.2, 0, -0.55)                                # hook: Gena behind, spoon in hand (outside the door sweep)
@@ -248,46 +249,54 @@ def r_night(t, u):
 
 
 def hand_insert(big, hx, hy, t, k=0.62, ppm=1500.0):
-    """insert overlay: Valera's fist with the screwdriver whose tip sits on the screen point (hx, hy); the telnyashka sleeve
-    runs off the right edge. Drawn at 1080×1920 in the rig's style (outlined capsules), dimmed for the night by k"""
+    """insert overlay (owner 12.12: «руки кривые» → a real fist): Valera's hand from the bottom-right corner — telnyashka sleeve,
+    the back of the hand, four fingers curled round the red handle, the thumb along it; the screwdriver tip sits on the screen
+    point (hx, hy). Thick ink contours like the rig. Sizes in millimetres × ppm/1000, dimmed for the night by k."""
     from PIL import Image, ImageDraw
     H_, W_ = big.shape[:2]
     ov = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    ang = math.radians(18 + 4 * math.sin(t * 9))
-    ux, uy = math.cos(ang), math.sin(ang)
-    S_ = ppm / 1000.0                                                          # px per mm → sizes below in mm
-    P = lambda s_: (hx + ux * s_ * S_, hy + uy * s_ * S_)
-    INK = (26, 22, 30, 255)
+    ang = math.radians(24 + 3 * math.sin(t * 9))
+    ux, uy = math.cos(ang), math.sin(ang)                                       # along the screwdriver, tip → hand
+    nx, ny = -uy, ux                                                            # «below» the handle
+    S_ = ppm / 1000.0
+    A = lambda s_, n_=0.0: (hx + (ux * s_ + nx * n_) * S_, hy + (uy * s_ + ny * n_) * S_)
+    INK = (26, 22, 30, 255); OW = max(4, int(3.2 * S_))
+    SK, SK_HI, SK_SH = (236, 178, 142, 255), (250, 206, 176, 255), (198, 136, 108, 255)
 
-    def capsule(a, b, r, col):
+    def capsule(a, b, r, col, ink=True):
         r = r * S_
-        d.line([a, b], fill=INK, width=int(2 * r + 10)); d.ellipse([a[0] - r - 5, a[1] - r - 5, a[0] + r + 5, a[1] + r + 5], fill=INK)
-        d.ellipse([b[0] - r - 5, b[1] - r - 5, b[0] + r + 5, b[1] + r + 5], fill=INK)
-        d.line([a, b], fill=col, width=int(2 * r)); d.ellipse([a[0] - r, a[1] - r, a[0] + r, a[1] + r], fill=col)
-        d.ellipse([b[0] - r, b[1] - r, b[0] + r, b[1] + r], fill=col)
-    # the sleeve: from the wrist off the right edge, blue/white stripes
-    w0 = P(150); w1 = (W_ + 400 * S_, w0[1] + 140 * S_)
+        for (c, rr) in (((INK, r + OW),) if ink else ()) + ((col, r),):
+            d.line([a, b], fill=c, width=int(2 * rr)); d.ellipse([a[0] - rr, a[1] - rr, a[0] + rr, a[1] + rr], fill=c)
+            d.ellipse([b[0] - rr, b[1] - rr, b[0] + rr, b[1] + rr], fill=c)
+
+    def blob(c, rx, ry, col):
+        for (cc, e) in ((INK, OW), (col, 0)):
+            d.ellipse([c[0] - rx * S_ - e, c[1] - ry * S_ - e, c[0] + rx * S_ + e, c[1] + ry * S_ + e], fill=cc)
+    # the sleeve: a thick striped forearm from the wrist off the bottom-right corner
+    w0 = A(232, 30); w1 = A(620, 250)
     capsule(w0, w1, 52, (244, 246, 250, 255))
-    for j in range(7):
-        q = j / 7.0 + 0.04
-        cx, cy = w0[0] + (w1[0] - w0[0]) * q, w0[1] + (w1[1] - w0[1]) * q
-        nx, ny = -(w1[1] - w0[1]), (w1[0] - w0[0]); nn = math.hypot(nx, ny); nx, ny = nx / nn * 50 * S_, ny / nn * 50 * S_
-        d.line([(cx - nx, cy - ny), (cx + nx, cy + ny)], fill=(40, 70, 180, 255), width=int(16 * S_))
-    # the shaft (steel) and the red handle that twists
-    capsule(P(0), P(95), 3.5, (196, 200, 210, 255))
-    d.line([P(2), P(92)], fill=(240, 242, 248, 255), width=max(2, int(1.5 * S_)))
-    capsule(P(95), P(200), 15, (206, 40, 40, 255))
-    for j in range(3):
-        o = ((t * 3 + j / 3.0) % 1.0) * 95 + 100
-        d.line([P(o), P(o + 4)], fill=(250, 130, 120, 255), width=int(26 * S_))
-    # the fist around the handle
-    f = P(160); e_ = lambda rx, ry: [f[0] - rx * S_, f[1] - ry * S_, f[0] + rx * S_, f[1] + ry * S_]
-    d.ellipse(e_(50, 43), fill=INK)
-    d.ellipse(e_(47, 40), fill=(240, 186, 150, 255))
-    for j in range(3):                                                         # knuckles
-        kx, ky = f[0] + (-24 + j * 20) * S_, f[1] - 18 * S_
-        d.arc([kx - 11 * S_, ky - 8 * S_, kx + 11 * S_, ky + 8 * S_], 200, 340, fill=(170, 110, 90, 255), width=max(2, int(3 * S_)))
-    d.ellipse([f[0] - 42 * S_, f[1] + 4 * S_, f[0] - 12 * S_, f[1] + 28 * S_], fill=(250, 200, 170, 255))  # the thumb
+    sx, sy = w1[0] - w0[0], w1[1] - w0[1]; sl = math.hypot(sx, sy); px_, py_ = -sy / sl, sx / sl
+    for j in range(1, 8):
+        q = j / 8.0
+        cx, cy = w0[0] + sx * q, w0[1] + sy * q
+        d.line([(cx - px_ * 50 * S_, cy - py_ * 50 * S_), (cx + px_ * 50 * S_, cy + py_ * 50 * S_)], fill=(40, 70, 180, 255), width=int(15 * S_))
+    capsule(A(224, 4), A(236, 62), 11, (210, 214, 226, 255))                    # the cuff
+    # the back of the hand behind the fingers, and the steel shaft + red handle
+    blob(A(190, 26), 46, 40, SK)
+    d.ellipse([A(176, 6)[0] - 22 * S_, A(176, 6)[1] - 14 * S_, A(176, 6)[0] + 22 * S_, A(176, 6)[1] + 14 * S_], fill=SK_HI)
+    capsule(A(0), A(97), 3.5, (196, 200, 210, 255))
+    d.line([A(3, -1.5), A(92, -1.5)], fill=(244, 246, 250, 255), width=max(2, int(1.4 * S_)))
+    capsule(A(95), A(212), 15, (206, 40, 40, 255))
+    for j in range(3):                                                          # the handle twists
+        o = ((t * 3 + j / 3.0) % 1.0) * 100 + 104
+        d.line([A(o, -15), A(o + 3, 15)], fill=(250, 130, 120, 255), width=max(2, int(4 * S_)))
+    # four fingers curled round the handle (knuckles up), then the thumb lying along it towards the tip
+    for j, s_ in enumerate((122, 143, 164, 185)):
+        capsule(A(s_, -12), A(s_ + 2, 30), 10.5, SK)
+        d.ellipse([A(s_, -14)[0] - 6 * S_, A(s_, -14)[1] - 5 * S_, A(s_, -14)[0] + 6 * S_, A(s_, -14)[1] + 5 * S_], fill=SK_HI)
+        d.line([A(s_ - 6, 18), A(s_ + 7, 18)], fill=SK_SH, width=max(2, int(2.2 * S_)))     # the finger crease
+    capsule(A(196, -16), A(118, -20), 11, SK)
+    d.ellipse([A(122, -21)[0] - 8 * S_, A(122, -21)[1] - 6 * S_, A(122, -21)[0] + 8 * S_, A(122, -21)[1] + 6 * S_], fill=(250, 222, 200, 255))  # nail
     a = np.asarray(ov).astype(np.float32)
     m = a[..., 3:4] / 255.0
     col = a[..., :3] * np.array((0.8, 0.88, 1.2), np.float32) * k
@@ -298,29 +307,28 @@ def r_door(t, u):
     """«Николаич… ты гений.» — (a) insert: Valera's hand with the screwdriver on the upper hinge in Gena's torch beam, a screw
     drops; (b) Gena's awed face, the door swings off on the chained handle side and the fridge light washes over him"""
     if u < 1.1:
-        hin = (S.HINGE_PTS[1][0] - 0.023, S.HINGE_PTS[1][1] + 0.028, S.HINGE_PTS[1][2] + 0.02)
-        tgt = (hin[0] + 0.05, hin[1] - 0.03, hin[2])
-        tgt = (hin[0] + 0.06, hin[1] - 0.06, hin[2])
-        keys = [KV(0.0, (-0.84, 1.24, -1.2), tgt, 0.52), KV(1.1, (-0.83, 1.23, -1.28), tgt, 0.46)]
+        hin = (S.HINGE_PTS[1][0] - 0.023, S.HINGE_PTS[1][1] - 0.028, S.HINGE_PTS[1][2] + 0.02)     # the LOWER screw (it drops)
+        tgt = (hin[0] + 0.1, hin[1] - 0.12, hin[2])                           # the hinge upper-left, the fist lower-right
+        keys = [KV(0.0, (-0.86, 1.3, -1.12), tgt, 0.82), KV(1.1, (-0.85, 1.28, -1.2), tgt, 0.72)]
         cam = R.cine(keys, u, hand=0.004, seed=6)
 
         def ex(big, zb, c2):
             torch_beam(big, c2, (-1.05, 1.22, -1.3), hin, t, 0.5)
             if 0.5 < u < 1.1:                                                    # the screw falls past the hinge
-                yy = 1.24 - 4.9 * (u - 0.5) ** 2
+                yy = hin[1] - 4.9 * (u - 0.5) ** 2
                 if yy > 0.05:
-                    x, y = V.project(c2, (-0.585, yy, -1.86))
+                    x, y = V.project(c2, (hin[0], yy, hin[2] + 0.01))
                     big[int(y) - 7:int(y) + 7, int(x) - 3:int(x) + 3] = (215, 218, 226)
             hx, hy = V.project(c2, hin)
             ppm = c2.f / max(0.1, V.dist(cam, hin))
             if u > 0.5: hx += 0.012 * ppm * min(1.0, (u - 0.5) / 0.2)          # the screw is out: the tip slips off
-            hand_insert(big, hx, hy, t, ppm=ppm)
+            hand_insert(big, hx, hy, t, k=0.85, ppm=ppm)
         return shot(NIGHT, cam, t, [], dyn=[(S.door(0, screws=2 if u < 0.5 else 1), (0, 0, 0))], dust=False, extra=ex, bokeh=0,
                     warm=-0.05, sat=1.1, focus=V.dist(cam, hin), dof=0.7)
     v = u - 1.1
     ang = 42.0 * sm(v / 0.7)
     gh = (GPN[0] + 0.08, 1.6, GPN[2])
-    keys = [KV(0.0, (-0.85, 1.6, -0.2), gh, 1.6), KV(1.1, (-0.86, 1.6, -0.3), gh, 1.45)]
+    keys = [KV(0.0, (-0.6, 1.55, -0.35), gh, 1.6), KV(1.1, (-0.62, 1.55, -0.45), gh, 1.45)]      # the shelf stays clear of his head
     cam = R.cine(keys, v, hand=0.006, seed=7)
 
     def spr(c2):
@@ -429,7 +437,7 @@ def shot_at(t):
 
 SHOW = K.Show(EPI, 6, ['НЕ ЕШЬ!', 'ЭТО НА НОВЫЙ ГОД!'], hook_t=(0.06, 2.3), hook_y=150,
               stickers=[(O.sticker('03:00', fg=(160, 200, 255), size=96), T0['night'] + 0.05, T0['night'] + 1.6, 540, 330),
-                        (O.sticker('ДО НГ: 17 ДНЕЙ', fg=(255, 236, 120), size=64), T0['lock'] + 2.5, T0['cat'], 540, 520),
+                        (O.sticker('ДО НГ: 17 ДНЕЙ', fg=(255, 236, 120), size=64), T0['lock'] + 2.5, T0['cat'], 540, 1180),
                         (O.sticker('ПУСТО', fg=(255, 120, 120), size=96), T0['twist'] + 0.05, T0['reveal'] + 0.3, 540, 420)],
               flashes=[TL.TWIST + 0.32], mosaics=[T0['night']], cap_y={'twist': 1640}, cap_default=1560)
 SHOW.badge = O.make_badge('ВАЛЕРА И КОТ • 3D')

@@ -21,9 +21,9 @@ from props import folkmates as FM
 from props import mimic as M
 from props import vikfest as VF
 
-BW, BH = 720, 1280
+BW, BH = 720, 1420                 # 1420: Gena's hard hat fits (owner 12.12: «half a head» = the hat cut by the canvas)
 UNIT = 42.0
-FEET = (360.0, 1200.0)
+FEET = (360.0, 1340.0)
 PPM = UNIT * 25 / 1.75
 _GRID = None
 
@@ -40,15 +40,24 @@ def bake(fn):
         _GRID = (xx, yy)
     ST.set_px(1)
     SC.W, SC.H = BW, BH; SC.XX, SC.YY = _GRID
+    F.RIM[0] = RIM
     try:
         CH = ST.Chars(); fn(CH)
         img = np.zeros((BH, BW, 4), np.uint8); img[..., :3] = CH.col; img[..., 3] = CH.m * 255
     finally:
-        ST.set_px(1)
+        ST.set_px(1); F.RIM[0] = 0.0
     return dict(img=img, anchor=FEET, ppm=PPM)
 
 
+RIM = 0.0          # comic ink inside the figure (units), see folk.RIM; week-2 episodes call comic()
 MID = 0.0          # billboard reference height (m); week-2 episodes set V.MID = 0.85 (scale by the body's middle, see r3d.draw_sprite)
+
+
+def comic(rim=0.1, ring=5, outline=2):
+    """the comic-ink look (owner 12.12.2026): black contours inside the heroes, a boiling black ring round every billboard,
+    2-px silhouettes in the world"""
+    global RIM
+    RIM = rim; R.RING = ring; R.OUTLINE_W = outline
 
 
 def hand_to(c2, pos, world, pose, key='n', flip=False, mid=None):
@@ -140,6 +149,7 @@ class Kit3D:
     # ------------------------------------------------------------ frame
     def shot(s, scene, cam, t, sprites, dyn=(), bokeh=4, warm=0.08, focus=None, dof=0.0, whip=0.0, dust=True, sat=1.25, extra=None,
              flicker=0.0):
+        R.BOIL = int(round(t * 30)) // 4                             # the ink «boils» at 7.5 drawings a second
         c2 = R.scaled(cam)
         spr = sprites(c2) if callable(sprites) else sprites
         big, zb, _ = R.render_hi(scene, cam, spr, dyn=dyn)

@@ -11,6 +11,41 @@ import math
 import numpy as np
 
 INK = np.array((26, 20, 24), np.uint8)
+# comic ink (owner 12.12.2026): OUTLINE_W 2 = silhouettes (depth jumps) drawn 2 world px thick, RING > 0 = a black ring of that many
+# screen px round every billboard; BOIL = the «boiling line» step (changes every few frames: the ink wobbles like hand-drawn)
+OUTLINE_W = 1
+RING = 0
+BOIL = 0
+
+
+def _shift(m, dx, dy):
+    o = np.zeros_like(m)
+    H_, W_ = m.shape
+    o[max(dy, 0):H_ + min(dy, 0), max(dx, 0):W_ + min(dx, 0)] = m[max(-dy, 0):H_ + min(-dy, 0), max(-dx, 0):W_ + min(-dx, 0)]
+    return o
+
+
+def dilate(m, r):
+    """boolean dilation by a rough disc of radius r px (square r/2 then diamond r/2 → an octagon)"""
+    r = int(r)
+    if r <= 0: return m.copy()
+    a = r // 2; b = r - a
+    o = m.copy()
+    for d in range(1, a + 1):
+        o |= _shift(m, d, 0) | _shift(m, -d, 0)
+    o2 = o.copy()
+    for d in range(1, a + 1):
+        o2 |= _shift(o, 0, d) | _shift(o, 0, -d)
+    for _ in range(b):
+        o2 = o2 | _shift(o2, 1, 0) | _shift(o2, -1, 0) | _shift(o2, 0, 1) | _shift(o2, 0, -1)
+    return o2
+
+
+def _boil_dirs(H_, W_, cell, seed):
+    """a patchy direction field 0..3 (one random direction per cell) for the boiling ink"""
+    rng = np.random.default_rng(seed * 7919 + 13)
+    g = rng.integers(0, 4, (H_ // cell + 2, W_ // cell + 2))
+    return np.repeat(np.repeat(g, cell, 0), cell, 1)[:H_, :W_]
 
 
 # ======================================================================= meshes
@@ -254,9 +289,17 @@ def render(scene, cam, sprites=(), particles=None, outline=True, fog=True, extra
         e = np.zeros((H, W), bool)
         e[:, 1:] |= ib[:, 1:] != ib[:, :-1]; e[1:, :] |= ib[1:, :] != ib[:-1, :]
         zz = np.where(zb > 0, 1 / np.maximum(zb, 1e-6), 1e3)
-        e[:, 1:] |= np.abs(zz[:, 1:] - zz[:, :-1]) > 0.08 * zz[:, 1:]
-        e[1:, :] |= np.abs(zz[1:, :] - zz[:-1, :]) > 0.08 * zz[1:, :]
-        col[e] = col[e] * 0.25 + INK * 0.75
+        sil = np.zeros((H, W), bool)
+        sil[:, 1:] |= np.abs(zz[:, 1:] - zz[:, :-1]) > 0.08 * zz[:, 1:]
+        sil[1:, :] |= np.abs(zz[1:, :] - zz[:-1, :]) > 0.08 * zz[1:, :]
+        e |= sil
+        if OUTLINE_W > 1:                                      # thick silhouettes, thickened on a patchy side that boils
+            dirs = _boil_dirs(H, W, 6, BOIL)
+            for k_, (dx, dy) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
+                e |= _shift(sil, dx, dy) & (dirs != k_)
+            col[e] = INK
+        else:
+            col[e] = col[e] * 0.25 + INK * 0.75
     out = np.clip(col, 0, 255).astype(np.uint8)
     for sp in sorted(sprites, key=lambda s: -cam.view(np.array(s['pos']))[2]):
         draw_sprite(out, zb, cam, sp)
@@ -281,7 +324,15 @@ def draw_sprite(out, zb, cam, sp):
     x0, x1 = max(int(X0), 0), min(int(X0 + w * k) + 1, out.shape[1])
     y0, y1 = max(int(Y0), 0), min(int(Y0 + h * k) + 1, out.shape[0])
     if x0 >= x1 or y0 >= y1: return
-    xs = ((np.arange(x0, x1) + 0.5 - X0) / k).astype(np.int32); ys = ((np.arange(y0, y1) + 0.5 - Y0) / k).astype(np.int32)
+    ring = sp.get('ring', RING)
+    if ring:                                                   # comic ink: a black (boiling) ring round the silhouette
+        rr = int(round(ring * min(1.4, max(0.7, k ** 0.5)))); rng = np.random.default_rng(BOIL * 31 + int(sp.get('seed', 0)))
+        rr = max(2, rr + int(rng.integers(-1, 2)))
+        pad = rr + 2
+        x0, x1 = max(int(X0) - pad, 0), min(int(X0 + w * k) + 1 + pad, out.shape[1])
+        y0, y1 = max(int(Y0) - pad, 0), min(int(Y0 + h * k) + 1 + pad, out.shape[0])
+        if x0 >= x1 or y0 >= y1: return
+    xs = np.floor((np.arange(x0, x1) + 0.5 - X0) / k).astype(np.int32); ys = np.floor((np.arange(y0, y1) + 0.5 - Y0) / k).astype(np.int32)
     okx = (xs >= 0) & (xs < w); oky = (ys >= 0) & (ys < h)
     xs = np.clip(xs, 0, w - 1); ys = np.clip(ys, 0, h - 1)
     sub = img[ys[:, None], xs[None, :]]
@@ -290,8 +341,13 @@ def draw_sprite(out, zb, cam, sp):
         ycut = ay - (sp['cut_y'] - sp['pos'][1]) * sp['ppm']
         a &= (ys < ycut)[:, None]
     iz = 1.0 / max(z - sp.get('eps', 0.25), 1e-3)
-    a &= zb[y0:y1, x0:x1] < iz
     reg = out[y0:y1, x0:x1]
+    front = zb[y0:y1, x0:x1] < iz
+    if ring:
+        dx, dy = int(rng.integers(-1, 2)), int(rng.integers(-1, 2))
+        ink = (dilate(a, rr - 1) | _shift(dilate(a, rr - 1), dx, dy)) & ~a & front
+        reg[ink] = sp.get('ink', INK)
+    a &= front
     reg[a] = sub[..., :3][a]
 
 

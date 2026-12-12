@@ -24,11 +24,25 @@ def _tone(L, w, m, nx, ny, base, hi, sh, th_hi=0.42, th_sh=-0.30):
     if sh is not None: L.set(w, m & (d < th_sh), sh)
 
 
+# comic ink inside the figure (owner 12.12.2026): every shaded body part (with hi/sh tones, radius ≥ RIM_MIN units) is drawn over
+# a slightly bigger INK copy of itself, so an arm over the belly, the head over the neck, a leg over a leg get a black contour.
+# RIM[0] = rim width in units (0 = off: the 2D episodes); the 3D kit switches it on while baking.
+RIM = [0.0]
+RIM_MIN = 0.6
+RIM_INK = (26, 20, 24)
+
+
+def _rim(L, w, m):
+    sub = L.col[w]; sub[m] = RIM_INK
+    mm = L.m[w]; mm |= m
+
+
 def cap(L, a, b, r0, r1, c, hi=None, sh=None):
     """capsule with directional 3-tone shading"""
     cm = L.cam
-    ax, ay = cm.p(*a); bx, by = cm.p(*b); r0 *= cm.sc; r1 *= cm.sc
-    R = max(r0, r1) + 1
+    rim = RIM[0] if (RIM[0] and (hi is not None or sh is not None) and max(r0, r1) >= RIM_MIN) else 0.0
+    ax, ay = cm.p(*a); bx, by = cm.p(*b); r0 *= cm.sc; r1 *= cm.sc; rim *= cm.sc
+    R = max(r0, r1) + 1 + rim
     w = win(min(ax, bx) - R, max(ax, bx) + R, min(ay, by) - R, max(ay, by) + R)
     if w is None: return
     X = S.XX[w]; Y = S.YY[w]
@@ -36,6 +50,7 @@ def cap(L, a, b, r0, r1, c, hi=None, sh=None):
     t = np.clip(((X - ax) * dx + (Y - ay) * dy) / l2, 0, 1)
     ex = X - (ax + t * dx); ey = Y - (ay + t * dy)
     r = r0 + (r1 - r0) * t
+    if rim: _rim(L, w, ex * ex + ey * ey <= (r + rim) ** 2)
     m = ex * ex + ey * ey <= r * r
     rr = np.maximum(r, 0.6)
     _tone(L, w, m, ex / rr, ey / rr, c, hi, sh)
@@ -44,13 +59,15 @@ def cap(L, a, b, r0, r1, c, hi=None, sh=None):
 def ell(L, cxy, rx, ry, c, ang=0.0, hi=None, sh=None, th_hi=0.42, th_sh=-0.30):
     cm = L.cam
     if getattr(cm, 'flip', False): ang = -ang
-    cx, cy = cm.p(*cxy); rx *= cm.sc; ry *= cm.sc
-    R = max(rx, ry) + 1
+    rim = RIM[0] if (RIM[0] and (hi is not None or sh is not None) and max(rx, ry) >= RIM_MIN) else 0.0
+    cx, cy = cm.p(*cxy); rx *= cm.sc; ry *= cm.sc; rim *= cm.sc
+    R = max(rx, ry) + 1 + rim
     w = win(cx - R, cx + R, cy - R, cy + R)
     if w is None: return
     X = S.XX[w] - cx; Y = S.YY[w] - cy
     ca, sa = math.cos(ang), math.sin(ang)
     u = X * ca + Y * sa; v = -X * sa + Y * ca
+    if rim: _rim(L, w, (u / (rx + rim)) ** 2 + (v / (ry + rim)) ** 2 <= 1)
     m = (u / rx) ** 2 + (v / ry) ** 2 <= 1
     nx = (u / rx) * ca - (v / ry) * sa; ny = (u / rx) * sa + (v / ry) * ca
     _tone(L, w, m, nx, ny, c, hi, sh, th_hi, th_sh)
