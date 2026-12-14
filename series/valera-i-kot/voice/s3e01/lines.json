@@ -1,0 +1,17 @@
+{
+  "v1": ["valera", "[panicking, shouting, out of breath] Где моя́ маши́на?! Вчера́ тут стоя́ла!"],
+  "c1": ["cat", "[deadpan, bored, dry] Зима́. Пришла́ внеза́пно."],
+  "v2": ["valera", "[proud, military command voice, shouting] Два́дцать лет в а́рмии! Откопа́ю за пять мину́т!"],
+  "z1": ["zina", "[sarcastic, sly, gossiping] Вале́р, твоя́-то си́няя была́?"],
+  "v3": ["valera", "[annoyed, snapping back] Под сне́гом они́ все бе́лые!"],
+  "v4": ["valera", "[panting heavily, exhausted but stubborn] Со́рок мину́т! Ещё чуть-чу́ть!"],
+  "c2": ["cat", "[deadpan, lazy, sarcastic] Так то́чно."],
+  "v5": ["valera", "[overjoyed, tender, laughing] Откопа́л! Ла́сточка моя́!"],
+  "g1": ["gena", "[loud, cheerful, delighted shout] Никола́ич! Мою́ откопа́л?! Вот спаси́бо!"],
+  "v6": ["valera", "[stunned, choking, shouting] А моя́ где?!"],
+  "c3": ["cat", "[deadpan, smug, slow] Подо мной. С утра́ сторожу́."],
+  "l1": ["lyuba", "[slow, deadpan, unimpressed] Весно́й откопа́ешь."],
+  "v7": ["valera", "[muffled, defeated, proud] Два́дцать лет в а́рмии..."],
+  "z2": ["zina", "[sweet, sarcastic, finishing his sentence] ...и всё в сугро́бе."],
+  "c4": ["cat", "[deadpan, dry, straight to camera] Отпра́вь тому́, кто отка́пывает чужу́ю маши́ну."]
+}
