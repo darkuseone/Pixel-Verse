@@ -20,6 +20,9 @@ from props import folkgena as G
 from props import folkmates as FM
 from props import mimic as M
 from props import vikfest as VF
+import os as _os
+if _os.environ.get('PV_GL'):                     # three.js world (engine/gl3d.py, owner 19.12.2026)
+    import gl3d as _gl; _gl.enable()
 
 BW, BH = 720, 1420                 # 1420: Gena's hard hat fits (owner 12.12: «half a head» = the hat cut by the canvas)
 UNIT = 42.0

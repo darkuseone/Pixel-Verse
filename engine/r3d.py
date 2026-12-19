@@ -14,6 +14,8 @@ INK = np.array((26, 20, 24), np.uint8)
 # comic ink (owner 12.12.2026): OUTLINE_W 2 = silhouettes (depth jumps) drawn 2 world px thick, RING > 0 = a black ring of that many
 # screen px round every billboard; BOIL = the «boiling line» step (changes every few frames: the ink wobbles like hand-drawn)
 OUTLINE_W = 1
+GL = None          # gl3d.world when the three.js backend is on (engine/gl3d.py)
+BLOBS = []         # contact shadows under billboards for the three.js backend, set by render_hi
 RING = 0
 BOIL = 0
 
@@ -232,6 +234,9 @@ def _clip_near(V, UV):
 def render(scene, cam, sprites=(), particles=None, outline=True, fog=True, extra=None, dyn=()):
     """→ (rgb uint8 H×W×3, inv-depth buffer, id buffer)"""
     W, H = cam.W, cam.H
+    if GL is not None:                                         # three.js backend (engine/gl3d.py): light, shadows, textures
+        col, zb, ib = GL(scene, W, H).render(cam, dyn, BLOBS)
+        return _post(col, zb, ib, scene, cam, sprites, particles, outline, False, extra)
     S = scene.frame_arrays(dyn)
     col = np.empty((H, W, 3), np.float32); col[:] = scene.sky
     zb = np.zeros((H, W), np.float32)                          # 1/z (0 = infinitely far)
@@ -280,6 +285,11 @@ def render(scene, cam, sprites=(), particles=None, outline=True, fog=True, extra
             sub[m] = iz[m]
             col[y0:y1 + 1, x0:x1 + 1][m] = pix[m]
             ib[y0:y1 + 1, x0:x1 + 1][m] = I[k]
+    return _post(col, zb, ib, scene, cam, sprites, particles, outline, fog, extra)
+
+
+def _post(col, zb, ib, scene, cam, sprites, particles, outline, fog, extra):
+    H, W = zb.shape
     if fog and scene.fog is not None:
         fc, f0, f1 = scene.fog
         z = np.where(zb > 0, 1 / np.maximum(zb, 1e-6), f1)
@@ -365,6 +375,10 @@ def scaled(cam, k=2):
 def render_hi(scene, cam, sprites=(), dyn=(), k=2, fog=True, extra_lo=None, extra_hi=None):
     """world at cam resolution (chunky pixels, ink outlines) → upscaled k×; heroes (billboards) drawn at k× resolution on top,
     depth-tested against the upscaled depth buffer. Returns (rgb k×, zb k×, cam k×)."""
+    global BLOBS
+    if GL is not None:
+        import gl3d
+        BLOBS = gl3d.blobs_for(sprites)
     img, zb, ib = render(scene, cam, (), dyn=dyn, fog=fog, extra=extra_lo)
     big = upscale(img, k); zb2 = upscale(zb, k)
     c2 = scaled(cam, k)

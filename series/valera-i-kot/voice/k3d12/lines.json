@@ -1,0 +1,11 @@
+{
+  "v1": ["valera", "[furious, holding a candle in the dark] Свет подорожа́л?! Всё! Живём при свеча́х!"],
+  "v2": ["valera", "[commanding, marching around the room, proud] Холоди́льник — на балко́н! Телеви́зор — в шкаф! Два́дцать лет в а́рмии!"],
+  "c1": ["cat", "[deadpan, unimpressed, wrapped in a scarf] Пеще́рный пра́порщик. Дёшево и серди́то."],
+  "v3": ["valera", "[shocked, then outraged] Почему́ он кру́тится?! Всё же вы́ключено!"],
+  "v4": ["valera", "[whispering, suspicious] Так… А э́то чей про́вод?"],
+  "g1": ["gena", "[cheerful, surprised, warm and cozy] О, Никола́ич! Ты чего́ в темноте́ сиди́шь?"],
+  "v5": ["valera", "[furious, shouting] Ге́на! Э́то мой свет!"],
+  "g2": ["gena", "[friendly, businesslike, cheeky] Был твой. Хо́чешь — прода́м. По ста́рому тари́фу."],
+  "c2": ["cat", "[deadpan, content, warming up by a heater] Я перее́хал. Тут светло́."]
+}
