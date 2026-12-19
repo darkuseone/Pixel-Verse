@@ -358,7 +358,16 @@ def draw_sprite(out, zb, cam, sp):
         ink = (dilate(a, rr - 1) | _shift(dilate(a, rr - 1), dx, dy)) & ~a & front
         reg[ink] = sp.get('ink', INK)
     a &= front
-    reg[a] = sub[..., :3][a]
+    src = sub[..., :3]
+    if sp.get('tint') is not None or sp.get('side') is not None:   # billboards are unlit: a night tint and a light from one side
+        f = np.ones(src.shape, np.float32) * np.array(sp.get('tint') or (1.0, 1.0, 1.0), np.float32)
+        if sp.get('side') is not None:
+            sdir, scol = sp['side']                                  # sdir: +1 light from screen right, -1 from the left
+            lx = (xs.astype(np.float32) / max(1, w - 1))[None, :]
+            ramp = np.clip((lx if sdir > 0 else 1 - lx) * 1.6 - 0.3, 0, 1)[..., None]
+            f = f + ramp * np.array(scol, np.float32)
+        src = np.clip(src.astype(np.float32) * f, 0, 255).astype(np.uint8)
+    reg[a] = src[a]
 
 
 def upscale(img, k=2):

@@ -30,11 +30,12 @@ function buildGroup(g, cfg) {
   geo.computeVertexNormals();
   const mp = { vertexColors: true, side: THREE.FrontSide, shadowSide: THREE.DoubleSide };
   if (g.tex) { mp.map = texture(g.tex, g.png).t; if (g.alpha) mp.alphaTest = 0.5; }
-  if (g.emis) { mp.emissive = new THREE.Color(1, 1, 1); mp.emissiveMap = mp.map || null; mp.emissiveIntensity = g.emis; }
-  const mat = cfg.pbr ? new THREE.MeshStandardMaterial(Object.assign(mp, { roughness: 0.85, metalness: 0.0 }))
-                      : new THREE.MeshLambertMaterial(mp);
+  let mat;
+  if (g.emis) { mp.color = new THREE.Color(g.emis, g.emis, g.emis); mat = new THREE.MeshBasicMaterial(mp); }   // self-lit: flames, bulbs, screens
+  else mat = cfg.pbr ? new THREE.MeshStandardMaterial(Object.assign(mp, { roughness: 0.85, metalness: 0.0 }))
+                     : new THREE.MeshLambertMaterial(mp);
   const m = new THREE.Mesh(geo, mat);
-  m.castShadow = !!g.cast; m.receiveShadow = true;
+  m.castShadow = !!g.cast && !g.emis; m.receiveShadow = !g.emis;
   return m;
 }
 
@@ -125,7 +126,9 @@ window.GL = {
     for (const d of f.dyn) { const g = DYN[d.key]; if (!g) continue; g.visible = true; g.position.set(...d.off); }
     BLOBS.forEach((b, i) => { const s = f.blobs[i]; b.visible = !!s; if (s) { b.position.set(s[0], s[1] + 0.004, s[2]); b.scale.set(s[3] * 2, 1, s[4] * 2); } });
     const L = f.L || {};
-    if (L.points) L.points.forEach((v, i) => { if (PL[i] && v !== null) PL[i].intensity = v; });
+    if (L.points) L.points.forEach((v, i) => { if (!PL[i] || v === null) return;
+      if (typeof v === 'number') PL[i].intensity = v;
+      else { if (v.intensity !== undefined) PL[i].intensity = v.intensity; if (v.pos) PL[i].position.set(...v.pos); if (v.color) PL[i].color.setRGB(...v.color); } });
     if (L.key !== undefined && L.key !== null) KEY.intensity = L.key;
     if (L.hemi !== undefined && L.hemi !== null) HEMI.intensity = L.hemi;
     if (L.spot) { SPOT.position.set(...L.spot.pos); SPOT.target.position.set(...L.spot.target); SPOT.intensity = L.spot.intensity;
