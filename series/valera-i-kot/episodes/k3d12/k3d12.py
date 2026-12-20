@@ -161,7 +161,7 @@ def gena(t, c2, pos, expr='happy', pose=None, aim_to=None, lit=None, **kw):
 
 
 # ------------------------------------------------------------------ frame
-def shot(cam, t, spr, hand=None, gena_k=0.0, night=True, dyn=(), rug=0.0, meter=False, flash=0.0, whip=0.0, look=None, **kw):
+def shot(cam, t, spr, hand=None, gena_k=0.0, night=True, dyn=(), rug=0.0, meter=False, flash=0.0, whip=0.0, look=None, glow_k=1.0, **kw):
     """hand: world point of Valera's candle hand (the flame light follows it); gena_k: Gena's flat lights 0..1.
     Post-production (v2, 20.12.2026, engine/post3d.py): camera motion blur → flame glow → bloom → lens streaks → [festive] →
     grade (night / day / a blend) → faint chromatic aberration."""
@@ -173,8 +173,8 @@ def shot(cam, t, spr, hand=None, gena_k=0.0, night=True, dyn=(), rug=0.0, meter=
     def ex(big, zb, c2):
         if prev is not None: P.motion_blur(big, zb, c2, R.scaled(prev))
         fl = flames_world(t) + ([flame] if flame else [])
-        glow(big, c2, fl, r=34, a=0.5 if night else 0.25)
-        bloom(big, thr=215 if night else 238, k=0.6 if night else 0.5)
+        glow(big, c2, fl, r=34 * (0.8 if glow_k < 1 else 1.0), a=(0.5 if night else 0.25) * glow_k)
+        bloom(big, thr=(215 if night else 238) + (20 if glow_k < 1 else 0), k=(0.6 if night else 0.5) * (0.6 if glow_k < 1 else 1.0))
         if night: P.streaks(big, thr=244, k=0.22, tint=(1.0, 0.78, 0.5), length=0.22)
         else: P.streaks(big, thr=240, k=0.3, tint=(0.7, 0.85, 1.0), length=0.35)
         if flash: big[:] = np.clip(big.astype(np.float32) + flash * (255 - big.astype(np.float32)), 0, 255).astype(np.uint8)
@@ -199,8 +199,8 @@ def r_hook(t, u):
     keys = [KV(0.0, (0.3, 1.42, 0.45), tg, 1.75), KV(1.55, (0.2, 1.46, 0.0), tg, 1.3)]
     cam = cine(keys, u, hand=0.012, seed=1)
     hp = hand_cam(cam, VP, 0.2, 1.2, 0.3)
-    return shot(cam, t, lambda c2: [valera(t, c2, VP, 'hold', cand=hp, lit=((0.76, 0.72, 0.76), (1, (0.4, 0.26, 0.08))))],
-                hand=hp, focus=V.dist(cam, tg), dof=0.3, whip=V.whip_in(u, 0.1))
+    return shot(cam, t, lambda c2: [valera(t, c2, VP, 'hold', cand=hp, lit=((0.72, 0.68, 0.72), (1, (0.25, 0.16, 0.05))))],
+                hand=hp, focus=V.dist(cam, tg), dof=0.3, whip=V.whip_in(u, 0.1), glow_k=0.3)
 
 
 def r_room(t, u):
