@@ -7,7 +7,9 @@
 
 What three.js adds over r3d: per-pixel Lambert light, a key light with soft shadow maps (furniture shadows on the floor and walls),
 point lights (lamps, garlands, TV), hemisphere ambient, ACES tone mapping, real fog, mip-mapped textures, blob shadows under the
-billboards. The world stays chunky: it is rendered at 540×960 and upscaled ×2 (nearest), heroes are drawn at 1080×1920 on top.
+billboards. By default the world stays chunky: it is rendered at 540×960 and upscaled ×2 (nearest), heroes are drawn at 1080×1920
+on top. enable(hi=2) (20.12.2026): the world is rendered at 1080×1920 with MSAA, ink outlines are anti-aliased (r3d._post); the
+pixel look then lives in the nearest-filtered textures and the heroes.
 
 Scene options (scene.gl = dict(...), all optional):
   key=dict(type='sun'|'spot', pos=(x,y,z), target=(x,y,z), color=(r,g,b) 0..1, intensity=, size= (sun shadow box half-size),
@@ -29,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DMAX = 80.0
 _ON = None            # global options when enabled
 _WORLDS = {}          # id(scene) -> GLWorld
+HI = 1                # >1: the world itself is rendered at k× (1080×1920) with MSAA instead of 540×960 upscaled (owner 20.12.2026: «чище»)
 LIGHTS = {}           # per-frame light overrides: points=[intensity|None...], key=, hemi=, spot=dict(pos, target, intensity, color, angle)
 
 
@@ -192,9 +195,12 @@ class GLWorld:
         s.br.close()
 
 
-def enable(**opts):
-    """route r3d.render through three.js; opts are defaults for every scene (overridden by scene.gl)"""
-    global _ON
+def enable(hi=1, **opts):
+    """route r3d.render through three.js; opts are defaults for every scene (overridden by scene.gl).
+    hi=2: render the world at full 1080×1920 with 4× MSAA (no crawling thin lines, no flickering seams); ids/depth stay exact"""
+    global _ON, HI
+    HI = int(hi)
+    if HI > 1: opts.setdefault('aa', True)
     _ON = opts
     import r3d
     r3d.GL = world

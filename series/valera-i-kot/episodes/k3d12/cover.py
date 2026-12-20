@@ -15,11 +15,14 @@ PLANK = 'ВАЛЕРА И КОТ\n3D'
 def frame(t=0.9):
     """Valera shouting, his face lit from below by the candle, the dark candlelit room behind"""
     E.KIT.mouth = lambda who, t_, k=1.7: 0.9 if who == 'valera' else 0.0
+    g0, b0 = E.glow, E.bloom                                   # v2: a softer candle halo so the face (eyes!) is not blown out
+    E.glow = lambda big, c2, pts, r=40.0, col=(255, 190, 110), a=0.55: g0(big, c2, pts, r=r * 0.8, col=col, a=a * 0.3)
+    E.bloom = lambda big, thr=215, k=0.55, rad=22: b0(big, thr=max(thr, 238), k=k * 0.5, rad=rad)
     tg = (E.VP[0], 1.62, E.VP[2])
     cam = E.R.cine([E.KV(0.0, (0.3, 1.5, 0.95), tg, 2.75)], 0.0)
     hp = E.hand_cam(cam, E.VP, 0.22, 1.2, 0.3)
     return E.shot(cam, t, lambda c2: [E.valera(t, c2, E.VP, 'hold', cand=hp, expr='shout',
-                                                lit=((0.8, 0.76, 0.8), (1, (0.4, 0.26, 0.08)))), E.cat(t)], hand=hp)
+                                                lit=((0.74, 0.7, 0.74), (1, (0.25, 0.16, 0.05)))), E.cat(t)], hand=hp)
 
 
 def cover(big):

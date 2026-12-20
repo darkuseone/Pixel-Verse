@@ -25,6 +25,7 @@ RUG = (1.1, 1.6, -2.58, 1.75, 1.15)       # centre x, y, z, w, h
 METER = (-2.2, 1.72, -0.25)               # on the left wall, facing +x
 SOCKET = (-0.15, 0.32, -2.595)
 CABX = 0.1                                # the cable goes up the wall here
+CHAND = (0.05, -0.55)                     # the chandelier (x, z)
 INK, RED = (30, 24, 28), (200, 30, 40)
 FLAME = (255, 196, 90)
 
@@ -43,6 +44,88 @@ def _emit(sc, k=1.0):
     """mark the next mesh's surfaces self-lit: call right after adding it"""
     m = sc.meshes[-1]
     for s in set(m.sids): EMIS[int(s)] = k
+
+
+def _oquad(m, q, centre, col, sid, tex=None, uv=((0, 1), (1, 1), (1, 0), (0, 0))):
+    """a quad turned to face away from `centre` (convex props: beams, lamp shades)"""
+    q = [np.asarray(p, np.float64) for p in q]
+    n = np.cross(q[1] - q[0], q[2] - q[0])
+    if np.dot(n, (q[0] + q[2]) / 2 - np.asarray(centre, np.float64)) < 0:
+        q = [q[1], q[0], q[3], q[2]]; uv = (uv[1], uv[0], uv[3], uv[2])
+    m.quad(*[tuple(float(v) for v in p) for p in q], col, sid, tex, uv)
+
+
+def prism(sc, p0, p1, w, col):
+    """a closed square-section beam between two points (lamp arms, strings)"""
+    p0, p1 = np.asarray(p0, np.float64), np.asarray(p1, np.float64)
+    d = (p1 - p0) / np.linalg.norm(p1 - p0)
+    a = np.cross(d, (0.0, 1.0, 0.0)) if abs(d[1]) < 0.9 else np.cross(d, (1.0, 0.0, 0.0)); a /= np.linalg.norm(a)
+    b = np.cross(d, a)
+    cs = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    r0 = [p0 + (a * u + b * v) * w / 2 for u, v in cs]; r1 = [p1 + (a * u + b * v) * w / 2 for u, v in cs]
+    m = R.Mesh(); sid = sc.sid(); C = (p0 + p1) / 2
+    for k in range(4):
+        _oquad(m, (r0[k], r0[(k + 1) % 4], r1[(k + 1) % 4], r1[k]), C, col, sid)
+    _oquad(m, r0, p1, col, sid); _oquad(m, r1, p0, col, sid)
+    return sc.add(m)
+
+
+def frustum(sc, cx, cz, y0, r0, y1, r1, col, n=10):
+    """a closed truncated cone (lamp shade, ceiling cup, finial): radius r0 at y0, r1 at y1"""
+    m = R.Mesh(); sid = sc.sid(); C = (cx, (y0 + y1) / 2, cz)
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        q = [(cx + r0 * math.cos(a0), y0, cz + r0 * math.sin(a0)), (cx + r0 * math.cos(a1), y0, cz + r0 * math.sin(a1)),
+             (cx + r1 * math.cos(a1), y1, cz + r1 * math.sin(a1)), (cx + r1 * math.cos(a0), y1, cz + r1 * math.sin(a0))]
+        _oquad(m, q, C, col, sid)
+        for (yy, rr, sg) in ((y0, r0, -1), (y1, r1, 1)):
+            if rr < 1e-4: continue
+            t = [(cx, yy, cz), (cx + rr * math.cos(a0), yy, cz + rr * math.sin(a0)), (cx + rr * math.cos(a1), yy, cz + rr * math.sin(a1))]
+            nn = np.cross(np.subtract(t[1], t[0]), np.subtract(t[2], t[0]))
+            if nn[1] * sg < 0: t = [t[0], t[2], t[1]]
+            m.tri(*t, col, sid)
+    return sc.add(m)
+
+
+def wall_hole(sc, x0, x1, z, face, col, tex, tile):
+    """one flat wall face (ONE surface id, world-aligned texture) with the hole HX×HY cut out: a 3×3 grid minus the centre whose
+    cells share their corner vertices — no T-junctions (no flickering cracks), no ink seams, no pattern jumps between pieces"""
+    m = R.Mesh(); sid = sc.sid(); tw, th = tile
+    xs, ys = (x0, HX[0], HX[1], x1), (0.0, HY[0], HY[1], HT)
+    for i in range(3):
+        for j in range(3):
+            if i == 1 and j == 1: continue
+            a, b, c, d = xs[i], xs[i + 1], ys[j], ys[j + 1]
+            P = [(a, c), (b, c), (b, d), (a, d)] if face > 0 else [(b, c), (a, c), (a, d), (b, d)]
+            uv = tuple((((x - x0) if face > 0 else (x1 - x)) / tw, (HT - y) / th) for x, y in P)
+            m.quad(*[(x, y, z) for x, y in P], col, sid, tex, uv)
+    return sc.add(m)
+
+
+def chandelier(sc, cx, cz):
+    """a Soviet five-arm brass chandelier, switched off for good: one tulip shade gone (a bare dead bulb), a cardboard sign on a
+    string «НЕ ВКЛЮЧАТЬ! ПРИКАЗ №1» readable from both sides"""
+    BR, GL_, BULB = (196, 160, 80), (238, 228, 200), (150, 146, 136)
+    frustum(sc, cx, cz, HT - 0.05, 0.075, HT, 0.075, BR, n=10)                       # ceiling cup
+    frustum(sc, cx, cz, 2.33, 0.012, HT - 0.05, 0.012, BR, n=6)                      # rod
+    frustum(sc, cx, cz, 2.23, 0.028, 2.33, 0.07, BR, n=10)                           # body
+    frustum(sc, cx, cz, 2.17, 0.0, 2.23, 0.028, BR, n=8)                             # finial
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.35
+        ca, sa = math.cos(a), math.sin(a)
+        prism(sc, (cx + 0.05 * ca, 2.29, cz + 0.05 * sa), (cx + 0.27 * ca, 2.26, cz + 0.27 * sa), 0.018, BR)
+        prism(sc, (cx + 0.27 * ca, 2.26, cz + 0.27 * sa), (cx + 0.3 * ca, 2.33, cz + 0.3 * sa), 0.018, BR)
+        bx, bz = cx + 0.3 * ca, cz + 0.3 * sa
+        frustum(sc, bx, bz, 2.33, 0.022, 2.36, 0.022, BR, n=8)                       # socket cup
+        if k == 2:
+            frustum(sc, bx, bz, 2.36, 0.022, 2.44, 0.03, BULB, n=8)                  # the bare bulb (shade «сэкономили»)
+        else:
+            frustum(sc, bx, bz, 2.35, 0.03, 2.47, 0.078, GL_, n=10)                  # tulip shade
+    prism(sc, (cx, 2.17, cz), (cx, 2.11, cz), 0.006, (230, 226, 214))                   # string
+    R.box(sc, cx - 0.23, 1.97, cz - 0.004, cx + 0.23, 2.11, cz + 0.004, (196, 164, 112))   # cardboard
+    sign = L.plate(52, 16, ['НЕ ВКЛЮЧАТЬ!', 'ПРИКАЗ №1'], bg=(250, 248, 240), colors=[RED, INK], border=INK, pad=1, weights=[1.0, 0.8])
+    R.decal(sc, (cx, 2.04, cz + 0.004), (0, 0, 1), 0.44, 0.13, sign, off=0.002)
+    R.decal(sc, (cx, 2.04, cz - 0.004), (0, 0, -1), 0.44, 0.13, sign, off=0.002)
 
 
 # ------------------------------------------------------------------ textures
@@ -121,23 +204,43 @@ def _tvscreen(phase=0):
     return np.array(im)
 
 
-def meter_face(phase):
-    """the meter's front: the window with the counter and the spinning disc's edge (red mark sweeping with `phase` 0..1)"""
-    im = Image.new('RGB', (44, 60), (220, 216, 204)); d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, 43, 59], outline=(60, 60, 64), width=2)
-    d.rectangle([5, 6, 38, 34], fill=(30, 34, 40))
-    digs = '0' + '4' + '7' + str(int(phase * 10) % 10) + '9'
-    for k, ch in enumerate(digs):
-        x = 8 + k * 6
-        d.rectangle([x, 10, x + 4, 17], fill=(240, 240, 236) if k < 4 else (220, 40, 40))
-        d.text((x, 9), ch, fill=(20, 20, 20))
-    d.rectangle([7, 24, 36, 28], fill=(190, 196, 204))                     # the disc's edge
-    for k in range(4):
-        xm = 7 + int(((phase + k * 0.25) % 1.0) * 29)
-        if k == 0: d.rectangle([xm, 23, xm + 3, 29], fill=(230, 30, 30))
-        else: d.point([(xm, 26)], fill=(110, 116, 124))
-    d.text((6, 38), 'ЭЛЕКТРОН-2', fill=(30, 30, 30))
-    d.rectangle([16, 48, 27, 55], fill=(80, 80, 86))
+def meter_face(phase, value=4738.0):
+    """the meter's front at 4× texture resolution (crisp in the macro shot): five counter drums (the last one red, rolling),
+    the window with the aluminium disc's edge and its red mark sweeping with `phase` 0..1"""
+    from props import rusigns as RS
+    k = 4
+    im = Image.new('RGB', (44 * k, 60 * k), (226, 222, 210)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 44 * k - 1, 60 * k - 1], outline=(56, 56, 60), width=6)
+    f16, f24, f8 = RS._font(16), RS._font(24), RS._font(8)
+    t = 'ЭЛЕКТРОН-2'; d.text(((44 * k - f16.getlength(t)) / 2, 14), t, font=f16, fill=(30, 30, 34))
+    d.rectangle([8, 40, 44 * k - 9, 104], fill=(24, 26, 30))                          # the counter window
+    v = int(value); frac = value - v
+    digs = '%05d' % (v % 100000)
+    nxt = '%05d' % ((v + 1) % 100000)
+    for j in range(5):
+        x0 = 14 + j * 30; x1 = x0 + 26
+        red = j == 4
+        d.rectangle([x0, 46, x1, 98], fill=(200, 34, 34) if red else (244, 242, 236))
+        fc = (255, 255, 255) if red else (20, 20, 24)
+        roll = frac if (j == 4 or all(c == '9' for c in digs[j + 1:])) else 0.0          # the drums roll like a real counter
+        dy = int(round(roll * 52))
+        cell = Image.new('RGB', (27, 53), (200, 34, 34) if red else (244, 242, 236)); cd = ImageDraw.Draw(cell)
+        for ch, oy in ((digs[j], 14 - dy), (nxt[j], 14 - dy + 52)):
+            cd.text(((27 - f24.getlength(ch)) / 2, oy), ch, font=f24, fill=fc)
+        im.paste(cell, (x0, 46))
+        d.line([(x0, 71), (x0 + 3, 71)], fill=(120, 120, 120)); d.line([(x1 - 3, 71), (x1, 71)], fill=(120, 120, 120))
+    d.text((44 * k - 9 - f8.getlength('кВт·ч'), 108), 'кВт·ч', font=f8, fill=(30, 30, 34))
+    d.rectangle([8, 124, 44 * k - 9, 160], fill=(24, 26, 30))                         # the disc window
+    d.rectangle([12, 132, 44 * k - 13, 152], fill=(196, 200, 208))                    # the disc's edge
+    for q in range(10):                                                              # its stripes rush past
+        xq = 12 + ((phase * 3 + q / 10) % 1.0) * (44 * k - 25)
+        d.line([(xq, 133), (xq, 151)], fill=(150, 154, 162), width=2)
+    xm = 12 + phase * (44 * k - 41)
+    d.rectangle([xm, 130, xm + 16, 154], fill=(230, 24, 24))
+    t = '220В  10-40А'; d.text(((44 * k - f8.getlength(t)) / 2, 172), t, font=f8, fill=(40, 40, 44))
+    t = '1 кВт·ч = 600 об'; d.text(((44 * k - f8.getlength(t)) / 2, 186), t, font=f8, fill=(40, 40, 44))
+    d.ellipse([74, 206, 102, 234], fill=(120, 120, 126), outline=(60, 60, 64), width=2)   # the lead seal
+    d.text((82, 216), 'П', font=f8, fill=(220, 220, 220))
     return np.array(im)
 
 
@@ -163,8 +266,7 @@ def build():
     R.box(sc, -2.2, -0.05, -2.6, 2.2, 0.0, 2.4, (150, 96, 56), tex={'T': L.parquet()}, tile=(0.8, 0.8))
     R.box(sc, -2.2, HT, -2.6, 2.2, HT + 0.05, 2.4, (236, 232, 220))
     # ---- the back wall with the hole (Valera's face, then the brick reveal, then Gena's face)
-    for (x0, x1, y0, y1) in ((-2.2, HX[0], 0, HT), (HX[1], 2.2, 0, HT), (HX[0], HX[1], 0, HY[0]), (HX[0], HX[1], HY[1], HT)):
-        R.box(sc, x0, y0, ZG, x1, y1, ZW, (214, 190, 140), tex={'F': WP}, tile=tile, faces='F')
+    wall_hole(sc, -2.2, 2.2, ZW, 1, (214, 190, 140), WP, tile)
     R.box(sc, HX[0] - 0.02, HY[0], ZG, HX[0], HY[1], ZW, (170, 90, 70), tex={'R': BR}, tile=(0.25, 0.25), faces='R')        # reveal
     R.box(sc, HX[1], HY[0], ZG, HX[1] + 0.02, HY[1], ZW, (170, 90, 70), tex={'L': BR}, tile=(0.25, 0.25), faces='L')
     R.box(sc, HX[0], HY[0] - 0.02, ZG, HX[1], HY[0], ZW, (170, 90, 70), tex={'T': BR}, tile=(0.25, 0.25), faces='T')
@@ -293,12 +395,8 @@ def build():
         candle(sc, x, y, z, h=0.12 + 0.05 * (k % 3), col=((246, 240, 226), (220, 60, 60), (246, 240, 226), (240, 230, 160), (246, 240, 226))[k])
     R.decal(sc, (-0.45, 0.452, -0.33), (0, 1, 0), 0.3, 0.12, L.plate(40, 14, ['СВЕЧИ: 5 ШТ'], bg=(250, 248, 240), colors=[INK], pad=1),
             up=(0, 0, -1), off=0.003)
-    # the chandelier: dead, with a ribbon «НЕ ВКЛЮЧАТЬ»
-    R.cylinder(sc, 0.0, -0.9, 0.02, 2.3, HT, (200, 170, 90), n=4)
-    R.cylinder(sc, 0.0, -0.9, 0.28, 2.15, 2.3, (150, 140, 120), n=8)
-    R.decal(sc, (0.0, 2.05, -0.62), (0, 0, 1), 0.5, 0.12, L.plate(50, 12, ['НЕ ВКЛЮЧАТЬ! ПРИКАЗ №1'], bg=(250, 248, 240), colors=[RED],
-                                                                    border=INK, pad=1))
-    R.box(sc, -0.005, 2.11, -0.63, 0.005, 2.16, -0.62, (40, 40, 40))
+    # the chandelier: dead for good (a proper closed five-arm model, the sign on a string)
+    chandelier(sc, *CHAND)
     _gena_flat(sc)
     for k, p in enumerate(CANDLES):
         sc.lights.append(((p[0], p[1] + 0.25, p[2] + 0.05), (1.0, 0.72, 0.4), 1.4, 0.0))
@@ -327,8 +425,7 @@ def _gena_flat(sc):
     R.box(sc, gx0, 0, gz1 - 0.05, gx1, HT, gz1, (150, 214, 196), tex={'F': GW}, tile=(0.8, 0.8), faces='F')
     R.box(sc, gx0 - 0.05, 0, gz1, gx0, HT, ZG, (150, 214, 196), tex={'R': GW}, tile=(0.8, 0.8), faces='R')
     R.box(sc, gx1, 0, gz1, gx1 + 0.05, HT, ZG, (150, 214, 196), tex={'L': GW}, tile=(0.8, 0.8), faces='L')
-    for (x0, x1, y0, y1) in ((gx0, HX[0], 0, HT), (HX[1], gx1, 0, HT), (HX[0], HX[1], 0, HY[0]), (HX[0], HX[1], HY[1], HT)):
-        R.box(sc, x0, y0, ZG - 0.02, x1, y1, ZG, (150, 214, 196), tex={'B': GW}, tile=(0.8, 0.8), faces='B')       # Gena's side of the wall
+    wall_hole(sc, gx0, gx1, ZG - 0.02, -1, (150, 214, 196), GW, (0.8, 0.8))                                  # Gena's side of the wall
     # a gold frame round the hole on Gena's side + the sign over it
     for (x0, y0, x1, y1) in ((HX[0] - 0.08, HY[0] - 0.08, HX[1] + 0.08, HY[0]), (HX[0] - 0.08, HY[1], HX[1] + 0.08, HY[1] + 0.08),
                              (HX[0] - 0.08, HY[0], HX[0], HY[1]), (HX[1], HY[0], HX[1] + 0.08, HY[1])):
@@ -375,8 +472,11 @@ def _gena_flat(sc):
     R.decal(sc, (px, 0.062, pz), (0, 1, 0), 0.4, 0.07, L.plate(46, 8, ['ПИЛОТ'], bg=(240, 240, 236), colors=[RED], pad=1), up=(0, 0, -1),
             off=0.002)
     OR = (240, 120, 30)
-    R.box(sc, px - 0.01, 0.0, ZG, px + 0.01, 0.02, pz - 0.05, OR)                                                       # Valera's cable in
-    R.box(sc, px - 0.01, 0.0, ZG - 0.02, px + 0.01, HY[0], ZG, OR)                                                      # down from the hole
+    R.box(sc, px - 0.012, 0.0, ZG - 0.085, px + 0.012, 0.024, pz - 0.05, OR)                                            # Valera's cable in
+    R.box(sc, px - 0.012, 0.0, ZG - 0.085, px + 0.012, HY[0] + 0.012, ZG - 0.06, OR)                                      # down Gena's wall, clear of it
+    R.box(sc, px - 0.012, HY[0], ZG - 0.085, px + 0.012, HY[0] + 0.024, ZG + 0.01, OR)                                     # over the frame lip
+    for y in (0.35, 0.7):                                                                                                # nails holding it
+        R.box(sc, px - 0.02, y, ZG - 0.07, px + 0.02, y + 0.012, ZG - 0.02, (90, 90, 96))
     cords = [(2.55, -4.25), (2.55, -5.2), (wx, wz), (2.2, gz1 + 0.3), (-0.4, -3.2), (1.6, -4.0)]
     for k, (cx, cz) in enumerate(cords):
         col = ((30, 30, 30), (236, 236, 236), (30, 30, 30), (236, 236, 236), (40, 120, 60), (30, 30, 30))[k]
@@ -423,11 +523,12 @@ def rug_dyn(fall=0.0):
 
 def meter_dyn(t):
     """the meter's face, its disc whizzing round ~3 times a second"""
-    ph = (t * 3.1) % 1.0
-    k = ('meter', int(ph * 12))
+    fr = int(round(t * 30))
+    k = ('meter', fr)
     if k not in _DY:
         sc = R.Scene()
         mx, my, mz = METER
-        R.decal(sc, (mx + 0.131, my, mz), (1, 0, 0), 0.22, 0.3, meter_face(k[1] / 12), off=0.0)
+        tt = fr / 30
+        R.decal(sc, (mx + 0.131, my, mz), (1, 0, 0), 0.22, 0.3, meter_face((tt * 3.1) % 1.0, 4738.0 + max(0.0, tt - 9.0) * 1.6), off=0.0)
         _DY[k] = L.merge(None, sc)
     return (_DY[k], (0.0, 0.0, 0.0))

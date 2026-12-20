@@ -5,7 +5,7 @@
 import * as THREE from 'http://gl.local/three.module.min.js';
 
 const DMAX = 80.0;
-let R, SC, CAM, W, H, INFO, GROUPS = [], DYN = {}, BLOBS = [], TEXCACHE = {}, KEY = null, HEMI = null, PL = [], SPOT = null;
+let R, SC, CAM, W, H, INFO, INFO_RT = null, GROUPS = [], DYN = {}, BLOBS = [], TEXCACHE = {}, KEY = null, HEMI = null, PL = [], SPOT = null;
 
 function b64ToF32(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Float32Array(u.buffer); }
 function toB64(u8) { let s = ''; const C = 0x8000; for (let i = 0; i < u8.length; i += C) s += String.fromCharCode.apply(null, u8.subarray(i, i + C)); return btoa(s); }
@@ -72,6 +72,9 @@ window.GL = {
     const cv = document.getElementById('c'); cv.width = W; cv.height = H;
     R = new THREE.WebGLRenderer({ canvas: cv, antialias: !!spec.aa, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
     R.setPixelRatio(1); R.setSize(W, H, false);
+    // with MSAA the canvas blends edge pixels, so ids/depth go to their own non-multisampled target (exact per pixel)
+    if (spec.aa) INFO_RT = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+                                                             type: THREE.UnsignedByteType, depthBuffer: true, samples: 0 });
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     R.toneMapping = spec.tone === 'none' ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     R.toneMappingExposure = spec.exposure || 1.0;
@@ -139,8 +142,9 @@ window.GL = {
     const bg = SC.background, fog = SC.fog; SC.background = null; SC.fog = null;
     setInfo(true); R.setClearColor(0x000000, 0); const tm = R.toneMapping; R.toneMapping = THREE.NoToneMapping;
     const sh = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false;
-    R.render(SC, CAM);
-    const inf = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, inf);
+    const inf = new Uint8Array(W * H * 4);
+    if (INFO_RT) { R.setRenderTarget(INFO_RT); R.clear(); R.render(SC, CAM); R.readRenderTargetPixels(INFO_RT, 0, 0, W, H, inf); R.setRenderTarget(null); }
+    else { R.render(SC, CAM); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, inf); }
     setInfo(false); SC.background = bg; SC.fog = fog; R.toneMapping = tm; R.shadowMap.autoUpdate = sh;
     const all = new Uint8Array(W * H * 8); all.set(col, 0); all.set(inf, W * H * 4);
     return toB64(all);

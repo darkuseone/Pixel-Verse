@@ -18,6 +18,7 @@ GL = None          # gl3d.world when the three.js backend is on (engine/gl3d.py)
 BLOBS = []         # contact shadows under billboards for the three.js backend, set by render_hi
 RING = 0
 BOIL = 0
+SPRITE_Z = False  # True: billboards write their depth into zb (engine/post3d.py, 20.12.2026)
 
 
 def _shift(m, dx, dy):
@@ -183,6 +184,7 @@ def cylinder(scene, cx, cz, r, y0, y1, col, n=8, cap=True):
         p0 = (cx + r * math.cos(a0), cz + r * math.sin(a0)); p1 = (cx + r * math.cos(a1), cz + r * math.sin(a1))
         m.quad((p1[0], y0, p1[1]), (p0[0], y0, p0[1]), (p0[0], y1, p0[1]), (p1[0], y1, p1[1]), col, sid)
         if cap: m.tri((cx, y1, cz), (p1[0], y1, p1[1]), (p0[0], y1, p0[1]), col, sid + 0)
+        if cap: m.tri((cx, y0, cz), (p0[0], y0, p0[1]), (p1[0], y0, p1[1]), col, sid + 0)   # bottom cap: seen from below (lamps)
     return scene.add(m)
 
 
@@ -303,7 +305,19 @@ def _post(col, zb, ib, scene, cam, sprites, particles, outline, fog, extra):
         sil[:, 1:] |= np.abs(zz[:, 1:] - zz[:, :-1]) > 0.08 * zz[:, 1:]
         sil[1:, :] |= np.abs(zz[1:, :] - zz[:-1, :]) > 0.08 * zz[1:, :]
         e |= sil
-        if OUTLINE_W > 1:                                      # thick silhouettes, thickened on a patchy side that boils
+        if W >= 1000:                                          # full-res world (gl3d hi): 2-px creases, ~4-px boiling silhouettes, anti-aliased
+            e2 = e | _shift(e, -1, 0) | _shift(e, 0, -1)
+            if OUTLINE_W > 1:
+                sl = sil | _shift(sil, -1, 0) | _shift(sil, 0, -1)
+                dirs = _boil_dirs(H, W, 12, BOIL)
+                for k_, (dx, dy) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    sl |= _shift(sl, dx, dy) & (dirs != k_)
+                e2 |= sl
+            m = e2.astype(np.float32)
+            m = (m + _shift(m, 1, 0) + _shift(m, -1, 0)) / 3; m = (m + _shift(m, 0, 1) + _shift(m, 0, -1)) / 3   # 3×3 box = soft edge
+            a = np.clip(m * 1.6, 0, 1)[..., None] * 0.92
+            col = col * (1 - a) + INK.astype(np.float32) * a
+        elif OUTLINE_W > 1:                                    # thick silhouettes, thickened on a patchy side that boils
             dirs = _boil_dirs(H, W, 6, BOIL)
             for k_, (dx, dy) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
                 e |= _shift(sil, dx, dy) & (dirs != k_)
@@ -358,6 +372,7 @@ def draw_sprite(out, zb, cam, sp):
         ink = (dilate(a, rr - 1) | _shift(dilate(a, rr - 1), dx, dy)) & ~a & front
         reg[ink] = sp.get('ink', INK)
     a &= front
+    if SPRITE_Z: zb[y0:y1, x0:x1][a] = 1.0 / max(z, 1e-3)          # heroes write their depth (post3d motion blur / dof see them)
     src = sub[..., :3]
     if sp.get('tint') is not None or sp.get('side') is not None:   # billboards are unlit: a night tint and a light from one side
         f = np.ones(src.shape, np.float32) * np.array(sp.get('tint') or (1.0, 1.0, 1.0), np.float32)
@@ -388,9 +403,14 @@ def render_hi(scene, cam, sprites=(), dyn=(), k=2, fog=True, extra_lo=None, extr
     if GL is not None:
         import gl3d
         BLOBS = gl3d.blobs_for(sprites)
-    img, zb, ib = render(scene, cam, (), dyn=dyn, fog=fog, extra=extra_lo)
-    big = upscale(img, k); zb2 = upscale(zb, k)
     c2 = scaled(cam, k)
+    import sys as _sys
+    g3 = _sys.modules.get('gl3d')
+    if GL is not None and g3 is not None and g3.HI > 1:          # three.js at full resolution with MSAA (gl3d.enable(hi=2))
+        big, zb2, ib = render(scene, c2, (), dyn=dyn, fog=fog, extra=extra_lo)
+    else:
+        img, zb, ib = render(scene, cam, (), dyn=dyn, fog=fog, extra=extra_lo)
+        big = upscale(img, k); zb2 = upscale(zb, k)
     for sp in sorted(sprites, key=lambda s: -c2.view(np.array(s['pos']))[2]):
         draw_sprite(big, zb2, c2, sp)
     if extra_hi: extra_hi(big, zb2, c2)
