@@ -272,15 +272,45 @@ def pretzel(sp, h, bite=False):
 
 
 # ================================================================================ shared head bits
+def _jaw(sp, mx, my, E, m, w, maxh):
+    """extra part for the head union: the chin drops with an open mouth, so the mouth never hangs off the face"""
+    mo, mc = max(m, E['mo']), E['mc']
+    if mo <= 0.10: return []
+    hw = w / 2 * (0.75 + 0.25 * mo) + max(0.0, mc) * 1.0
+    hh = 1.0 + mo * maxh / 2
+    return [sp.m_ell(mx - 0.5, my - hh * 0.35 + mc * 0.6, hw + 1.7, hh + 1.7)]
+
+
+def _mouth(sp, mx, my, w, E, m, lipc, skin, maxh, teeth=(255, 255, 252)):
+    """open — DX.mouth; closed — one solid smooth line (DX draws it with loose dots, at hi-res they fall apart)"""
+    if max(m, E['mo']) > 0.10 or E.get('round_mouth'):
+        return DX.mouth(sp, mx, my, w, E, m, lipc, inside=(90, 24, 34), teeth=teeth, skin=skin, maxh=maxh)
+    mc, grin = E['mc'], E.get('teeth') and E['mc'] > 0.5
+    face = sp.m.copy(); mx = mx - 0.9                                                               # the line ends at the cheek, never in the air
+    hw = w / 2 + (1.0 if grin else 0.0)
+    P = [(mx + hw * u, my + mc * (1.8 if grin else 1.6) * u * u) for u in np.linspace(-1, 1, 9)]
+    if grin:
+        band = sp.m_poly([(x, y + 1.1) for x, y in P] + [(x, y - 0.9 * (1 - abs(u) ** 3)) for (x, y), u in list(zip(P, np.linspace(-1, 1, 9)))[::-1]])
+        sp.fill(band, teeth, keep=True)
+        for a, b in zip(P, P[1:]): thin(sp, (a[0], a[1] + 1.1), (b[0], b[1] + 1.1), lipc, 0.35)
+        for (a, u), (b, w_) in zip(list(zip(P, np.linspace(-1, 1, 9))), list(zip(P, np.linspace(-1, 1, 9)))[1:]):
+            thin(sp, (a[0], a[1] - 0.9 * (1 - abs(u) ** 3)), (b[0], b[1] - 0.9 * (1 - abs(w_) ** 3)), lipc, 0.35)
+    else:
+        for a, b in zip(P, P[1:]): thin(sp, a, b, lipc, 0.5)
+    sp.m &= face
+
+
 def _face_3q(sp, hx, hy, E, look, blink, skin, iris, lash, brow_c, mouth_, eye_w=(4.2, 3.6), eye_dy=1.4, bold=1, lipc=(150, 70, 60),
              mouth_w=5.0, maxh=5.4, brow_th=2, bushy=False, teeth=(255, 255, 252)):
     lx, ly = look
     DX.eye(sp, hx + 4.2, hy + eye_dy, eye_w[0], eye_w[0] * 0.92, E, iris, (lx, ly), blink, lash=lash, skin=skin, bold=bold)
     DX.eye(sp, hx - 0.8, hy + eye_dy, eye_w[1], eye_w[1] * 0.95, E, iris, (lx, ly), blink, lash=lash, skin=skin, bold=bold)
+    face = sp.m.copy()
     DX.brow(sp, hx + 4.2, hy + eye_dy + 3.8, eye_w[0], E, +1, brow_c, th=brow_th, bushy=bushy)
     DX.brow(sp, hx - 0.8, hy + eye_dy + 3.7, eye_w[1], E, -1, brow_c, th=brow_th, bushy=bushy)
+    sp.m &= face                                                                                     # brows stay on the face (no spikes through the hair)
     mx, my = hx + 3.6, hy - 5.0
-    DX.mouth(sp, mx, my, mouth_w, E, mouth_, lipc, inside=(90, 24, 34), teeth=teeth, skin=skin, maxh=maxh)
+    _mouth(sp, mx, my, mouth_w, E, mouth_, lipc, skin, maxh, teeth)
     return mx, my
 
 
@@ -351,7 +381,7 @@ def ron(sp, t=0.0, expr='normal', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_
     # head ball
     hx, hy = Q(3.0, 63.0)
     sp.cap(Q(2.6, 51.0), Q(3.0, 56.0), 4.0, 4.0, tones(dark(SKIN_R, 0.9)))
-    head = sp.union([sp.m_ell(hx, hy, 9.6, 9.8)], tones(SKIN_R))
+    head = sp.union([sp.m_ell(hx, hy, 9.6, 9.8)] + _jaw(sp, hx + 3.6, hy - 5.0, E, mouth_, 5.4, 6.0), tones(SKIN_R))
     sp.ell(hx - 7.4, hy - 0.4, 1.8, 2.6, tones(dark(SKIN_R, 0.92)))                                    # ear
     _blush(sp, hx + 6.2, hy - 2.4, 2.4, 1.6, CHEEK)
     _blush(sp, hx - 2.2, hy - 2.6, 1.8, 1.4, CHEEK)
@@ -442,7 +472,7 @@ def linda(sp, t=0.0, expr='bored', mouth_=0.0, look=(0.6, 0.0), blink=None, hand
     # head: bob
     hx, hy = Q(2.4, 69.0)
     sp.cap(Q(2.2, 58.0), Q(2.4, 62.0), 2.6, 2.6, tones(KNIT_L))                             # turtleneck collar
-    head = sp.union([sp.m_ell(hx, hy, 6.6, 7.6)], tones(SKIN_L))
+    head = sp.union([sp.m_ell(hx, hy, 6.6, 7.6)] + _jaw(sp, hx + 3.6, hy - 5.0, E, mouth_, 4.8, 4.8), tones(SKIN_L))
     _blush(sp, hx + 5.0, hy - 1.4, 1.3, 0.9, (236, 140, 140))
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_L, (90, 120, 80), INK, dark(HAIR_L, 0.7), mouth_, eye_w=(3.8, 3.2),
                       lipc=(180, 80, 90), mouth_w=4.8, maxh=4.8)
@@ -490,7 +520,7 @@ def kay(sp, t=0.0, expr='bored', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_n
     sp.fill(sp.m_super(*Q(2.0, hb + 9.0), 5.0, 2.6, 3.0)[0] & hood, dark(HOOD, 0.86))                  # kangaroo pocket
     for s_ in (-1, 1): thin(sp, Q(2.0 + s_ * 1.4, hb + 27.0), Q(2.4 + s_ * 1.6, hb + 21.0), WHITE, 0.25)   # strings
     hx, hy = Q(1.8, hb + 36.0)
-    head = sp.union([sp.m_ell(hx, hy, 6.4, 7.0)], tones(SKIN_K))
+    head = sp.union([sp.m_ell(hx, hy, 6.4, 7.0)] + _jaw(sp, hx + 3.6, hy - 5.0, E, mouth_, 4.0, 4.4), tones(SKIN_K))
     _blush(sp, hx + 5.0, hy - 1.2, 1.3, 0.9, (240, 140, 150))
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_K, (110, 80, 50), INK, dark(HAIR_K, 0.8), mouth_, eye_w=(4.0, 3.4),
                       lipc=(190, 90, 100), mouth_w=4.0, maxh=4.4)
@@ -556,7 +586,7 @@ def tinsel(sp, t=0.0, expr='noir', mouth_=0.0, look=(0.9, 0.0), blink=None, pose
         a = math.pi * (q / 7.0)
         sp.ell(math.cos(a) * 5.6, cy0 + 0.6 - math.sin(a) * 0.6, 1.8, 1.4, tones(FELT_W), ol=False)
     hx, hy = 0.6, cy0 + 8.0
-    head = sp.union([sp.m_ell(hx, hy, 7.4, 7.0)], tones(SKIN_T))
+    head = sp.union([sp.m_ell(hx, hy, 7.4, 7.0)] + _jaw(sp, hx + 2.2, hy - 4.0, E, mouth_, 3.6, 3.6), tones(SKIN_T))
     sp.ell(hx - 7.0, hy, 1.4, 2.0, tones(dark(SKIN_T, 0.9)))                                         # ear
     sp.ell(hx - 7.6, hy + 1.6, 0.8, 1.2, tones(dark(SKIN_T, 0.9)))                                   # pointy ear tip
     for cx_ in (hx + 4.6, hx - 3.0):                                                                 # painted pink circle cheeks
@@ -568,7 +598,7 @@ def tinsel(sp, t=0.0, expr='noir', mouth_=0.0, look=(0.9, 0.0), blink=None, pose
     DX.brow(sp, hx - 2.2, hy + 4.1, 2.8, E, -1, (110, 70, 50), th=1)
     sp.dot(hx + 6.4, hy - 0.4, dark(SKIN_T, 0.8))                                                    # button nose
     mx, my = hx + 2.2, hy - 4.0
-    DX.mouth(sp, mx, my, 3.6, E, mouth_, (170, 60, 70), inside=(90, 24, 34), skin=SKIN_T, maxh=3.6)
+    _mouth(sp, mx, my, 3.6, E, mouth_, (170, 60, 70), SKIN_T, 3.6)
     # tall pointy hat leaning back
     tip = (hx - 8.0 - sw * 0.6, hy + 20.0)
     sp.poly([(hx - 7.2, hy + 4.6), (hx + 7.4, hy + 5.0), tip], tones(FELT), grad=(tip[1], hy + 4.6))
@@ -609,7 +639,7 @@ def chad(sp, t=0.0, expr='bro', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_n=
     thin(sp, Q(2.4, 70.0), Q(2.4, 62.0), (220, 224, 230), 0.3)
     hx, hy = Q(2.0, 80.0)
     sp.cap(Q(1.8, 70.0), Q(2.0, 74.0), 2.0, 2.0, tones(SKIN_C))
-    head = sp.union([sp.m_super(hx, hy, 6.0, 7.6, 2.6)], tones(SKIN_C))
+    head = sp.union([sp.m_super(hx, hy, 6.0, 7.6, 2.6)] + _jaw(sp, hx + 3.6, hy - 5.0, E, mouth_, 4.6, 4.8), tones(SKIN_C))
     sp.fill(sp.m_super(hx + 2.6, hy - 6.0, 3.6, 1.6, 3.0)[0] & head, dark(SKIN_C, 0.9))              # square jaw
     mx, my = _face_3q(sp, hx, hy, E, look, blink, SKIN_C, (60, 150, 200), INK, dark(HAIR_C, 0.7), mouth_, eye_w=(3.6, 3.0),
                       lipc=(150, 80, 70), mouth_w=4.6, maxh=4.8)
@@ -673,7 +703,7 @@ def fenwick(sp, t=0.0, expr='beaming', mouth_=0.0, look=(0.6, 0.0), blink=None, 
     sp.txt_box(['MGR'], (Q(-7.6, 0)[0], Q(0, 40.8)[1], Q(-1.2, 0)[0], Q(0, 44.0)[1]), (200, 30, 40), pad=0.1)
     hx, hy = Q(1.6, 54.0)
     sp.cap(Q(1.4, 45.0), Q(1.6, 48.0), 2.8, 2.8, tones(SKIN_F))
-    head = sp.union([sp.m_ell(hx, hy, 7.6, 7.4)], tones(SKIN_F))
+    head = sp.union([sp.m_ell(hx, hy, 7.6, 7.4)] + _jaw(sp, hx + 3.6, hy - 5.0, E, mouth_, 5.0, 5.0), tones(SKIN_F))
     sp.ell(hx - 7.2, hy - 0.4, 1.4, 2.0, tones(dark(SKIN_F, 0.92)))
     sp.fill(sp.m_ell(hx - 5.4, hy + 0.4, 2.0, 3.2)[0] & head, (176, 176, 180))                       # grey fringe
     _blush(sp, hx + 4.4, hy - 2.6, 1.8, 1.2, (236, 130, 120))
