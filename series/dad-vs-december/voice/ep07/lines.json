@@ -1,0 +1,19 @@
+{
+ "r1": ["ron", "[outraged, at a store counter] No receipt, no REFUND?! It's still got the BOW on!"],
+ "f1": ["fenwick", "[cheery, smug salesman] Store credit only. Today it's worth FOUR dollars."],
+ "r2": ["ron", "[shocked] It was SIXTY!"],
+ "t1": ["tinsel", "[deadpan, to the camera] December twenty-sixth. He's returning his WIFE'S gift. She doesn't KNOW."],
+ "r3": ["ron", "[whispering to the camera, sneaky, then smug] She got me a bathroom SCALE. Relax. I got a SYSTEM."],
+ "r4": ["ron", "[fake sweet, on the phone] Hey, honey! LOVE the scale! Random question. Where's the RECEIPT?"],
+ "l1": ["linda", "[flat, one cold word] Ron."],
+ "r5": ["ron", "[caught, panicking] You said you were at YOGA!"],
+ "l2": ["linda", "[dry, icy] You said you were at WORK."],
+ "r6": ["ron", "[hurt, pointing] Is that... my VACUUM?"],
+ "l3": ["linda", "[dry, slow burn] You got me a VACUUM. For CHRISTMAS."],
+ "r7": ["ron", "[defensive, voice cracking] You got me a SCALE!"],
+ "t2": ["tinsel", "[deadpan, to the camera] Twelve years of marriage. ZERO receipts."],
+ "t3": ["tinsel", "[dry, to the camera] Send this to whoever bought you a vacuum."],
+ "f2": ["fenwick", "[cheery announcement] Together, that's ELEVEN dollars in store credit!"],
+ "l4": ["linda", "[soft, content, mouth half full] Okay. Best gift this YEAR."],
+ "r8": ["ron", "[quietly, hopeful] Did you keep the receipt?"]
+}

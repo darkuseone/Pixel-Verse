@@ -1,0 +1,62 @@
+{
+ "r1": [
+  "ron",
+  "[frantic, holding the phone] It says 'Delivered.' I'm ON the porch. There's no package!"
+ ],
+ "l1": [
+  "linda",
+  "[dry, sipping iced coffee] Ron. That's the gift you PROMISED her."
+ ],
+ "r2": [
+  "ron",
+  "[forced calm, smug] Relax. I got a SYSTEM. I'll chat with support."
+ ],
+ "h1": [
+  "happi",
+  "[robotic, overly friendly] Hi! I'm Happi! Your package was DELIVERED!"
+ ],
+ "r3": [
+  "ron",
+  "[shouting at the phone] It's NOT here! I want a HUMAN!"
+ ],
+ "h2": [
+  "happi",
+  "[robotic, cheerful] I heard: 'Hue-man.' Did you mean: buy it AGAIN?"
+ ],
+ "t1": [
+  "tinsel",
+  "[deadpan, to the camera] He's yelled 'representative' SEVEN times. Noted."
+ ],
+ "h3": [
+  "happi",
+  "[robotic, helpful] To report a missing package, upload a PHOTO of the package."
+ ],
+ "r4": [
+  "ron",
+  "[losing his mind] A photo of the package that is MISSING?!"
+ ],
+ "r5": [
+  "ron",
+  "[determined, grabbing a marker] Fine. I'll DRAW it."
+ ],
+ "h4": [
+  "happi",
+  "[robotic, thrilled] Thanks! Package found: on your porch! Case CLOSED!"
+ ],
+ "r6": [
+  "ron",
+  "[outraged] That's my DRAWING!"
+ ],
+ "t2": [
+  "tinsel",
+  "[dry, to the camera] Send this to anyone who yelled 'representative' at a robot."
+ ],
+ "r7": [
+  "ron",
+  "[stunned, quiet] Found it."
+ ],
+ "h5": [
+  "happi",
+  "[robotic, cheerful] Glad I could HELP!"
+ ]
+}
