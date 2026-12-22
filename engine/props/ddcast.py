@@ -236,8 +236,8 @@ def vac_box(sp, x, y, cup=True):
     sp.sup(x - 4.0, y + 0.9, 5.2, 1.6, G, n=4.0, clip=pic)                                        # wide floor head
     sp.fill(sp.m_super(x - 4.0, y + 6.4, 1.2, 1.9, 3.0)[0] & pic, (190, 230, 246))                # dust window
     for q in range(3): sp.blob(x + 2.8 + q * 1.3, y + 0.4 + (q % 2) * 0.9, 0.35, (150, 120, 90), mask=pic)
-    sp.txt_box(['VACUUM'], (x - 13.2, y - 9.4, x + 6.6, y - 3.4), (150, 24, 36), pad=0.2)
-    sp.txt_box(['FOR HER ♥'], (x - 13.2, y - 14.0, x + 6.6, y - 10.4), (60, 44, 34), alt=(['FOR HER'],), pad=0.2)
+    sp.txt_box(['VACUUM'], (x - 11.4, y - 9.4, x + 6.4, y - 3.4), (150, 24, 36), pad=0.2)
+    sp.txt_box(['FOR HER ♥'], (x - 11.4, y - 14.0, x + 6.4, y - 10.4), (60, 44, 34), alt=(['FOR HER'],), pad=0.2)
     sp.anchors['vac'] = (x, y)
 
 
@@ -252,15 +252,22 @@ def linda_box(sp, t=0.0, up=1.0, **kw):
 
 def pretzel(sp, h, bite=False):
     """E07: one soft pretzel for eleven dollars of store credit"""
-    x, y = h[0] + 1.4, h[1] + 5.0
-    C1 = tones((190, 112, 48))
-    for (a, b) in (((-4.6, 1.0), (-2.6, 4.2)), ((-2.6, 4.2), (0.0, 2.4)), ((0.0, 2.4), (2.6, 4.2)), ((2.6, 4.2), (4.6, 1.0)),
-                   ((-4.6, 1.0), (-2.2, -3.2)), ((4.6, 1.0), (2.2, -3.2)), ((-2.2, -3.2), (2.2, -3.2)), ((0.0, 2.4), (-2.4, -2.4)),
-                   ((0.0, 2.4), (2.4, -2.4))):
-        if bite and a[0] >= 2.6: continue
-        sp.cap((x + a[0], y + a[1]), (x + b[0], y + b[1]), 1.25, 1.25, C1)
-    for (dx, dy) in ((-3.8, 2.6), (-1.4, 3.4), (-3.4, -1.2), (-0.4, -3.2), (1.4, -3.0), (-1.2, 0.2), (1.2, 0.4)):
-        sp.dot(x + dx, y + dy, (255, 252, 240))
+    x, y = h[0] + 1.6, h[1] + 7.4
+    C1, C2 = tones((198, 118, 50)), tones((222, 146, 72))
+    def rope(P_, c, r=1.5):
+        for a, b in zip(P_, P_[1:]): sp.cap((x + a[0], y + a[1]), (x + b[0], y + b[1]), r, r, c)
+    # the heart-shaped loop: two round lobes on top, a dip in the middle, a wide bottom
+    L = []
+    for q in range(25):
+        a = math.pi * 2 * q / 24
+        L.append((7.0 * math.sin(a) ** 3 * 0.6 + 7.0 * math.sin(a) * 0.4, 5.6 * math.cos(a) - 2.2 * math.cos(2 * a) - 0.5 * math.cos(3 * a)))
+    rope(L, C1)
+    rope([(-1.0, 1.6), (0.6, 0.0), (2.6, -2.4), (4.0, -4.4)], C2, 1.25)                              # the twist
+    rope([(1.0, 1.6), (-0.6, 0.0), (-2.6, -2.4), (-4.0, -4.4)], C2, 1.25)
+    for (dx, dy) in ((-6.2, 1.6), (-4.0, 4.6), (-5.4, -2.6), (-1.6, -6.6), (2.2, -6.6), (5.2, -3.2), (0.0, 0.6)):
+        sp.blob(x + dx, y + dy, 0.45, (255, 252, 240))
+    if bite:                                                                                        # a small bite out of the outer lobe
+        for (dx, dy) in ((6.6, 4.6), (7.6, 2.8)): sp.m[sp.m_ell(x + dx, y + dy, 1.5, 1.5)[0]] = False
     sp.anchors['pretzel'] = (x, y)
 
 
@@ -327,7 +334,7 @@ def ron(sp, t=0.0, expr='normal', mouth_=0.0, look=(0.6, 0.0), blink=None, hand_
     else:
         band = body & (np.abs(DX.YC - (by + 9.0)) < 2.2)
         sp.fill(band, SW_W)
-        for q in range(-8, 9):                                                                          # zigzag band
+        for q in range(-6, 7):                                                                          # zigzag band (inside the belly, never on the sleeve)
             xx = bx + q * 2.2
             sp.dot(xx, by + 9.0 + (0.8 if q % 2 else -0.8), SW_G)
         sp.fill(body & (DX.YC < by - 13.4), SW_G)                                                       # hem
@@ -657,13 +664,13 @@ def fenwick(sp, t=0.0, expr='beaming', mouth_=0.0, look=(0.6, 0.0), blink=None, 
     _bx = np.clip((DX.XC - Q(1, 0)[0]) / 14.0, -0.9, 0.9)
     body = sp.union([(_pm, _bx, _bx * 0.0), sp.m_ell(*Q(1.0, 14.0), 14.0, 4.0)],
                     tones(SHIRT_F))
-    vest = body & ~sp.m_poly([Q(0.0, 47.0), Q(6.0, 47.0), Q(3.0, 24.0)])
+    vest = body & ~sp.m_poly([Q(0.0, 47.0), Q(6.0, 47.0), Q(3.0, 28.4)])
     sp.paint(vest, tones(VEST_F), DX.lit(np.clip((DX.XC - Q(1, 0)[0]) / 14.0, -0.9, 0.9), np.clip((DX.YC - Q(0, 30)[1]) / 18.0, -0.9, 0.9)))
-    for q in range(3): sp.dot(*Q(1.6, 22.0 + q * 4.0), GOLD)
+    for q in range(3): sp.blob(*Q(3.0, 15.5 + q * 4.2), 0.8, GOLD)
     sp.poly([Q(2.0, 45.0), Q(4.0, 45.0), Q(4.4, 30.0), Q(3.0, 27.0), Q(1.6, 30.0)], tones(TIE_F), stripes=False)
     for q in range(2): sp.blob(*Q(3.0, 41.0 - q * 6.0), 0.8, WHITE)                                   # snowmen on the tie
-    sp.sup(*Q(-6.0, 38.0), 3.4, 1.8, tones(WHITE), n=5.0, stripes=False)                              # name badge
-    sp.txt_box(['MGR'], (Q(-9.2, 0)[0], Q(0, 36.4)[1], Q(-2.8, 0)[0], Q(0, 39.6)[1]), (200, 30, 40), pad=0.1)
+    sp.sup(*Q(-4.4, 42.4), 3.4, 1.8, tones(WHITE), n=5.0, stripes=False)                              # name badge
+    sp.txt_box(['MGR'], (Q(-7.6, 0)[0], Q(0, 40.8)[1], Q(-1.2, 0)[0], Q(0, 44.0)[1]), (200, 30, 40), pad=0.1)
     hx, hy = Q(1.6, 54.0)
     sp.cap(Q(1.4, 45.0), Q(1.6, 48.0), 2.8, 2.8, tones(SKIN_F))
     head = sp.union([sp.m_ell(hx, hy, 7.6, 7.4)], tones(SKIN_F))
@@ -678,7 +685,11 @@ def fenwick(sp, t=0.0, expr='beaming', mouth_=0.0, look=(0.6, 0.0), blink=None, 
     thin(sp, (hx + 1.4, hy + 1.6), (hx + 1.8, hy + 1.6), (60, 50, 40), 0.3)
     sp.ell(hx + 7.4, hy - 1.0, 1.6, 2.0, tones(dark(SKIN_F, 0.97)), gloss=1.0)
     tip = (hx + 13.0 + 0.8 * math.sin(t * 3), hy + 13.0)
-    sp.poly([(hx - 7.0, hy + 4.6), (hx + 7.0, hy + 5.4), (hx + 5.0, hy + 17.0), tip], tones(ELFHAT), grad=(hy + 17.0, hy + 4.0))
+    sp.poly([(hx - 7.2, hy + 4.6), (hx - 6.4, hy + 8.4), (hx - 4.2, hy + 12.4), (hx - 0.8, hy + 15.6), (hx + 3.4, hy + 17.2),
+             (hx + 7.4, hy + 17.0), (hx + 10.8, hy + 15.4), (tip[0] + 0.4, tip[1] + 0.8), (tip[0] - 0.6, tip[1] - 0.8),
+             (hx + 9.6, hy + 12.0), (hx + 7.4, hy + 11.0), (hx + 6.8, hy + 8.4), (hx + 7.2, hy + 5.4)],
+            tones(ELFHAT), grad=(hy + 17.0, hy + 4.0))
+    thin(sp, (hx + 7.2, hy + 11.2), (hx + 3.4, hy + 13.2), dark(ELFHAT, 0.62), 0.35)                  # the fold where it flops over
     sp.union([sp.m_super(hx, hy + 5.0, 7.6, 1.4, 3.0)], tones((230, 50, 60)))
     sp.ell(tip[0] + 0.8, tip[1] - 0.4, 1.4, 1.4, tones(GOLD), gloss=1.0)
     sp.anchors.update(head=(hx, hy), mouth=(mx, my), eyes=(hx + 1.6, hy + 1.4))

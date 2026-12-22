@@ -27,7 +27,7 @@ FACE = CM.Faces(EPI, dict(
     tinsel=[(0.0, 'noir')]))
 W = 'returns'
 RON = (572.0, 612.0)                      # at the counter
-FEN = (432.0, 505.0)                      # behind the counter
+FEN = (420.0, 496.0)                      # behind the counter
 LIN = (684.0, 598.0)                      # next in line, hidden by her box
 NEAR_FEN = 0.44                           # behind the counter, in front of the shelves
 

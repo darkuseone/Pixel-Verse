@@ -125,8 +125,14 @@ class Spr(TX.Spr):
             for q in range(1, k + 1): nb &= np.roll(np.roll(m, dy * q, 0), dx * q, 1)
             return m & ~nb & ~s.keep
         col = s.col.astype(np.float32)
-        for msk, c, aa in ((edge(1, 0), left, a * top), (edge(0, 1), left, a), (edge(0, -1), right, a)):
+        def gap(dx):
+            """0..1: light can't reach an edge that looks into a narrow slit (arm / torso, leg / leg) — fades in with the slit width"""
+            w = np.ones(m.shape, np.float32)
+            for q in range(9, 1, -1): w[np.roll(m, dx * q * k, 1)] = max(0.0, (q - 4) / 6.0)
+            return w
+        for msk, c, aa, dx in ((edge(1, 0), left, a * top, 0), (edge(0, 1), left, a, 1), (edge(0, -1), right, a, -1)):
             if c is None or not msk.any(): continue
+            if dx: aa = (gap(dx)[msk] * aa)[:, None]
             col[msk] = col[msk] * (1 - aa) + np.array(c, np.float32) * aa
         s.col = np.clip(col, 0, 255).astype(np.uint8)
 
