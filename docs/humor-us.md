@@ -351,3 +351,14 @@ Gloomie (горячая игрушка), PEBBL (камень-подарок), Ma
 грамота «выходной 25 декабря»; «I stole a Friday I already HAD»; сосед на твоей розетке, «I'm on the Hendersons' now»;
 «Hue-man → buy it again», фото пропавшей посылки, рисунок как proof of delivery; Gloomie $400 в рассрочку, «now everyone
 wants a ROCK», «We have a whole DRIVEWAY»; «unlicensed Santa», «you can't license JOY», Санта платит за своё фото.
+
+## 22.12.2026 — разведка «возвраты 26 декабря» (бонус «DAD vs DECEMBER»)
+| Тема / мем | Смысл | Как вкладываем | Статус |
+|---|---|---|---|
+| Возврат подарка без чека: магазин даёт кредит, часто по текущей сниженной цене (AARP) | $60 превращаются в $4 | E07, стойка RETURNS & REGRETS | использовано |
+| Усталые продавцы 26 декабря, пик возвратов до 2 января | «TEARS ARE NOT A RECEIPT», «SEE YOU DEC 27» | надписи E07 | использовано |
+| Пылесос жене / весы мужу — подарок-оскорбление | спор в комментариях «что хуже» | кнопка E07 | использовано |
+| «26 декабря — самый унылый день года», передарки | | запас | свободно |
+Источники: aarp.org (holiday gift return tips), 17track.net (returns 2026), melmagazine.com, elitedaily.com (regifting).
+Заложено (не повторять): своё голосовое звучит из очереди; «Twelve years of marriage. ZERO receipts»; крендель за $11; «Did you keep the receipt?».
+Пародийные вывески: RETURNS & REGRETS, NO RECEIPT NO MERCY, DAYS SINCE LAST VACUUM: 0.

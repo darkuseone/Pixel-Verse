@@ -40,6 +40,22 @@ def twinkle(points, seed=1):
     return f
 
 
+def quad_plate(quad, w, h, lines, **kw):
+    """a plate warped onto a slanted board of the background; quad = TL, TR, BR, BL in world px. Returns (img, x, y) for D.attach"""
+    from PIL import Image
+    src = Image.fromarray(D.plate(w, h, lines, **kw)); ws = D.WS
+    x0, y0 = min(p[0] for p in quad), min(p[1] for p in quad)
+    x1, y1 = max(p[0] for p in quad), max(p[1] for p in quad)
+    dst = [((x - x0) * ws, (y - y0) * ws) for x, y in quad]
+    s_ = [(0, 0), (src.width, 0), (src.width, src.height), (0, src.height)]
+    A_, b = [], []
+    for (X, Y), (u, v) in zip(dst, s_):
+        A_ += [[X, Y, 1, 0, 0, 0, -u * X, -u * Y], [0, 0, 0, X, Y, 1, -v * X, -v * Y]]; b += [u, v]
+    co = np.linalg.solve(np.array(A_, float), np.array(b, float))
+    im = src.transform((int((x1 - x0) * ws), int((y1 - y0) * ws)), Image.PERSPECTIVE, tuple(co), Image.NEAREST)
+    return np.array(im), x0, y0
+
+
 def dress(name, W):
     if name == 'living':
         D.attach(W, [
@@ -99,3 +115,16 @@ def dress(name, W):
             (D.plate(76, 20, ['PRINTS EXTRA'], bg=YEL, fg=BLK, border=BLK), 1110, 440),
             (D.plate(40, 22, ['BACK IN', '5 MIN'], bg=WH, fg=RED, border=RED), 545, 392),
         ])
+    elif name == 'returns':
+        D.attach(W, [
+            quad_plate([(322, 64), (547, 107), (547, 176), (320, 147)], 226, 78, ['RETURNS', '& REGRETS'], bg=(244, 226, 190), fg=RED,
+                       border=(244, 226, 190), colors=[RED, GREEN], weights=[1.0, 0.7]),
+            (D.plate(84, 40, ['DAYS SINCE LAST', 'VACUUM: 0'], bg=YEL, fg=BLK, border=BLK, colors=[BLK, RED]), 590, 126),
+            (D.plate(54, 30, ['NO RECEIPT', 'NO MERCY'], bg=WH, fg=RED, border=RED), 712, 214),
+            quad_plate([(420, 474), (550, 458), (550, 508), (420, 532)], 130, 54, ['TEARS ARE NOT', 'A RECEIPT'], bg=(150, 30, 40), fg=CREAM,
+                       border=(150, 30, 40)),
+            (D.plate(74, 26, ['SEE YOU', 'DEC 27'], bg=GREEN, fg=WH, border=GOLD), 912, 262),
+            (D.plate(56, 24, ['AIR FRYERS', '← 214'], bg=CREAM, fg=NAVY, border=NAVY), 210, 300),
+            (D.plate(66, 26, ['XMAS -90%', 'NO RETURNS'], bg=RED, fg=WH, border=GOLD), 1160, 430),
+        ])
+        D.anim(W, twinkle([(690 + i * 24, 108 + 34 * math.sin(i / 2.2)) for i in range(22)], seed=9))

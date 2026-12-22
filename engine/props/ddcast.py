@@ -206,6 +206,64 @@ def terminal(sp, h):
     sp.fill(sp.m_super(x + 1.6, y + 4.4, 1.8, 1.2, 4.0)[0], (120, 230, 160))
 
 
+def scale_box(sp, h):
+    """E07: the bathroom scale Linda gave Ron — a flat white box with a picture of a scale, a label and a red bow still on"""
+    x, y = h
+    b = sp.sup(x + 1.0, y + 4.4, 7.6, 6.4, tones((236, 242, 250)), n=7.0, stripes=False)
+    sp.fill(sp.m_super(x + 1.0, y + 6.6, 5.6, 2.9, 5.0)[0] & b, (120, 190, 226))                # the scale picture
+    sp.fill(sp.m_super(x + 1.0, y + 7.6, 2.4, 1.1, 4.0)[0] & b, (252, 252, 250))
+    thin(sp, (x + 1.0, y + 7.0), (x + 2.0, y + 8.2), (220, 40, 50), 0.25)
+    sp.txt_box(['SCALE'], (x - 5.6, y - 1.0, x + 7.6, y + 3.0), (30, 40, 80), pad=0.3)
+    for s_ in (-1, 1): sp.ell(x + 1.0 + s_ * 2.6, y + 12.2, 2.7, 1.7, tones((220, 34, 48)), ang=0.0)
+    sp.ell(x + 1.0, y + 11.8, 1.2, 1.2, tones((180, 24, 38)))
+    sp.anchors['scale'] = (x + 1.0, y + 4.4)
+
+
+def vac_box(sp, x, y, cup=True):
+    """E07: the vacuum Ron gave Linda — a big cardboard box (centre x, y) with a picture, a label and a ribbon; her iced coffee rides on top"""
+    w, h_ = 14.6, 16.0
+    if cup: coffee(sp, (x - 6.0, y + h_ + 0.6))
+    b = sp.sup(x, y, w, h_, tones((206, 160, 104)), n=9.0, stripes=False)
+    sp.fill(b & (np.abs(DX.XC - (x + 8.6)) < 1.3), (206, 34, 48))                                # ribbon
+    for s_ in (-1, 1): sp.ell(x + 8.6 + s_ * 3.0, y + h_ + 1.4, 3.0, 1.8, tones((224, 36, 50)))
+    sp.ell(x + 8.6, y + h_ + 1.0, 1.3, 1.3, tones((180, 24, 38)))
+    pic = sp.m_super(x - 3.4, y + 5.6, 8.6, 7.4, 6.0)[0] & b
+    sp.fill(pic, (250, 236, 190))
+    G = tones((52, 156, 96)); K_ = tones((66, 70, 88))
+    sp.cap((x - 3.0, y + 8.0), (x + 0.6, y + 12.0), 0.7, 0.6, K_, clip=pic)                       # handle
+    sp.cap((x + 0.6, y + 12.0), (x + 2.6, y + 11.2), 0.7, 0.7, K_, clip=pic)
+    sp.sup(x - 4.0, y + 5.8, 2.5, 3.9, G, n=3.0, clip=pic)                                        # upright body
+    sp.sup(x - 4.0, y + 0.9, 5.2, 1.6, G, n=4.0, clip=pic)                                        # wide floor head
+    sp.fill(sp.m_super(x - 4.0, y + 6.4, 1.2, 1.9, 3.0)[0] & pic, (190, 230, 246))                # dust window
+    for q in range(3): sp.blob(x + 2.8 + q * 1.3, y + 0.4 + (q % 2) * 0.9, 0.35, (150, 120, 90), mask=pic)
+    sp.txt_box(['VACUUM'], (x - 13.2, y - 9.4, x + 6.6, y - 3.4), (150, 24, 36), pad=0.2)
+    sp.txt_box(['FOR HER ♥'], (x - 13.2, y - 14.0, x + 6.6, y - 10.4), (60, 44, 34), alt=(['FOR HER'],), pad=0.2)
+    sp.anchors['vac'] = (x, y)
+
+
+def linda_box(sp, t=0.0, up=1.0, **kw):
+    """Linda carrying the vacuum box: up=1 — it hides her down to the leggings (only uggs and the straw show), up=0 — lowered to the belly"""
+    cy = 38.0 + 24.0 * up + 0.5 * math.sin(t * 2.2)
+    linda(sp, t=t, prop_n=None, hand_n=(14.0, cy - 6.0 - 7.0 * up), hand_f=(-13.0, cy - 6.0 - 7.0 * up), **kw)
+    vac_box(sp, 1.0, cy)
+    for s_ in (-1, 1):                                                                              # mittens gripping the edges
+        sp.ell(1.0 + s_ * 14.4, cy - 6.0 - 7.0 * up, 2.3, 2.6, tones(SKIN_L if s_ > 0 else dark(SKIN_L, 0.9)))
+
+
+def pretzel(sp, h, bite=False):
+    """E07: one soft pretzel for eleven dollars of store credit"""
+    x, y = h[0] + 1.4, h[1] + 5.0
+    C1 = tones((190, 112, 48))
+    for (a, b) in (((-4.6, 1.0), (-2.6, 4.2)), ((-2.6, 4.2), (0.0, 2.4)), ((0.0, 2.4), (2.6, 4.2)), ((2.6, 4.2), (4.6, 1.0)),
+                   ((-4.6, 1.0), (-2.2, -3.2)), ((4.6, 1.0), (2.2, -3.2)), ((-2.2, -3.2), (2.2, -3.2)), ((0.0, 2.4), (-2.4, -2.4)),
+                   ((0.0, 2.4), (2.4, -2.4))):
+        if bite and a[0] >= 2.6: continue
+        sp.cap((x + a[0], y + a[1]), (x + b[0], y + b[1]), 1.25, 1.25, C1)
+    for (dx, dy) in ((-3.8, 2.6), (-1.4, 3.4), (-3.4, -1.2), (-0.4, -3.2), (1.4, -3.0), (-1.2, 0.2), (1.2, 0.4)):
+        sp.dot(x + dx, y + dy, (255, 252, 240))
+    sp.anchors['pretzel'] = (x, y)
+
+
 # ================================================================================ shared head bits
 def _face_3q(sp, hx, hy, E, look, blink, skin, iris, lash, brow_c, mouth_, eye_w=(4.2, 3.6), eye_dy=1.4, bold=1, lipc=(150, 70, 60),
              mouth_w=5.0, maxh=5.4, brow_th=2, bushy=False, teeth=(255, 255, 252)):

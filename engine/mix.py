@@ -15,6 +15,7 @@ PHONE = 'highpass=f=320,lowpass=f=3200,acompressor=threshold=0.2:ratio=4,volume=
 def run(slug, ep, T, video=None, out_mp4=None):
     DUR, VOICE, SFX, BEDS = T.DUR, T.VOICE, T.SFX, T.BEDS
     VFX = getattr(T, 'VFX', {}); VGAIN = getattr(T, 'VGAIN', {})
+    LGAIN = getattr(T, 'LGAIN', {})                                     # optional per-line gain (levels whispers against shouts)
     inputs, chains, labels = [], [], []
 
     def add_input(path):
@@ -24,7 +25,7 @@ def run(slug, ep, T, video=None, out_mp4=None):
         i = add_input(P.series(slug) / 'voice' / vep / f'{key}.mp3'); d = int(t0 * 1000)
         extra = (',' + VFX[who]) if who in VFX else ''
         chains.append(f'[{i}:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - 0.03):.3f}:d=0.03,'
-                      f'aresample=44100,aformat=channel_layouts=stereo{extra},volume={VGAIN.get(who, 1.45)},adelay={d}|{d}[v_{vid}]')
+                      f'aresample=44100,aformat=channel_layouts=stereo{extra},volume={VGAIN.get(who, 1.45) * LGAIN.get(vid, 1.0):.3f},adelay={d}|{d}[v_{vid}]')
         labels.append(f'[v_{vid}]')
     for k, s in enumerate(SFX):
         path, t0, g = s[:3]; a, b = (s[3], s[4]) if len(s) > 4 else (None, None)

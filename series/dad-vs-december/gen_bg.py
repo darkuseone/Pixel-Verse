@@ -51,6 +51,13 @@ BG = {
             'house photo booth with a ring light and a camera on a tripod, a small counter with a blank price board and a card '
             'terminal, rope line posts in front; storefronts with blank glowing signs on two levels behind, skylights, hanging ornaments '
             'and garlands. Shiny tiled floor across the lower third, empty, no people.',
+    'returns': 'Interior of a big-box store on the day after Christmas, eye-level wide view of the customer returns area: on the left a '
+               'long chest-high customer service returns counter with a cash register, a barcode scanner and a small brass service bell on '
+               'it; behind the counter tall metal shelves overflowing with a huge messy pile of returned opened gift boxes, crumpled '
+               'wrapping paper, ribbons and small kitchen appliances; above the counter a big hanging blank rectangular sign; on the '
+               'right a queue lane with rope posts leading back to the store entrance with glass doors and snowy grey morning light, '
+               'shopping carts full of gift boxes parked along the wall, a half taken-down Christmas garland drooping from the ceiling. '
+               'Fluorescent store light, shiny tiled floor across the lower third, empty, no people.',
 }
 
 if __name__ == '__main__':

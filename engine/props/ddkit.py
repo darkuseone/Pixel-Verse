@@ -19,8 +19,8 @@ from props import dddecor as DEC
 
 SLUG = 'dad-vs-december'
 COL = dict(ron=(255, 200, 90), tinsel=(120, 220, 255), linda=(255, 150, 190), kay=(190, 160, 255), chad=(255, 170, 60),
-           fenwick=(120, 230, 140), happi=(120, 240, 255))
-WS = dict(living=5.2, kitchen=5.0, yard=1.4, porch=4.9, office=4.6, lot=2.6, mall=3.2)
+           fenwick=(120, 230, 140), happi=(120, 240, 255), phone=(255, 236, 170))
+WS = dict(living=5.2, kitchen=5.0, yard=1.4, porch=4.9, office=4.6, lot=2.6, mall=3.2, returns=3.3)
 RED, GREEN, CREAM, NAVY, ICE, GOLD = (214, 36, 52), (34, 120, 70), (250, 244, 232), (22, 26, 48), (150, 214, 255), (246, 200, 76)
 INK = DP.INK
 
@@ -111,8 +111,13 @@ def light_mall(v):
                                                         (860, 360, 300, (255, 220, 140), 0.26)]), grad=(1.03, 0.92))
 
 
+def light_returns(v):
+    return Light(amb=(1.08, 1.06, 1.08), keys=_keys(v, [(700, 60, 700, (225, 240, 255), 0.26), (980, 300, 420, (170, 210, 255), 0.24),
+                                                        (240, 60, 420, (255, 200, 120), 0.26)]), grad=(1.05, 0.94))
+
+
 LIGHT = dict(living=light_home, kitchen=light_kitchen, yard=light_night, porch=light_porch, office=light_office, lot=light_dawn,
-             mall=light_mall)
+             mall=light_mall, returns=light_returns)
 
 
 # ---------------------------------------------------------------- snow + string-light bokeh
@@ -288,9 +293,9 @@ GRID = (240, 1680)
 SAFE_BOTTOM = 1520
 
 
-def cover_make(frame, title, out='cover.png', title_size=96):
+def cover_make(frame, title, out='cover.png', title_size=96, sub='UNDER $500 • SEASON 1'):
     big = frame.copy()
-    p = knit_plate('DAD vs DECEMBER', 'UNDER $500 • SEASON 1', w=640, h=170)
+    p = knit_plate('DAD vs DECEMBER', sub, w=640, h=170)
     py = GRID[0] + 22
     t = candy_title(title, title_size)
     ty = py + p.shape[0] - 14
