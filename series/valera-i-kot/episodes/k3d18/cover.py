@@ -11,8 +11,7 @@ def frame(t=0.6):
     tg = (VS[0] - 0.02, 1.62, VS[2])
     cam = E.R.cine([E.KV(0.0, (VS[0] - 0.05, 1.2, VS[2] + 2.6), tg, 1.75)], 0.0)
     E.POST.prev = None
-    P = dict(E.F.VPOSE['sit']); P['n'] = (8.6, 23.6); P['f'] = (-6.0, 24.4); P['bn'] = 1; P['bf'] = -1
-    return E.shot(cam, t, [E.valera(t, VS, P, expr='panic'), E.cat(t, (0.8, E.S.SOFA_Y, -2.1))])
+    return E.shot(cam, t, [E.valera(t, VS, 'head', sit=True, u=24, expr='panic'), E.cat(t, (0.8, E.S.SOFA_Y, -2.1))])
 
 
 if __name__ == '__main__':

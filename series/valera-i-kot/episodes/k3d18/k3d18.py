@@ -16,6 +16,7 @@ from episode import Episode
 from props import folk as F
 from props import vikit as K
 from props import vik3d as V
+from props import vikcast as C
 import w3kit as W
 import set as S
 import timeline as TL
@@ -27,7 +28,6 @@ def KV(t, p, g, v, z=None): return W.KV(t, p, g, v * (ZOOM if z is None else z))
 
 
 V.MID = 0.85
-V.BW, V.FEET = 1200, (600.0, 1340.0)      # a wider bake: the pot in the outstretched hand is not cut by the canvas
 V.comic()
 R.SPRITE_Z = True
 CUTS, NAMES = TL.CUTS, TL.NAMES
@@ -35,7 +35,7 @@ CUTS, NAMES = TL.CUTS, TL.NAMES
 EPI = Episode(TL.EP, TL.VOICE, TL.DUR, TL.FPS, colors=K.COL, slug=TL.SLUG, promo='ru',
               endcard=dict(style='winter', lang='ru', promise='С НАСТУПАЮЩИМ!'))
 T0 = TL.T0
-KIT = V.Kit3D(EPI, T0, faces={'valera': [(0.0, 0, 'panic'), ('full', 0, 'shock'), ('pot', 0, 'command'), ('landing', 0, 'shout'),
+KIT = C.Cast(EPI, T0, faces={'valera': [(0.0, 0, 'panic'), ('full', 0, 'shock'), ('pot', 0, 'command'), ('landing', 0, 'shout'),
                                          ('count', 0, 'joy'), ('hooray', 0, 'joy'), ('cal', 0, 'stunned'), ('calm', 0, 'command'),
                                          ('drill', 0, 'proud'), ('button', 0, 'defeated')]})
 ROOM = S.build()
@@ -46,56 +46,10 @@ Y = S.TABLE[4]
 ZP, VP, GP = (0.4, 0.0, -S.ROW - 0.05), (1.08, 0.0, -S.ROW + 0.05), (1.88, 0.0, -S.ROW - 0.05)      # behind the table
 
 
-# ------------------------------------------------------------------ props
-def pot2d(L_, h):
-    """a red enamel pot held upside down by its rim"""
-    hx, hy = h
-    F.cap(L_, (hx - 1.3, hy - 0.9), (hx + 1.3, hy - 0.9), 1.35, 1.35, (206, 44, 48), (240, 90, 86), (150, 26, 34))
-    F.cap(L_, (hx - 1.9, hy + 0.35), (hx + 1.9, hy + 0.35), 0.24, 0.24, (240, 236, 226))
-    for k in (-0.9, 0.1, 1.1): F.cap(L_, (hx + k, hy - 1.0), (hx + k, hy - 1.0), 0.28, 0.28, (250, 240, 220))
-    for s in (-1, 1): F.cap(L_, (hx + s * 2.7, hy - 0.7), (hx + s * 2.9, hy - 0.7), 0.3, 0.3, (40, 36, 40))
-
-
-def ladle2d(L_, h):
-    hx, hy = h
-    F.cap(L_, (hx - 1.4, hy - 0.6), (hx + 2.0, hy + 0.7), 0.2, 0.18, (196, 200, 210))
-    F.cap(L_, (hx + 2.3, hy + 0.75), (hx + 2.7, hy + 0.9), 0.75, 0.75, (210, 214, 224), (246, 248, 255), (150, 156, 170))
-
-
-def glass2d(L_, h):
-    hx, hy = h
-    F.cap(L_, (hx, hy), (hx, hy - 0.9), 0.1, 0.1, (220, 234, 246))
-    F.cap(L_, (hx, hy - 1.4), (hx, hy - 2.7), 0.45, 0.62, (250, 220, 110), (255, 244, 180), (220, 180, 70))
-    F.cap(L_, (hx - 0.45, hy - 2.95), (hx + 0.45, hy - 2.95), 0.18, 0.18, (255, 252, 236))
-
-
-def spoon2d(L_, h, load=True):
-    hx, hy = h
-    F.cap(L_, (hx, hy + 0.3), (hx + 0.5, hy - 1.6), 0.15, 0.15, (200, 204, 214))
-    F.cap(L_, (hx + 0.55, hy - 2.0), (hx + 0.6, hy - 2.3), 0.42, 0.46, (214, 218, 228))
-    if load:
-        F.cap(L_, (hx + 0.5, hy - 2.5), (hx + 0.7, hy - 2.5), 0.4, 0.4, (242, 228, 172))
-        F.cap(L_, (hx + 0.8, hy - 2.7), (hx + 0.8, hy - 2.7), 0.15, 0.15, (96, 176, 70))
-
-
+# ------------------------------------------------------------------ heroes (the drawn cast v3: engine/props/vikcast.py)
 def tinted(sp, c=(1.0, 0.98, 0.95)):
     sp['tint'] = c; sp['side'] = None
     return sp
-
-
-def valera(t, pos, pose='stand', **kw):
-    kw.setdefault('base', (0.6, 0.0))
-    return tinted(KIT.valera(t, pos, pose, outfit='home', **kw), (1.0, 0.98, 0.96))
-
-
-def vbang(t, pos, **kw):
-    """Valera marching with the pot in the far hand, the ladle hitting it"""
-    b = abs(math.sin(t * 2 * math.pi * 2.4))
-    s = math.sin(t * 2 * math.pi * 1.7)
-    P = dict(F.VPOSE['stand']); P['nleg'] = (0.3 * s, 0.6 * max(0, -s)); P['fleg'] = (-0.3 * s, 0.6 * max(0, s))
-    kw.update(hand_f=F.H(7.6, 16.6), hand_n=F.H(6.2 - 0.8 * b, 21.0 + 2.4 * b),
-              prop_n=lambda L_, h: (pot2d(L_, F.H(9.4, 16.4)), ladle2d(L_, h)))
-    return valera(t, (pos[0], pos[1] + 0.03 * abs(s), pos[2]), P, **kw)
 
 
 def spoonk(t, ph):
@@ -103,29 +57,42 @@ def spoonk(t, ph):
     return 0.5 - 0.5 * math.cos((t * 3.4 + ph) * 2 * math.pi)
 
 
-def zina(t, pos, expr='joy', what=None, flip=False, **kw):
-    if what == 'glass': kw.update(hand_n=F.H(3.8, 17.6 + 0.4 * math.sin(t * 9)), prop_n=glass2d)
-    if what == 'spoon': kw.update(hand_n=F.H(3.6, 12.4 + 5.4 * spoonk(t, 0.0)), prop_n=lambda L_, h: spoon2d(L_, h))
-    if what == 'spoon0': kw.update(hand_n=F.H(3.8, 14.5), prop_n=lambda L_, h: spoon2d(L_, h, False))
-    return tinted(KIT.zina(t, pos, expr=expr, pose='stand', flip=flip, **kw), (1.0, 0.97, 0.94))
+def held(what, t, ph, up, plate, lips):
+    """pose keys + props for a glass / a spoon in the near hand: up = the toast point, plate → lips = the spoon's way"""
+    if what == 'glass': return dict(n=(up[0], up[1] + 0.35 * math.sin(t * 9 + ph)), hn='fist', dn=1.5), dict(prop_n=C.glass)
+    if what in ('spoon', 'spoon0'):
+        k = spoonk(t, ph) if what == 'spoon' else 0.45
+        return (dict(n=(plate[0] + (lips[0] - plate[0]) * k, plate[1] + (lips[1] - plate[1]) * k), hn='fist', bn=-1, dn=2.2),
+                dict(prop_n=lambda cv, h, a: C.spoon(cv, h, a, what == 'spoon', 3.6 - 0.85 * k)))
+    return {}, {}
 
 
-def gena(t, pos, expr='happy', pose='stand', what=None, flip=False, **kw):
-    if what == 'glass': kw.update(hand_n=F.H(3.2, 24.6 + 0.4 * math.sin(t * 9 + 1)), prop_n=glass2d)
-    if what == 'spoon': kw.update(hand_n=F.H(3.4 - 0.4 * spoonk(t, 0.35), 14.0 + 6.0 * spoonk(t, 0.35)), prop_n=lambda L_, h: spoon2d(L_, h))
-    if what == 'spoon0': kw.update(hand_n=F.H(3.4, 16.0), prop_n=lambda L_, h: spoon2d(L_, h, False))
-    return tinted(KIT.gena(t, pos, F.VPOSE[pose], flip=flip, expr=expr, hat=False, **kw))
+def valera(t, pos, pose='stand', what=None, **kw):
+    P, q = held(what, t, 0.6, (6.4, 22.0), (7.4, 13.0), (4.7, 17.5)); kw.update(q)
+    return tinted(KIT.valera(t, pos, C.pose(pose, **P), **kw), (1.0, 0.98, 0.96))
 
 
-def vfeast(t, what='glass', **kw):
-    if what == 'glass': kw.update(hand_n=F.H(6.2, 24.8 + 0.5 * math.sin(t * 9 + 2)), prop_n=glass2d)
-    if what == 'spoon': kw.update(hand_n=F.H(4.8 - 1.4 * spoonk(t, 0.6), 14.0 + 6.4 * spoonk(t, 0.6)), prop_n=lambda L_, h: spoon2d(L_, h))
-    if what == 'spoon0': kw.update(hand_n=F.H(4.8, 16.4), prop_n=lambda L_, h: spoon2d(L_, h, False))
-    return valera(t, VP, 'stand', **kw)
+def vbang(t, pos, **kw):
+    """Valera marching with the pot in the far hand, the ladle hitting its bottom"""
+    b = abs(math.sin(t * 2 * math.pi * 2.4)); s = math.sin(t * 2 * math.pi * 1.7)
+    P = C.pose('stand', f=(-0.6, 11.4), hf='fist', df=0.1, n=(7.6, 17.2 + 2.6 * b), hn='fist', dn=2.4 - 0.5 * b, walk=1, far_over=1,
+               nleg=(0.12 + 0.34 * s, 0.55 * max(0, -s)), fleg=(-0.12 - 0.3 * s, 0.55 * max(0, s)))
+    return tinted(KIT.valera(t, (pos[0], pos[1] + 0.03 * abs(s), pos[2]), P, prop_f=lambda cv, h, a: C.pot(cv, h, a),
+                             prop_n=lambda cv, h, a: C.ladle(cv, h, a, 3.95 - 1.0 * b), **kw), (1.0, 0.98, 0.96))
+
+
+def zina(t, pos, expr='joy', what=None, pose='stand', **kw):
+    P, q = held(what, t, 0.0, (5.0, 17.4), (6.0, 10.4), (4.1, 14.7)); kw.update(q)
+    return tinted(KIT.zina(t, pos, C.pose(pose, **P), expr=expr, **kw), (1.0, 0.97, 0.94))
+
+
+def gena(t, pos, expr='happy', pose='stand', what=None, **kw):
+    P, q = held(what, t, 0.35, (6.6, 23.2), (8.4, 13.6), (5.4, 18.8)); kw.update(q)
+    return tinted(KIT.gena(t, pos, C.pose(pose, **P), expr=expr, **kw), (0.97, 0.95, 0.93))
 
 
 def cat(t, pos=CATC, **kw):
-    return tinted(KIT.cat(t, pos, pose='sit', **kw), (1.0, 0.97, 0.92))
+    return tinted(KIT.cat(t, pos, **kw), (1.0, 0.97, 0.92))
 
 
 # ------------------------------------------------------------------ confetti (3D points drawn over the frame)
@@ -163,15 +130,14 @@ def r_hook(t, u):
     """«Проспали!» — Valera bolts upright on the sofa, panic, push in over the untouched feast"""
     tg = (VS[0], 1.2, VS[2])
     cam = cine([KV(0.0, (VS[0] + 0.12, 1.3, VS[2] + 1.75), tg, 1.35), KV(1.25, (VS[0] + 0.05, 1.28, VS[2] + 1.45), tg, 1.12)], u, hand=0.014, seed=1)
-    P = dict(F.VPOSE['sit']); P['n'] = (8.6, 23.6); P['f'] = (-6.0, 24.4); P['bn'] = 1; P['bf'] = -1             # hands to the head
-    v = valera(t, VS, P)
+    v = valera(t, VS, 'head', sit=True, u=24)                                                                     # hands to the head
     return shot(cam, t, [v], whip=V.whip_in(u, 0.08))
 
 
 def r_feast(t, u):
     """«Новый год проспали!» — crane back: the banner, the fir, the laid table, the cat; the calendar hangs in plain sight"""
     cam = cine([KV(0.0, (1.3, 1.45, 1.0), (0.85, 1.15, -1.6), 2.3), KV(1.37, (0.35, 1.7, 1.7), (0.3, 1.1, -1.6), 2.75)], u, hand=0.008, seed=2)
-    return shot(cam, t, [valera(t, VS, dict(F.VPOSE['sit'], n=(5.8, 25.2))), cat(t)], whip=V.whip_in(u, 0.12))
+    return shot(cam, t, [valera(t, VS, C.pose('head', n=(6.4, 23.2)), sit=True), cat(t)], whip=V.whip_in(u, 0.12))
 
 
 def r_cat(t, u):
@@ -192,7 +158,7 @@ def r_pot(t, u):
     p = (1.1, 0.0, -0.1)
     tg = (p[0] + 0.26, 1.35, p[2])
     cam = cine([KV(0.0, (p[0] + 0.55, 1.35, p[2] + 2.1), tg, 1.4), KV(0.75, (p[0] + 0.45, 1.35, p[2] + 1.8), tg, 1.2)], u, hand=0.02, seed=5)
-    return shot(cam, t, [vbang(t, p)], whip=V.whip_in(u, 0.1))
+    return shot(cam, t, [vbang(t, p, u=24)], whip=V.whip_in(u, 0.1))
 
 
 def r_landing(t, u):
@@ -208,8 +174,8 @@ def r_zina(t, u):
     tg = (11.8, 1.2, -2.7)
     cam = cine([KV(0.0, (11.25, 1.4, -0.15), tg, 1.75), KV(2.18, (11.45, 1.4, -0.5), tg, 1.55)], u, hand=0.01, seed=7)
     ang = -86 * min(1.0, u / 0.2)
-    sp = zina(t, S.ZD, 'shock', hand_n=F.H(4.2, 19.5 + 0.6 * math.sin(t * 16)))
-    return shot(cam, t, [sp, vbang(t, (12.72, 0.0, -1.8), flip=True)], land=True, d27=ang, whip=V.whip_in(u, 0.1))
+    sp = zina(t, S.ZD, 'shock', pose=C.pose('head', n=(3.9, 18.4 + 0.4 * math.sin(t * 16)), f=(-3.5, 18.2 + 0.4 * math.sin(t * 16 + 1))))
+    return shot(cam, t, [sp, vbang(t, (12.42, 0.0, -1.8), flip=True)], land=True, d27=ang, whip=V.whip_in(u, 0.1))
 
 
 def r_gena(t, u):
@@ -217,14 +183,14 @@ def r_gena(t, u):
     tg = (S.GD[0], 1.3, S.GD[2])
     cam = cine([KV(0.0, (13.75, 1.45, -0.55), tg, 1.6), KV(1.76, (13.45, 1.42, -0.85), tg, 1.35)], u, hand=0.01, seed=8)
     ang = -86 * min(1.0, u / 0.18)
-    return shot(cam, t, [gena(t, S.GD, 'shock' if u < 1.0 else 'shout', 'shrug')], land=True, d27=-86, d28=ang, whip=V.whip_in(u, 0.1))
+    return shot(cam, t, [gena(t, (S.GD[0] - 0.06, 0.0, S.GD[2]), 'shock' if u < 1.0 else 'shout', C.pose('stand', f=(-2.9 + 0.35 * math.sin(t * 15), 25.0), hf='relax', df=0.9, n=(3.0, 11.4 + 0.5 * math.sin(t * 9)), hn='relax', dn=2.9))], land=True, d27=-86, d28=ang, whip=V.whip_in(u, 0.1))
 
 
 def r_count(t, u):
     """«Догоняем! Три! Два! Один!» — three behind the table, glasses up, the camera swings along the feast"""
     tg = (1.1, 1.1, -1.35)
     cam = cine([KV(0.0, (0.1, 1.4, 1.1), tg, 2.05), KV(2.55, (1.15, 1.3, 0.85), tg, 1.8)], u, hand=0.008, seed=9)
-    return shot(cam, t, [zina(t, ZP, 'joy', 'glass'), vfeast(t), gena(t, GP, 'joy', what='glass', flip=True)], whip=V.whip_in(u, 0.12))
+    return shot(cam, t, [zina(t, ZP, 'joy', 'glass'), valera(t, VP, what='glass'), gena(t, GP, 'joy', what='glass', flip=True)], whip=V.whip_in(u, 0.12))
 
 
 def r_hooray(t, u):
@@ -233,7 +199,7 @@ def r_hooray(t, u):
     tg = (1.1, 1.25, -1.35)
     cam = cine([KV(0.0, (1.1, 0.95, 0.75), tg, 1.85), KV(1.22, (0.95, 1.2, 1.15), tg, 2.15)], u, hand=0.016, seed=10)
     fl = max(0.0, 1 - u / 0.14) * 0.6
-    spr = [zina(t, (ZP[0], j, ZP[2]), 'joy', 'glass'), valera(t, (VP[0], j * 1.3, VP[2]), 'shout'), gena(t, (GP[0], j * 0.8, GP[2]), 'joy', 'shout', flip=True)]
+    spr = [zina(t, (ZP[0], j, ZP[2]), 'joy', 'glass'), valera(t, (VP[0], j * 1.3, VP[2]), 'joy'), gena(t, (GP[0], j * 0.8, GP[2]), 'joy', 'joy', flip=True)]
     return shot(cam, t, spr, flash=fl, extra=confetti(u))
 
 
@@ -242,7 +208,7 @@ def r_eat(t, u):
     tg = (1.05, 0.95, -1.3)
     cam = cine([KV(0.0, (0.65, 1.3, 0.45), tg, 1.75), KV(0.9, (1.15, 1.2, 0.25), tg, 1.6)], u, hand=0.016, seed=11)
     fl = max(0.0, 1 - abs(u - 0.5) / 0.07) * 0.45
-    spr = [zina(t, ZP, 'joy', 'spoon'), vfeast(t, 'spoon'), gena(t, GP, 'joy', what='spoon', flip=True)]
+    spr = [zina(t, ZP, 'joy', 'spoon'), valera(t, VP, what='spoon'), gena(t, GP, 'joy', what='spoon', flip=True)]
     return shot(cam, t, spr, full=u < 0.5, flash=fl, whip=V.whip_in(u, 0.1), extra=confetti(1.22 + u, 0.6))
 
 
@@ -269,7 +235,7 @@ def r_stun(t, u):
     tg = (1.1, 1.2, -1.35)
     cam = cine([KV(0.0, (1.05, 1.3, 0.55), tg, 1.75), KV(0.5, (1.08, 1.3, 0.35), tg, 1.6)], u, hand=0.003, seed=14)
     t2 = T0['stun']
-    spr = [zina(t2, ZP, 'shock', 'spoon0'), vfeast(t2, 'spoon0', expr='stunned'), gena(t2, GP, 'shock', what='spoon0', flip=True)]
+    spr = [zina(t2, ZP, 'shock', 'spoon0'), valera(t2, VP, what='spoon0', expr='stunned'), gena(t2, GP, 'shock', what='spoon0', flip=True)]
     return shot(cam, t, spr, full=False, extra=confetti(1.9 + u, 0.3))
 
 
@@ -277,7 +243,7 @@ def r_how(t, u):
     """«Как тридцатое?!» — Zina, close"""
     tg = (ZP[0] + 0.05, 1.3, ZP[2])
     cam = cine([KV(0.0, (ZP[0] + 0.55, 1.3, ZP[2] + 1.7), tg, 1.15), KV(1.3, (ZP[0] + 0.45, 1.32, ZP[2] + 1.45), tg, 0.98)], u, hand=0.008, seed=15)
-    return shot(cam, t, [zina(t, ZP, 'shock', 'spoon0'), vfeast(t, 'spoon0', expr='stunned')], full=False, focus=V.dist(cam, tg), dof=0.25,
+    return shot(cam, t, [zina(t, ZP, 'shock', 'spoon0', u=24), valera(t, VP, what='spoon0', expr='stunned')], full=False, focus=V.dist(cam, tg), dof=0.25,
                 whip=V.whip_in(u, 0.1))
 
 
@@ -292,7 +258,7 @@ def r_calm(t, u):
     p = (1.1, 0.0, -S.ROW)
     tg = (p[0] + 0.1, 1.4, p[2])
     cam = cine([KV(0.0, (p[0] - 0.5, 0.95, p[2] + 1.85), tg, 1.35), KV(1.55, (p[0] - 0.35, 1.0, p[2] + 1.6), tg, 1.15)], u, hand=0.008, seed=17)
-    return shot(cam, t, [valera(t, p, dict(F.VPOSE['stand'], n=(6.8, 22.6 + 0.5 * math.sin(t * 12))))], full=False, focus=V.dist(cam, tg), dof=0.25, whip=V.whip_in(u, 0.1))
+    return shot(cam, t, [valera(t, p, C.pose('point', n=(5.9, 21.4 + 0.4 * math.sin(t * 12))), u=24)], full=False, focus=V.dist(cam, tg), dof=0.25, whip=V.whip_in(u, 0.1))
 
 
 def r_drill(t, u):
@@ -310,7 +276,7 @@ def r_button(t, u):
     """«Салат репетицию не пережил.» — the cat on the table by the empty bowl, to camera; three culprits behind"""
     tg = (1.18, Y + 0.33, -0.88)
     cam = cine([KV(0.0, (0.95, 1.15, 0.95), tg, 1.22), KV(2.75, (1.12, 1.05, 0.7), tg, 1.02)], u, hand=0.004, seed=19)
-    spr = [cat(t, CB), zina(t, ZP, 'sad'), valera(t, (VP[0], 0.0, -1.5), 'stand', expr='defeated'), gena(t, GP, 'sad', flip=True)]
+    spr = [cat(t, CB), zina(t, (0.12, 0.0, ZP[2]), 'sad'), valera(t, (VP[0], 0.0, -1.5), 'stand', expr='defeated'), gena(t, GP, 'sad', flip=True)]
     return shot(cam, t, spr, full=False, focus=V.dist(cam, tg), dof=0.25, whip=V.whip_in(u, 0.12))
 
 
@@ -324,9 +290,9 @@ def shot_at(t):
 
 
 SHOW = K.Show(EPI, 1, ['ПРОСПАЛИ?!'], hook_t=(0.06, 2.55), hook_y=150,
-              stickers=[(O.sticker('НЕТРОНУТО', fg=(255, 220, 90), size=64), T0['full'] + 0.25, T0['pot'], 540, 380),
+              stickers=[(O.sticker('НЕТРОНУТО', fg=(255, 220, 90), size=64), T0['full'] + 0.25, T0['pot'], 540, 235),
                         (O.sticker('00:00!', fg=(140, 240, 140), size=80), T0['hooray'] + 0.1, T0['eat'], 540, 380),
-                        (O.sticker('ВСЁ ПО ПЛАНУ', fg=(140, 210, 255), size=60), T0['drill'] + 0.5, T0['button'], 540, 380)],
+                        (O.sticker('ВСЁ ПО ПЛАНУ', fg=(140, 210, 255), size=60), T0['drill'] + 0.5, T0['button'], 540, 235)],
               flashes=[T0['cal'] + 0.02], mosaics=[T0['landing'], T0['count']], cap_y={'cal': 1640}, cap_default=1560)
 SHOW.badge = O.make_badge('ВАЛЕРА И КОТ • 3D')
 
