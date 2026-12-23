@@ -169,12 +169,18 @@ def r_landing(t, u):
     return shot(cam, t, [vbang(t, (x, 0.0, -1.15))], land=True, whip=V.whip_in(u, 0.12))
 
 
+def stepout(D, u, dx=0.0):
+    """the neighbour waits behind the swinging leaf, then steps to the doorway: the leaf never cuts through the body"""
+    k = min(1.0, max(0.0, (u - 0.13) / 0.22)); k = k * k * (3 - 2 * k)
+    return (D[0] + dx, 0.0, D[2] - 0.62 * (1 - k))
+
+
 def r_zina(t, u):
     """«Батюшки! И я проспала!» — the door 27 swings open: Zina, hands up; Valera and the pot at the right edge"""
     tg = (11.8, 1.2, -2.7)
     cam = cine([KV(0.0, (11.25, 1.4, -0.15), tg, 1.75), KV(2.18, (11.45, 1.4, -0.5), tg, 1.55)], u, hand=0.01, seed=7)
     ang = -86 * min(1.0, u / 0.2)
-    sp = zina(t, S.ZD, 'shock', pose=C.pose('head', n=(3.9, 18.4 + 0.4 * math.sin(t * 16)), f=(-3.5, 18.2 + 0.4 * math.sin(t * 16 + 1))))
+    sp = zina(t, stepout(S.ZD, u), 'shock', pose=C.pose('head', n=(3.9, 18.4 + 0.4 * math.sin(t * 16)), f=(-3.5, 18.2 + 0.4 * math.sin(t * 16 + 1))))
     return shot(cam, t, [sp, vbang(t, (12.42, 0.0, -1.8), flip=True)], land=True, d27=ang, whip=V.whip_in(u, 0.1))
 
 
@@ -183,7 +189,7 @@ def r_gena(t, u):
     tg = (S.GD[0], 1.3, S.GD[2])
     cam = cine([KV(0.0, (13.75, 1.45, -0.55), tg, 1.6), KV(1.76, (13.45, 1.42, -0.85), tg, 1.35)], u, hand=0.01, seed=8)
     ang = -86 * min(1.0, u / 0.18)
-    return shot(cam, t, [gena(t, (S.GD[0] - 0.06, 0.0, S.GD[2]), 'shock' if u < 1.0 else 'shout', C.pose('stand', f=(-2.9 + 0.35 * math.sin(t * 15), 25.0), hf='relax', df=0.9, n=(3.0, 11.4 + 0.5 * math.sin(t * 9)), hn='relax', dn=2.9))], land=True, d27=-86, d28=ang, whip=V.whip_in(u, 0.1))
+    return shot(cam, t, [gena(t, stepout(S.GD, u, -0.06), 'shock' if u < 1.0 else 'shout', C.pose('stand', f=(-2.9 + 0.35 * math.sin(t * 15), 25.0), hf='relax', df=0.9, n=(3.0, 11.4 + 0.5 * math.sin(t * 9)), hn='relax', dn=2.9))], land=True, d27=-86, d28=ang, whip=V.whip_in(u, 0.1))
 
 
 def r_count(t, u):
@@ -274,9 +280,9 @@ CB = (1.4, Y, -0.86)
 
 def r_button(t, u):
     """«Салат репетицию не пережил.» — the cat on the table by the empty bowl, to camera; three culprits behind"""
-    tg = (1.18, Y + 0.33, -0.88)
-    cam = cine([KV(0.0, (0.95, 1.15, 0.95), tg, 1.22), KV(2.75, (1.12, 1.05, 0.7), tg, 1.02)], u, hand=0.004, seed=19)
-    spr = [cat(t, CB), zina(t, (0.12, 0.0, ZP[2]), 'sad'), valera(t, (VP[0], 0.0, -1.5), 'stand', expr='defeated'), gena(t, GP, 'sad', flip=True)]
+    tg = (1.18, Y + 0.33, -0.88); te = (1.18, Y + 0.6, -0.88)                                       # the last second: up and back, the end card sits above the heads
+    cam = cine([KV(0.0, (0.95, 1.15, 0.95), tg, 1.22), KV(1.62, (1.08, 1.08, 0.75), tg, 1.06), KV(1.98, (1.1, 1.12, 0.95), te, 1.5), KV(2.76, (1.12, 1.12, 0.95), te, 1.46)], u, hand=0.004, seed=19)
+    spr = [cat(t, CB), zina(t, (0.5, 0.0, ZP[2]), 'sad'), valera(t, (VP[0], 0.0, -1.5), 'stand', expr='defeated'), gena(t, GP, 'sad', flip=True)]
     return shot(cam, t, spr, full=False, focus=V.dist(cam, tg), dof=0.25, whip=V.whip_in(u, 0.12))
 
 
