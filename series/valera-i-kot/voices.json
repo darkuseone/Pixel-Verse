@@ -239,8 +239,26 @@
           "loud_sd": 5.4
         }
       },
-      "voice_id": "ZszdQcL5WjzUTdPEv3YN",
-      "voice": "Валера и кот — Гена (сосед сверху)"
+      "voice_id": "swpegm3E4h1atXJf2i0e",
+      "voice": "Валера и кот — Гена (сосед сверху)",
+      "previous_voice_ids": [
+        "ZszdQcL5WjzUTdPEv3YN"
+      ]
+    },
+    "raisa": {
+      "name": "Тёща Раиса Захаровна (тёща Гены)",
+      "voice_id": "Fy6bUBXCIVErEtK9FN5d",
+      "voice": "Валера и кот — raisa",
+      "library": {
+        "public_owner_id": "f46967951c3eaff3868d4466c03a01bb76aceeb1c4ca7bf295f6182f604d8c87",
+        "voice_id": "Fy6bUBXCIVErEtK9FN5d"
+      },
+      "color_caption": [
+        255,
+        120,
+        200
+      ],
+      "style": "[loud] [bossy] [warm] — громкая хозяйственная тёща"
     }
   },
   "music": {},

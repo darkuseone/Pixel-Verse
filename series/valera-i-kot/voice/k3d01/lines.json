@@ -1,0 +1,15 @@
+{
+  "g1": ["gena", "[panicking, whisper-shouting, out of breath] Никола́ич! Спрячь! Тёща прие́хала! На ме́сяц!"],
+  "v1": ["valera", "[calm, military command voice] Без па́ники. Опера́ция «Нас нет до́ма». Свет — вы́ключить!"],
+  "r1": ["raisa", "[loud, bossy, suspicious, through a door] Ге́на! Я зна́ю, что ты там! Я слы́шу, как ты ды́шишь!"],
+  "v2": ["valera", "[whispering, strict] Не дыши́. По уста́ву."],
+  "c1": ["cat", "[whispering, deadpan] Так то́чно. Я уже́ не дышу́."],
+  "r2": ["raisa", "[sweet, cunning, sing-song] Ну и ла́дно. А я пирожко́в привезла́. С мя́сом."],
+  "g2": ["gena", "[overjoyed, shouting, instantly] Ма́ма! Проходи́те!"],
+  "r3": ["raisa", "[flirty, appraising, interested] А вы, мужчи́на, холосто́й?"],
+  "v3": ["valera", "[confused, cautious] Так то́чно..."],
+  "r4": ["raisa", "[delighted, loud] А у меня́ мла́дшая — не за́мужем!"],
+  "g3": ["gena", "[happy, laughing] Никола́ич! Тепе́рь мы — родня́!"],
+  "v4": ["valera", "[panicking, shouting] Опера́ция «Нас нет до́ма»!"],
+  "c2": ["cat", "[deadpan, dry] По́здно. Тебя́ уже́ ко́рмят."]
+}

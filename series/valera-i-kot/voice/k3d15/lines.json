@@ -1,0 +1,13 @@
+{
+  "v1": ["valera", "[panicking, slapping his pockets, freezing] Ключи́! До́ма!"],
+  "v2": ["valera", "[hopeful, teeth chattering, pressing buttons] Со́рок три… Кот до́ма!"],
+  "c1": ["cat", "[deadpan, suspicious, over an intercom] Кто там?"],
+  "v3": ["valera", "[relieved, shouting into the intercom] Я! Вале́ра! Открыва́й!"],
+  "c2": ["cat", "[deadpan, bureaucratic] Вале́ра в та́пках на моро́з не хо́дит. Докажи́те."],
+  "v4": ["valera", "[proud, saluting, shivering] Два́дцать лет в а́рмии!"],
+  "c3": ["cat", "[flat, robotic] Паро́ль неве́рный."],
+  "v5": ["valera", "[desperate, freezing] А како́й паро́ль?!"],
+  "c4": ["cat", "[smug, slow, savoring each word] Колбаса́. До́кторская. Ларёк — за угло́м."],
+  "v6": ["valera", "[teeth chattering, gasping, at a kiosk window] До́кторскую! Кило́! Э́то паро́ль!"],
+  "c5": ["cat", "[warm, satisfied, chewing] Добро́ пожа́ловать домо́й, Вале́ра."]
+}
