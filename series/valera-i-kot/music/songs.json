@@ -1,0 +1,20 @@
+{
+ "dembel": {
+  "cap": "Russian army soldier song, lone acoustic guitar strumming, raspy tired male vocal, courtyard campfire song, simple three chords, minor key, 90s lo-fi cassette recording, sincere and a bit off-key",
+  "bpm": 104,
+  "key": "A minor",
+  "lyr": "[Verse]\nДва года каша, сапоги и плац,\nА прапорщик кричит, что я паяц.\nПисала Таня: «Жду тебя, солдат»,\nПотом писала, что уехал я назад.\n\n[Chorus]\nЭ-эх, дембель мой, далёкая весна,\nНа тумбочке стою, и не видать мне сна.\nЭ-эх, дембель мой, погоны на плечах,\nА мама дома пироги печёт в печах.\n\n[Verse]\nМне снится дом, подъезд и старый кот,\nОн, сволочь рыжая, меня совсем не ждёт.\n"
+ },
+ "sklad": {
+  "cap": "Russian 90s street guitar song, energetic acoustic guitar chords, hoarse male vocal, punk attitude, bass and simple drums, garage recording, funny and tough",
+  "bpm": 132,
+  "key": "E minor",
+  "lyr": "[Verse]\nЯ прапорщик, я склад свой сторожил,\nЯ двадцать лет портянкой дорожил.\nУшла жена, ушёл последний взвод,\nОстались я, тушёнка, рыжий кот.\n\n[Chorus]\nРота, подъём! А роты больше нет!\nРота, отбой! Включите в кухне свет!\nРота, подъём! Стою один в трусах!\nА в холодильнике мышь повесилась в слезах!\n"
+ },
+ "devyatka": {
+  "cap": "Russian 90s euro disco pop, cheap synthesizers, drum machine, catchy female vocal, retro discotheque, VHS nostalgia, kitsch",
+  "bpm": 124,
+  "key": "D minor",
+  "lyr": "[Verse]\nБелая сирень, вишнёвая девятка,\nТы меня увёз, а мне с тобой не сладко.\nОбещал Париж, а привёз на дачу,\nЯ на огороде по тебе не плачу.\n\n[Chorus]\nЛёша, Лёша, где моя шуба?\nЛёша, Лёша, ты целовал в губы!\nЛёша, Лёша, музыка играет,\nДевочка на рынке счастья ожидает!\n"
+ }
+}

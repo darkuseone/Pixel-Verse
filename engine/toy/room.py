@@ -64,7 +64,7 @@ class Room:
         for c, z in (((0, Y1 - .015, .06), (5, .03, .12)), ((W0 + .015, -.4, .06), (.03, 4.6, .12)), ((W1 - .015, -.4, .06), (.03, 4.6, .12)), ((0, Y0 + .015, .06), (5, .03, .12))): box('skirt', c, z, white, .008)
         s._window(wx, ww, z0, z1); s._things(); s._tree(); s._garlands()
 
-    def _window(s, wx, ww, z0, z1):
+    def _window(s, wx, ww, z0, z1, cur="#ffb400", tie="#e0182c"):
         n = (640, 640); im = Image.new('RGB', n, '#0d1a4a'); d = ImageDraw.Draw(im); r = RND(5)
         for y in range(640): d.line((0, y, 640, y), fill=(int(12 + y * .07), int(22 + y * .06), int(80 + y * .09)))
         d.ellipse((470, 60, 550, 140), fill='#fff3c0')
@@ -75,10 +75,10 @@ class Room:
         plane('city', (wx, Y1 + .5, 1.55), 2.5, 2.3, 0, pic('city', im, 1, emit=1.5)); m = s.white; fr = Y1 - .01
         for c, z in (((wx, fr, z0), (2 * ww + .14, .1, .09)), ((wx, fr, z1), (2 * ww + .14, .1, .09)), ((wx - ww, fr, 1.52), (.09, .1, 1.4)), ((wx + ww, fr, 1.52), (.09, .1, 1.4)), ((wx + .12, fr, 1.52), (.07, .08, 1.35)), ((wx, fr - .1, z0 - .05), (2 * ww + .3, .28, .05))): box('frame', c, z, m, .015)
         V, F = ball(.016, n=6, m=8); s.flk = [obj(f'flake{i}', V, F, mat('snowf', '#ffffff', emit=1.2)) for i in range(46)]; s.fp = r.uniform(0, 1, (46, 4)); s.win = (wx, ww, z0, z1)
-        cm = mat('curt', '#ffb400', .7, sheen=.5, bump=(160, .2, .002))
+        cm = mat("curt" + cur, cur, .7, sheen=.5, bump=(160, .2, .002))
         for q in (-1, 1):                                                     # curtains: a wavy sheet gathered by a band
             t = np.linspace(0, 1, 60); z = np.linspace(2.42, .06, 40); Tt, Z = np.meshgrid(t, z); k = 1 - .55 * np.exp(-((Z - 1.05) / .32) ** 2); X = q * (ww + .36 - Tt * .52 * k); Yc = Y1 - .13 + .04 * np.sin(Tt * 34) * (.6 + .4 * k)
-            V = np.stack([wx + X, Yc, Z], -1).reshape(-1, 3); obj('curtain', V, grid_faces(40, 60, False), cm); box('tie', (wx + q * (ww + .25), Y1 - .15, 1.05), (.28, .14, .06), mat('tie', '#e0182c', .5), .03)
+            V = np.stack([wx + X, Yc, Z], -1).reshape(-1, 3); obj('curtain', V, grid_faces(40, 60, False), cm); box('tie', (wx + q * (ww + .25), Y1 - .15, 1.05), (.28, .14, .06), mat("tie" + tie, tie, .5), .03)
         V, F, _ = sweep([(wx - 1.2, Y1 - .13, 2.46), (wx, Y1 - .13, 2.46), (wx + 1.2, Y1 - .13, 2.46)], .022, 12); obj('rod', V, F, mat('gold', '#ffc23a', .22, metal=.9))
         box('radi', (wx, Y1 - .09, .42), (1.1, .06, .5), m, .02); [box('rib', (wx - .5 + i * .1, Y1 - .13, .42), (.055, .06, .46), m, .025) for i in range(11)]
 
