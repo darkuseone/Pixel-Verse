@@ -202,8 +202,8 @@ def mat(name, col='#ffffff', rough=0.55, bump=None, img=None, himg=None, scale=(
 def setup(w, h, spp=16, threads=0, engine='CYCLES'):
     bpy.ops.wm.read_factory_settings(use_empty=True); addon_utils.enable('cycles'); s = bpy.context.scene; r = s.render; r.engine = engine
     if engine == 'CYCLES':
-        c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = False; c.use_light_tree = False; c.adaptive_threshold = 0.06; c.adaptive_min_samples = 6; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
-        c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transmission_bounces = 3; c.transparent_max_bounces = 4; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.caustics_reflective = c.caustics_refractive = False; c.blur_glossy = 1.0; r.use_persistent_data = True
+        c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = False; c.use_light_tree = False; c.adaptive_threshold = 0.06; c.adaptive_min_samples = 6; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_quality = 'BALANCED'; c.denoising_prefilter = 'FAST'
+        c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 3; c.transparent_max_bounces = 4; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.caustics_reflective = c.caustics_refractive = False; c.blur_glossy = 1.0; r.use_persistent_data = True
     if threads: r.threads_mode = 'FIXED'; r.threads = threads
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.compression = 15
     s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.exposure = 0.0

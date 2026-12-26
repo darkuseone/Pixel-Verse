@@ -39,7 +39,7 @@ def wallpaper(a, b, c, kind):
 
 
 class Set(Room):
-    NAME, FLOOR, WALL = 'set', None, None
+    NAME, FLOOR, WALL = 'set', None, None; SKIRT = (((0, Y1 - .015, .06), (5, .03, .12)),)
 
     def __init__(s):
         old = set(bpy.data.objects); s.pq = parquet(); s.white = mat('white', '#ffffff', .6); s.wood = mat('wood', '#8a4a20', .35, bump=(9, .1, .01), coat=.4); s.gold = mat('gold', '#ffc23a', .22, metal=.9); s._shell(); s.build(); s._bulbs(); s.light(); s.objs = [o for o in bpy.data.objects if o not in old]; s.vis = True
@@ -56,7 +56,7 @@ class Set(Room):
         for a, b, c, d in ((W0, wx - ww, 0, HH), (wx + ww, W1, 0, HH), (wx - ww, wx + ww, 0, z0), (wx - ww, wx + ww, z1, HH)): obj('back', np.array([[a, Y1, c], [b, Y1, c], [b, Y1, d], [a, Y1, d]], 'f4'), Q4, wall, uv=np.array([f(a, c), f(b, c), f(b, d), f(a, d)], 'f4'))
         for x in (W0, W1): obj('side', np.array([[x, Y0, 0], [x, Y1, 0], [x, Y1, HH], [x, Y0, HH]], 'f4'), Q4, wall, uv=np.array([[0, 0], [.92, 0], [.92, .92], [0, .92]], 'f4'))
         obj('front', np.array([[W0, Y0, 0], [W1, Y0, 0], [W1, Y0, HH], [W0, Y0, HH]], 'f4'), Q4, wall, uv=np.array([[0, 0], [1, 0], [1, .92], [0, .92]], 'f4'))
-        for c, z in (((0, Y1 - .015, .06), (5, .03, .12)), ((W0 + .015, -.4, .06), (.03, 4.6, .12)), ((W1 - .015, -.4, .06), (.03, 4.6, .12)), ((0, Y0 + .015, .06), (5, .03, .12))): box('skirt', c, z, s.white, .008)
+        for c, z in (*s.SKIRT, ((W0 + .015, -.4, .06), (.03, 4.6, .12)), ((W1 - .015, -.4, .06), (.03, 4.6, .12)), ((0, Y0 + .015, .06), (5, .03, .12))): box('skirt', c, z, s.white, .008)
         s._window(wx, ww, z0, z1, *s.CUR)
 
     def floor(s): return mat('floor_' + s.NAME, rough=.3, img=image('floor', s.pq[0]), himg=image('floorh', s.pq[1], True), scale=(2.6, 2.4), coat=.35, hstr=.5, hdist=.004)
