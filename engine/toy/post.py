@@ -41,9 +41,9 @@ def steady(read, i, lo, hi, sig=9.0):
 
 
 class Post:
-    def __init__(s, T, title, H, card='ПОДПИШИСЬ!', cap_y=1405, dim=None):
-        """title = [(text, colour, size), …]; dim = (t0, k): captions and card stay readable when the scene goes dark (nothing to do, only the frame is dark)"""
-        s.T, s.H, s.D, s.cap_y = T, pathlib.Path(H), pathlib.Path(P.build(T.EP, 'x')).parent, cap_y; s.TT = [words([(t, c, z)], 10) for t, c, z in title]; s.CARD = words([(card, '#ffe11a', 118)], 15); s.CH = s.chunks()
+    def __init__(s, T, title, H, card='ПОДПИШИСЬ!', cap_y=1405, t0=0.0):
+        """title = [(text, colour, size), …]; t0 = when the title pops in (end of the hook shot if the title would cover a face)"""
+        s.T, s.H, s.D, s.cap_y, s.t0 = T, pathlib.Path(H), pathlib.Path(P.build(T.EP, 'x')).parent, cap_y, t0; s.TT = [words([(t, c, z)], 10) for t, c, z in title]; s.CARD = words([(card, '#ffe11a', 118)], 15); s.CH = s.chunks()
 
     def chunks(s):
         """captions: 1-3 words, timed by the share of letters; the CAPS word is yellow"""
@@ -65,7 +65,7 @@ class Post:
         T = s.T; q = next(q for q in T.SHOTS if q['f0'] <= i < q['f1']); m = json.load(open(s.D / 'cam' / f'{i:04d}.json')); wh = abs(m['whip']); a = s.read(i) if wh > .03 else steady(s.read, i, q['f0'], q['f1']); a = cv2.cvtColor(a, cv2.COLOR_BGR2RGB); a = cv2.resize(a, (W, HH), interpolation=cv2.INTER_LANCZOS4); b = cv2.GaussianBlur(a, (0, 0), 1.4); a = cv2.addWeighted(a, 1.45, b, -.45, 0); t = i / T.FPS
         if wh > .03: n = int(min(260, wh * 330)) | 1; a = cv2.blur(cv2.blur(a, (n, 1)), (max(3, n // 2) | 1, 1))
         f = grade(a); y = 236
-        for r in s.TT: paste(f, r, W / 2, y); y += 86
+        for r in s.TT * (t >= s.t0): k = min(1, (t - s.t0) / .14) if s.t0 else 1; paste(f, r, W / 2, y, .6 + .4 * k); y += 86
         for t0, t1, r in s.CH:
             if t0 <= t < t1: k = min(1, (t - t0) / .11); paste(f, r, W / 2, s.cap_y, .72 + .28 * (1 + 1.9 * (k - 1) ** 3 + .9 * (k - 1) ** 2))
         if t >= T.DUR - 1.0: k = min(1, (t - T.DUR + 1) / .16); paste(f, s.CARD, W / 2, 500, .4 + .6 * (1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2) + .02 * math.sin(t * 16))
