@@ -111,7 +111,7 @@ def cli(Fm, TL, a, spp=4):
 
 
 # ------------------------------------------------------------ one live take -> a file per line
-def cut_voice(slug, ep, take, head={}, keep={}, level={}, tempo=1.06, swap={}, gap0=.1, drop=(), fx={}, even=.75):
+def cut_voice(slug, ep, take, head={}, keep={}, level={}, tempo=1.06, swap={}, gap0=.1, drop=(), fx={}, even=.75, tail=8):
     """voice/<ep>/<take>.mp3 + .json -> voice/<ep>_t/<key>.mp3: dead air out (keep = the longest pause a line may keep, s; default gap0), one loudness, inside a line too (even = 0..1: a mumbled word comes up to the shouted one).  swap = {key: another take}, fx = {key: ffmpeg filter}"""
     D = ROOT / 'series' / slug / 'voice' / ep; O = D.parent / f'{ep}_t'; O.mkdir(exist_ok=True); SR = 44100; tot = 0
     def env(x, h=441): return np.array([np.sqrt((x[i:i + 2 * h] ** 2).mean() + 1e-12) for i in range(0, len(x) - h, h)])
@@ -120,7 +120,7 @@ def cut_voice(slug, ep, take, head={}, keep={}, level={}, tempo=1.06, swap={}, g
         for s in json.load(open(D / f'{tk}.json')):
             k = s['key']
             if swap.get(k, take) != tk or k in drop: continue
-            x = X[int(head.get(k, s['t0']) * SR):int(s['t1'] * SR)]; e = env(x); th = max(.006, e.max() * .045); on = np.where(e > th)[0]; a, b = max(0, on[0] - 4), min(len(e), on[-1] + 8); mx = int(keep.get(k, gap0) * 100); kp = []; gap = 0
+            x = X[int(head.get(k, s['t0']) * SR):int(s['t1'] * SR)]; e = env(x); th = max(.006, e.max() * .045); on = np.where(e > th)[0]; a, b = max(0, on[0] - 4), min(len(e), on[-1] + tail); mx = int(keep.get(k, gap0) * 100); kp = []; gap = 0
             for i in range(a, b):
                 gap = 0 if e[i] > th else gap + 1
                 if gap <= mx: kp.append(i)

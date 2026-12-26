@@ -9,6 +9,6 @@ globals().update(timeline('valera-i-kot', 't3d06', BEATS, CAP)); T0, T1, V0, DUR
 HIT = T0['toe'] + .22; HIT2 = T0['toe2'] + .18; PUFF = T0['puff'] + .04
 SFX = [(S + 'meter_whirr.mp3', .0, .5), (C + 'bus_horn.mp3', .0, .10), (S + 'meter_whirr.mp3', T0['proud'], .4), (C + 'pot_bang.mp3', HIT, .35), (S + 'crunch_bite.mp3', HIT, .4), (C + 'boing_cartoon.mp3', T0['hop'] + .1, .25), (S + 'meter_whirr.mp3', T0['left'], .4), (C + 'pot_bang.mp3', HIT2, .35), (S + 'crunch_bite.mp3', HIT2, .4), (C + 'whoosh_1.mp3', T0['sofa'] + .15, .5), (C + 'canvas_bag_drop.mp3', T0['sofa'] + .7, .6),
        (S + 'checkout_beep.mp3', T0['trash'], .4), (C + 'cloth_rustle.mp3', T0['window'], .5), (S + 'checkout_beep.mp3', T0['drop'], .4), (S + 'snow_whump.mp3', PUFF, 1.2), (C + 'champagne_cork.mp3', PUFF, .5), (S + 'checkout_beep.mp3', T0['done'], .3), (C + 'rimshot_joke.mp3', DUR - .75, .28)]
-BEDS = [('series/valera-i-kot/music/song_devyatka.mp3', 32.0, 0.0, DUR, .27, False, RADIO)]                    # one level all the way, no ducking (owner, 27.12.2026)
+BEDS = [('series/valera-i-kot/music/song_devyatka.mp3', 32.0, 0.0, DUR, .21, False, RADIO)]                    # one level all the way, no ducking (owner, 27.12.2026)
 VFX, VGAIN = {}, {'valera': 1.9, 'cat': 2.0, 'tamara': 1.9, 'robot': 3.0}
 if __name__ == '__main__': show(globals(), T0['puff'])

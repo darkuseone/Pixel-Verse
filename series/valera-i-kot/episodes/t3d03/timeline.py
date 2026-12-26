@@ -10,6 +10,6 @@ globals().update(timeline('valera-i-kot', 't3d03', BEATS, CAP)); T0, T1, V0, DUR
 
 SFX = [(C + 'floor_squeak.mp3', .05, .4), (S + 'eat_salad.mp3', T0['lazy'] + .3, .35), (C + 'whoosh_3.mp3', T0['there'] - .05, .22), (C + 'cloth_rustle.mp3', T0['zina'] + .3, .5), (S + 'eat_salad.mp3', T0['eat'], .3), (S + 'clock_tick.mp3', T0['stare'], .8), (C + 'vinyl_scratch.mp3', T0['stare'] - .02, .18), (C + 'whoosh_3.mp3', T0['must'] - .05, .22), (S + 'spoon_plate.mp3', T0['ask'] + .05, .5), (S + 'spoon_plate.mp3', T0['ask'] + .8, .35),
        (C + 'slipper_steps.mp3', T0['waiter'] - .15, .5), (C + 'bottle_clink.mp3', T0['waiter'] + .15, .5), (C + 'rimshot_joke.mp3', DUR - .85, .3)]
-BEDS = [('series/valera-i-kot/music/song_devyatka.mp3', 45.0, 0.0, DUR, .27, False, RADIO)]                    # one level all the way, no ducking (owner, 27.12.2026)
+BEDS = [('series/valera-i-kot/music/song_devyatka.mp3', 45.0, 0.0, DUR, .21, False, RADIO)]                    # one level all the way, no ducking (owner, 27.12.2026)
 VFX, VGAIN = {}, {'valera': 1.9, 'cat': 2.0, 'tamara': 1.9, 'robot': 3.0}
 if __name__ == '__main__': show(globals(), T0['waiter'])

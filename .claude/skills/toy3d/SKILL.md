@@ -26,7 +26,7 @@ description: Производство коротких роликов насто
 - **`toy.more`:** `Hall` — прихожая с дверью на петле (`.leaf(угол | M=)`) и метелью (`.snow(t, blow)`); `Mouse` — Зина; `Sausage`, `Mustard`, `PetBed`, `Carton`, `Receipt`, `Robot` (`.face('ok'|'bad')`), `Pilotka`, `Carrier` (`.gate(угол)`), `Phone`, `Scissors`; на Валере — `Frost(.level)`, `Fluff`, облако `Puff.at`.
 - **Голоса третьих лиц:** `voices.json`; мышь = `tamara` + `asetrate ×1.28`, пылесос = `robot` + фильтр (`fx=` в `cut_voice`).
 - **Реквизит:** `flat.Bowl` — миска с «ДНО» (`heap`, `fly`); крышка и черпак — в `t3d02.py`; уровень, осколки, пыль — в `t3d01.py`.
-- **Песни** `music/`: `song_sklad` (дворовая 90-х), `song_dembel` (армейская), `song_devyatka` (евродиско) — свои, бесплатные. Фильтр `RADIO`, один уровень весь ролик: `gain .27, duck False` ≈ −34…−35 LUFS.
+- **Песни** `music/`: `song_sklad` (дворовая 90-х), `song_dembel` (армейская), `song_devyatka` (евродиско) — свои, бесплатные. Фильтр `RADIO`, один уровень весь ролик: `duck=False`, `gain .185–.21` ≈ −34…−35 LUFS (мерить).
 
 ## Огрехи, которые уже ловил
 - Герой спиной или закрыт ушами кота; камера внутри предмета; лицо срезано краем — лечит `front(pos, yaw, off, dist, …)` и сдвиг цели.

@@ -8,6 +8,6 @@ BEATS = [('L', 'v1', 'hook'), ('L', 'c1', [('wow', 1.15), ('jump', None)]), ('L'
 globals().update(timeline('valera-i-kot', 't3d05', BEATS, CAP)); T0, T1, V0, DUR = (globals()[k] for k in ('T0', 'T1', 'V0', 'DUR'))
 HOP = T0['jump'] + .30; LAND = T0['jump'] + .72
 SFX = [(C + 'party_horn.mp3', .0, .22), (C + 'whoosh_1.mp3', HOP, .5), (C + 'canvas_bag_drop.mp3', LAND, .8), (C + 'cloth_rustle.mp3', T0['euro'] + .1, .5), (C + 'cloth_rustle.mp3', T0['warm'] + .2, .5), (S + 'clock_tick.mp3', T0['stare'], .8), (C + 'cloth_rustle.mp3', T0['push'], .8), (C + 'chair_creak.mp3', T0['push'] + .3, .4), (C + 'whoosh_3.mp3', T0['rage'] - .05, .22), (S + 'pen_scribble.mp3', T0['check'] + .2, .3), (S + 'clock_tick.mp3', DUR - 1.0, .7), (C + 'rimshot_joke.mp3', DUR - .8, .28)]
-BEDS = [('series/valera-i-kot/music/song_sklad.mp3', 45.0, 0.0, DUR, .27, False, RADIO)]                    # one level all the way, no ducking (owner, 27.12.2026)
+BEDS = [('series/valera-i-kot/music/song_sklad.mp3', 45.0, 0.0, DUR, .185, False, RADIO)]                    # one level all the way, no ducking (owner, 27.12.2026)
 VFX, VGAIN = {}, {'valera': 1.9, 'cat': 2.0, 'tamara': 1.9, 'robot': 3.0}
 if __name__ == '__main__': show(globals(), T0['check'])
