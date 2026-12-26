@@ -132,7 +132,7 @@ def scene(name, u, n, t):
         v.update(x=-.5, y=-.1, yaw=yaw_to((-.5, -.1), TREE), lean=-10, head=(0, 30, 5 * sin(u * 20)), hr=(-.3, -.3, 1.02), hl=(.3, -.3, 1.02), hands=('open', 'open'), wdir=((0, -.3, 1), (0, -.3, 1)), palm=((0, 1, 0), (0, 1, 0)), brow=1, wide=1, lid=0, mouth=4); c.update(x=9)
         o.update(cam=((-1.35 - .05 * q, -1.75, .22), (.12, .3, 1.08 - .1 * q), 58, -8 + 10 * q), tree=2 + 26 * q ** 1.6)
     elif name == 'pov':                                  # the scream: the face from the side of the falling tree
-        k = q ** 1.5; v.update(x=-.42, y=.0, yaw=yaw_to((-.42, 0), (.6, -.6)), lean=-6 - 8 * q, head=(3 * sin(u * 40), 16 + 6 * q, 4 * sin(u * 33)), look=(4, 16), lid=0, wide=1.3, low=0, brow=1.2, angry=-1, mouth=5 if loud('valera', t) > .2 else 3, hr=(-.32, -.2, 1.0), hl=(.32, -.2, 1.0), wdir=((0, -.3, 1), (0, -.3, 1)), palm=((0, -1, 0), (0, -1, 0))); c.update(x=9)
+        k = q ** 1.5; v.update(x=-.42, y=.0, yaw=yaw_to((-.42, 0), (.6, -.6)), lean=-6 - 8 * q, head=(3 * sin(u * 40), 16 + 6 * q, 4 * sin(u * 33)), neck=-.05 - .05 * q, look=(4, 16), lid=0, wide=1.3, low=0, brow=1.2, angry=-1, mouth=5 if loud('valera', t) > .2 else 3, hr=(-.32, -.2, 1.0), hl=(.32, -.2, 1.0), wdir=((0, -.3, 1), (0, -.3, 1)), palm=((0, -1, 0), (0, -1, 0))); c.update(x=9)
         o.update(cam=((.5 - .34 * k, -1.18 + .3 * k, 1.1 - .02 * q), (-.36, 0, 1.08), 50 + 8 * k, 4 * sin(u * 20)), tree=24 + 34 * k, star=True)
     else:                                                # after the fall
         b = max(0., 1 - (t - TL.CRASH) * 2.6); a = (58 + 32 * min(1, (t - TL.CRASH) / .1) - 5 * abs(sin((t - TL.CRASH) * 13)) * b * b) if t - TL.CRASH < .5 else 90

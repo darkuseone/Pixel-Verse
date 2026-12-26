@@ -212,7 +212,7 @@ class Valera(Toy):
             V, F, c, _ = merge(prt); set_mesh(s.brows[i].data, V, F, c)
         s.mouth(int(mouth))
         for i, q in enumerate((-1, 1)):
-            sh = ap(Tm, [(q * .205, .0, .385)])[0]; tg = (hr, hl)[i]; el, w = ik(sh, tg, .235, .215, elbow[i]); P0 = ap(Tm, [(q * .1, .0, .4)])[0]; C = curve([P0, sh, sh * .35 + el * .65 + (0, 0, .006), el, el * .4 + w * .6, w], 34)
+            sh = ap(Tm, [(q * .205, .0, .385)])[0]; tg = (hr, hl)[i]; el, w = ik(sh, tg, .235, .215, elbow[i]); P0 = ap(Tm, [(q * .1, .0, .4)])[0]; C = curve([P0, sh, sh * .35 + el * .65 + (0, 0, .006), el, el * .4 + w * .6, w] if wdir[i] is None else [P0, sh, sh * .35 + el * .65 + (0, 0, .006), el, el * .5 + (w - nrm(wdir[i]) * .075) * .5, w - nrm(wdir[i]) * .075, w + nrm(wdir[i]) * .004], 34)
             t = np.linspace(0, 1, 34); R = np.interp(t, [0, .2, .55, .8, .93, 1], [.09, .098, .076, .068, .07, .06]); V, F, uv = sweep(C, R, 26, up=(0, 1, .2)); set_mesh(s.sl[i].data, V, F, uv=uv)
             d = nrm(w - el) if wdir[i] is None else nrm(wdir[i]); s.wr = getattr(s, 'wr', [0, 0]); H = frame(w - d * .012, d, -np.asarray(palm[i], 'f8')); s.wr[i] = W @ H
             for k, o in s.hands[i].items(): o.hide_render = k != hands[i]; o.matrix_local = H
