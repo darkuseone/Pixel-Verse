@@ -49,7 +49,10 @@ class Eye:
         n, m = 60, 64; V, F = ball(1.0, n=n, m=m); s.th = np.repeat(np.linspace(0, pi, n), m); s.ph = np.tile(np.linspace(0, 2 * pi, m, endpoint=False), n); s.iris = [lin(x) for x in iris]; s.slit = slit
         V = V[:, [0, 2, 1]] * (1, -1, 1); s.pup = None; s.base = empty(name, head); s.base.matrix_local = T(*c) @ Ry(tilt * D) @ Sc(r * sc[0], r * sc[1], r * sc[2])
         a = np.minimum(s.th, 1.08); s.o = obj(name + 'b', V, F, None, s.base, uv=np.stack([.5 + .45 * a * np.cos(s.ph), .5 + .45 * a * np.sin(s.ph)], 1)); s.pupil(0.42)
-        s.hi = obj(name + 'h', *merge([ball(1.0, n=10, m=14), ball(.42, (3.6, -.2, -4.2), n=8, m=10)])[:2], mat('hi', '#ffffff', emit=2.2), s.base)
+        hi = []      # glints lie flat on the ball, lower than the lids (radius < 1.07), so a half-shut lid covers them
+        for d, r_ in (((-.3, -.93, .36), .15), ((.24, -.942, -.27), .063)):
+            d = nrm(np.array(d)); a_ = nrm(np.cross(d, (0, 0, 1))); b_ = np.cross(a_, d); W, G = ball((r_, .05, r_), n=16, m=24); hi.append(((np.outer(W[:, 0], a_) - np.outer(W[:, 1], d) + np.outer(W[:, 2], b_) + d * .993).astype('f4'), G))
+        s.hi = obj(name + 'h', *merge(hi)[:2], mat('hi', '#ffffff', emit=2.2), s.base)
         L = 1.07; ph = np.linspace(0, pi, 30); th = np.linspace(0, pi, 34); H, A = np.meshgrid(th, ph, indexing='ij'); S_ = np.stack([np.cos(H), -np.sin(H) * np.cos(A), np.sin(H) * np.sin(A)], -1).reshape(-1, 3) * L
         rim = np.stack([np.cos(th), -np.sin(th), th * 0], 1) * (L + 0.01); R_, Fr, _ = sweep(rim[1:-1], 0.075, 10, cap=True); VV, FF, _, _ = merge([(S_.astype('f4'), grid_faces(34, 30, False)[:, ::-1]), (R_, Fr)])
         s.up = obj(name + 'u', VV, FF, lid, s.base); s.lo = obj(name + 'd', VV * (1, 1, -1) * 0.995, [f[:, ::-1] for f in FF], lid, s.base)
@@ -67,7 +70,7 @@ class Eye:
 
     def set(s, yaw, pitch, lid, low=0.0, lt=0.0, wide=0.0):
         """yaw / pitch of the gaze, lid 0 = open … 1 = shut, lt = lid tilt (deg, + = angry inner corner down on this side)"""
-        s.o.matrix_local = Rz(yaw * D) @ Rx(-pitch * D); g = 1 if lid < .8 else .001; s.hi.matrix_local = T(-0.3 * g, -0.93 * g, 0.36 * g) @ Sc(0.15 * g, 0.06 * g, 0.15 * g)      # no glint on a shut lid
+        s.o.matrix_local = Rz(yaw * D) @ Rx(-pitch * D)
         s.up.matrix_local = Ry(lt * D) @ Rx((-62 - 16 * wide + 100 * lid) * D); s.lo.matrix_local = Rx((56 + 10 * wide - 40 * low - 16 * lid) * D)
 
 

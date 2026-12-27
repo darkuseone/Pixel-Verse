@@ -118,7 +118,7 @@ class TKitchen(Set):
     def build(s):
         cr, w, st = mat('tcab', '#fff0d8', .35, coat=.5), s.wood, mat('steel', '#c8ced6', .25, metal=.9); rd = mat('tred', '#e83a5a', .3, coat=.6)
         box('stove', (.62, 1.58, .43), (.7, .6, .86), mat('stovew', '#ffffff', .2, coat=.9), .03); box('oven', (.62, 1.272, .4), (.54, .02, .42), mat('ovg', '#2a1a14', .1, coat=1), .02); box('ovh', (.62, 1.25, .66), (.5, .03, .03), st, .012); [obj('knb', *ball((.03, .022, .03), (.38 + i * .12, 1.268, .77)), rd) for i in range(5)]
-        lathe('pan', [(0, .001), (0, .15), (.05, .18), (.055, .18), (.012, .145), (.012, 0)], mat('panm', '#26262c', .35, metal=.5)).location = (.5, 1.55, .865); obj('pancut', *merge([ball((.06, .045, .022), (.5 + .075 * math.cos(a), 1.55 + .075 * math.sin(a), .9), 10, 14) for a in (0, 1.6, 3.1, 4.7)])[:2], mat('cutl', '#a85a1c', .55, coat=.35, bump=(70, .8, .006)))
+        lathe('pan', [(0, .001), (0, .15), (.05, .18), (.055, .18), (.012, .145), (.012, 0)], mat('panm', '#26262c', .35, metal=.5)).location = (.5, 1.55, .865); pc = [ball((.055, .042, .022), n=30, m=48) for _ in range(4)]; pm = merge([(V + (.5 + .075 * math.cos(a), 1.55 + .075 * math.sin(a), .9), F, crust(V * 1.35, k)) for k, ((V, F), a) in enumerate(zip(pc, (0, 1.6, 3.1, 4.7)))]); obj('pancut', pm[0], pm[1], cut_mat(), col=pm[2])
         lathe('kast', [(0, .001), (0, .13), (.2, .135), (.21, .14), (.22, .12), (.25, .03), (.27, .025), (.285, .0)], rd).location = (.82, 1.62, .865)
         box('tcn', (1.62, 1.6, .42), (1.26, .56, .78), cr, .02); box('tct', (1.62, 1.58, .84), (1.3, .62, .05), mat('ttop', '#c8743a', .3, coat=.5), .015); [(box('tcd', (1.2 + i * .42, 1.315, .42), (.38, .03, .66), mat('tcab2', '#ffe0b8', .35, coat=.5), .02), obj('tck', *ball(.022, (1.2 + i * .42 + .12, 1.29, .62)), GOLD())) for i in range(3)]
         r = RND(9); [(lathe(f'tj{i}', [(0, .001), (0, .062), (.17, .062), (.2, .045)], mat('jar' + c, c, .12, coat=1)), lathe(f'tl{i}', [(0, .05), (.03, .05), (.03, 0)], GOLD())) and [setattr(bpy.data.objects[-1], 'name', bpy.data.objects[-1].name)] for i, c in enumerate(())]
@@ -152,13 +152,21 @@ class Table(Prop):
         obj('tblc', V, grid_faces(16, 121, False), m, s.root, uv=uv); lathe('tblg', [(0, .001), (0, .26), (.03, .24), (.08, .06), (h - .02, .05)], mat('wood', '#8a4a20', .35, bump=(9, .1, .01), coat=.4), s.root)
 
 
+def cut_mat(): return mat('cutl', 'Col', .6, coat=.15, bump=(60, 1., .007))
+def crust(V, seed=0):
+    """fried crumbs: golden with dark specks, three grill stripes across"""
+    n = noise(V, 160, seed) * .6 + noise(V, 420, seed + 3) * .4; c = mix(np.array(lin('#b8641c')), np.array(lin('#f0ac48')), ss(.3, .7, n)); st = np.max([ss(.0085, .0045, np.abs(V[:, 0] - x + (noise(V, 40, seed + 5) - .5) * .008)) for x in (-.034, 0, .034)], 0) * ss(.0, .012, V[:, 2]); return mix(c, np.array(lin('#5a2408')), .85 * st)
+
+
 class Cutlets(Prop):
-    """a plate with a heap: .level(n) shows the first n of 20"""
+    """a plate with a heap on salad: .level(n) shows the first n of 20"""
     N = 20
     def build(s):
-        lathe('cpl', [(0, .001), (0, .15), (.02, .26), (.03, .262), (.012, .15), (.012, 0)], mat('china', '#ffffff', .15, coat=1), s.root); m = mat('cutl', '#a85a1c', .55, coat=.35, bump=(70, .8, .006)); r = RND(12); s.c = []
-        for z, n, R in ((.045, 9, .165), (.045, 1, 0), (.09, 6, .1), (.135, 3, .055), (.178, 1, 0)):
-            for i in range(n): a = i * 2 * pi / n + z * 20; o = obj('cut', *ball((.074, .054, .029), n=12, m=18), m, s.root); o.matrix_local = T(R * math.cos(a), R * math.sin(a), z) @ Rz(a + pi / 2 + r.uniform(-.3, .3)) @ Rx(r.uniform(-.2, .2)); s.c.append(o)
+        lathe('cpl', [(0, .001), (0, .15), (.02, .26), (.03, .262), (.012, .15), (.012, 0)], mat('china', '#ffffff', .15, coat=1), s.root); m = cut_mat(); r = RND(12); s.c = []
+        q, t = [x.ravel() for x in np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 2 * pi, 181), indexing='ij')]; R = .10 + (.128 + .012 * np.sin(t * 5 + 1)) * q; z = .022 + .022 * q + .016 * q * np.sin(t * 17) + .006 * q * np.sin(t * 31 + 2)
+        obj('sld', np.stack([R * np.cos(t), R * np.sin(t), z], 1).astype('f4'), grid_faces(9, 181, False), mat('salad', 'Col', .5, coat=.3), s.root, col=mix(np.array(lin('#d8f08a')), np.array(lin('#3fa52c')), ss(.2, .9, q)))
+        for z, n, R in ((.050, 9, .148), (.050, 1, 0), (.092, 6, .098), (.132, 3, .055), (.166, 1, 0)):
+            for i in range(n): a = i * 2 * pi / n + z * 20; V, F = ball((.074, .052, .024), n=40, m=64); o = obj('cut', V, F, m, s.root, col=crust(V, len(s.c))); o.matrix_local = T(R * math.cos(a), R * math.sin(a), z) @ Rz(a + pi / 2 + r.uniform(-.5, .5)) @ Rx(r.uniform(-.2, .2)); s.c.append(o)
         s.n = s.N
     def level(s, n): s.n = n; [setattr(o, 'hide_render', not s.vis or i >= n) for i, o in enumerate(s.c)]
     def show(s, on=True): super().show(on); s.level(s.n); return s
@@ -167,8 +175,7 @@ class Cutlets(Prop):
 class Fork(Prop):
     """along +y from the grip, a cutlet on the end: .bite(0 | 1 | 2) = whole, bitten, gone"""
     def build(s):
-        m = mat('steel', '#c8ced6', .25, metal=.9); obj('fh', *sweep([(0, -.06, 0), (0, .06, .004), (0, .14, 0)], [.013, .009, .008], 10, flat=1.6)[:2], m, s.root); [obj('ft', *sweep([(x * .4, .135, 0), (x, .16, 0), (x, .23, 0)], .0042, 7)[:2], m, s.root) for x in (-.021, -.007, .007, .021)]; cm = mat('cutl', '#a85a1c', .55, coat=.35, bump=(70, .8, .006))
-        s.k = [obj('fc0', *ball((.075, .055, .03), (0, .235, 0), 14, 20), cm, s.root), obj('fc1', *clay(lambda Q: S(ell(Q, (0, .235, 0), (.075, .055, .03)), np.minimum(ell(Q, (.045, .285, 0), (.032, .032, .05)), ell(Q, (-.005, .3, 0), (.032, .032, .05))), .004), (-.09, .16, -.04), (.09, .31, .04), .005), cm, s.root)]; s.b = 0; s.bite(0)
+        m = mat('steel', '#c8ced6', .25, metal=.9); obj('fh', *sweep([(0, -.06, 0), (0, .06, .004), (0, .14, 0)], [.013, .009, .008], 10, flat=1.6)[:2], m, s.root); [obj('ft', *sweep([(x * .4, .135, 0), (x, .16, 0), (x, .23, 0)], .0042, 7)[:2], m, s.root) for x in (-.021, -.007, .007, .021)]; cm = cut_mat(); V0, F0 = ball((.075, .055, .03), n=40, m=64); V1, F1 = clay(lambda Q: S(ell(Q, (0, .235, 0), (.075, .055, .03)), np.minimum(ell(Q, (.045, .285, 0), (.032, .032, .05)), ell(Q, (-.005, .3, 0), (.032, .032, .05))), .004), (-.09, .16, -.04), (.09, .31, .04), .005)[:2]; s.k = [obj('fc0', V0 + (0, .235, 0), F0, cm, s.root, col=crust(V0, 1)), obj('fc1', V1, F1, cm, s.root, col=crust(V1 - np.array((0, .235, 0), 'f4'), 1))]; s.b = 0; s.bite(0)
     def bite(s, b): s.b = b; [setattr(o, 'hide_render', not s.vis or i != b) for i, o in enumerate(s.k)]
     def show(s, on=True): super().show(on); s.bite(s.b); return s
 
