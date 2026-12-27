@@ -8,7 +8,7 @@ CARDS = {'title': [('КТО ТАКОЙ', '#ffffff', 130, 400), ('АРНОЛЬД?
 
 
 class Film(Q.Post):
-    def __init__(s): super().__init__(T, [], H, cap_y=968); s.cards = {k: [(Q.words([(t, c, z)], 20), y) for t, c, z, y in v] for k, v in CARDS.items()}; s.e1, s.e2 = Q.words([('ПОДПИШИСЬ,', '#ffe11a', 150)], 18), Q.words([('АРНОЛЬД!', '#ffffff', 150)], 18); s.CARD = None
+    def __init__(s): super().__init__(T, [], H, cap_y=968); s.cards = {k: [(Q.words([(t, c, z)], 20), y) for t, c, z, y in v] for k, v in CARDS.items()}; s.e1, s.e2 = Q.words([('ПОДПИШИСЬ,', '#ffe11a', 84)], 13), Q.words([('АРНОЛЬД!', '#ffffff', 104)], 15); s.CARD = None
 
     def compose(s, i):
         k = lambda x: .4 + .6 * (1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2); q = next(q for q in T.SHOTS if q['f0'] <= i < q['f1']); t = i / T.FPS; u = t - q['f0'] / T.FPS; pr = Q.promo.draw; Q.promo.draw = (lambda f, t_, d: pr(f, t_, d)) if PROMO[0] <= t < PROMO[1] else (lambda *a: None); s.CARD = np.zeros((2, 2, 4), 'f4'); f = super().compose(i).astype('f4'); Q.promo.draw = pr
@@ -18,7 +18,7 @@ class Film(Q.Post):
                 x = min(1, max(0, (u - .12 - .22 * j) / .16))
                 if x > 0: Q.paste(f, r, Q.W / 2, y, k(x) * (1 + .02 * u))
         e = t - (T.DUR - END)
-        if e > 0: x = min(1, e / .18); w = .02 * math.sin(t * 9); Q.paste(f, s.e1, 520, 150, k(x) + w); Q.paste(f, s.e2, 1420, 150, k(min(1, max(.01, e - .15) / .18)) - w)
+        if e > 0: x = min(1, e / .18); w = .02 * math.sin(t * 9); Q.paste(f, s.e1, 375, 130, k(x) + w); Q.paste(f, s.e2, 1560, 130, k(min(1, max(.01, e - .15) / .18)) - w)
         return np.clip(f, 0, 255).astype('u1')
 
 
