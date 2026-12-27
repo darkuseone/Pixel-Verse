@@ -25,6 +25,12 @@ def paste(fr, s, cx, cy, k=1.0, al=1.0):
 Y, X = np.mgrid[0:HH, 0:W].astype('f4'); VIG = (1 - .20 * np.clip(((X / W - .5) ** 2 * 1.6 + (Y / HH - .5) ** 2 * 1.5) * 1.9, 0, 1))[..., None]
 
 
+def size(w, h):
+    """another frame size (1920x1080 for a long film); call before Post(…)"""
+    global W, HH, Y, X, VIG
+    W, HH = w, h; Y, X = np.mgrid[0:HH, 0:W].astype('f4'); VIG = (1 - .20 * np.clip(((X / W - .5) ** 2 * 1.6 + (Y / HH - .5) ** 2 * 1.5) * 1.9, 0, 1))[..., None]
+
+
 def grade(a):
     a = a.astype('f4') / 255; s = cv2.resize(a, (W // 4, HH // 4), interpolation=cv2.INTER_AREA); hi = np.clip(s - .78, 0, 1) * 1.6; g = cv2.GaussianBlur(hi, (0, 0), 9) + .6 * cv2.GaussianBlur(hi, (0, 0), 26); a = 1 - (1 - a) * (1 - np.clip(cv2.resize(g, (W, HH)), 0, 1) * .6)
     a = np.clip(a, 0, 1) ** .86; a = a * 1.06 + .22 * (a - a * a) * (a - .42); l = (a @ np.array((.3, .59, .11), 'f4'))[..., None]; a = l + (a - l) * 1.2; return np.clip(a * VIG * np.array((1.02, 1.0, .985), 'f4'), 0, 1) * 255

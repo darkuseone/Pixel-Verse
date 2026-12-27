@@ -141,16 +141,16 @@ def hand(kind):
 
 
 class Valera(Toy):
-    OPEN0 = 2
+    OPEN0 = 2; NAME, HEAD, LID, IRIS, BROW = 'valera', None, ('v_lid', '#dc8a62'), ('#58b4f0', '#1c62b8'), (1.0, MOU)      # a subclass (Tamara) brings her own head and clothes; BROW = brows (thickness, colour)
 
     def __init__(s):
-        import bpy; before = set(bpy.data.objects); s.root = empty('valera'); s.head = empty('v_head', s.root); skin = mat('skin', 'Col', .42, bump=(90, .12, .002), sss=.25, coat=.12)
+        import bpy; before = set(bpy.data.objects); s.root = empty(s.NAME); s.head = empty('v_head', s.root); skin = mat('skin', 'Col', .42, bump=(90, .12, .002), sss=.25, coat=.12)
         s.faces = []
-        for i, (V, F, c) in enumerate(head_meshes('v_head7', v_base, v_mouth, v_col, (-.36, -.4, -.45), (.36, .3, .35), .006, V_SHAPES)): me = bpy.data.meshes.new(f'v_face{i}'); set_mesh(me, V, F, c); me.materials.append(skin); s.faces.append(me)
+        for i, (V, F, c) in enumerate(head_meshes(*(s.HEAD or ('v_head7', v_base, v_mouth, v_col)), (-.36, -.4, -.45), (.36, .3, .35), .006, V_SHAPES)): me = bpy.data.meshes.new(f'v_face{i}'); set_mesh(me, V, F, c); me.materials.append(skin); s.faces.append(me)
         s.face = bpy.data.objects.new('v_face', s.faces[0]); bpy.context.scene.collection.objects.link(s.face); s.face.parent = s.head
         tv, tf = clay(lambda Q: rbox(Q, (0, -.2, -.186), (.052, .022, .014), .01), (-.08, -.25, -.22), (.08, -.15, -.15), .004)
         s.inner = [obj('v_teeth', tv, tf, mat('teeth', '#fff6e0', .25, coat=.5), s.head), obj('v_tongue', *ball((.05, .05, .022), (0, -.17, -.245)), mat('tongue', '#e0485a', .3), s.head)]
-        lid = mat('v_lid', '#dc8a62', .45, sss=.2); s.eyes = [Eye(f'v_eye{i}', s.head, (x, -.19, .082), .077, ('#58b4f0', '#1c62b8'), lid) for i, x in enumerate((-.098, .098))]
+        lid = mat(*s.LID, .45, sss=.2); s.eyes = [Eye(f'v_eye{i}', s.head, (x, -.19, .082), .077, s.IRIS, lid) for i, x in enumerate((-.098, .098))]
         s.brows = [obj(f'v_brow{i}', None, None, mat('v_hair', 'Col', .6, bump=(120, .3, .003)), s.head) for i in (0, 1)]; s._moustache(); s._hat(); s._body(skin); s.all = [o for o in bpy.data.objects if o not in before]
 
     def _moustache(s):
@@ -208,7 +208,7 @@ class Valera(Toy):
         for i, e in enumerate(s.eyes): e.set(look[0], look[1], lid if not isinstance(lid, tuple) else lid[i], low, (angry * 16) * (1 if i == 0 else -1), wide)
         for i, q in enumerate((-1, 1)):
             b = brow if not isinstance(brow, tuple) else brow[i]; t = np.linspace(0, 1, 12); C = np.stack([q * (.028 + .15 * t), -.268 + .06 * t ** 2, .163 + b * .05 + (.018 * np.sin(t * pi)) + angry * (.05 * t - .038)], 1); prt = []
-            for k in range(3): prt.append((*sweep(C + (0, -.004 * k, (k - 1) * .013), (.023 - .003 * k) * np.sin((t * .8 + .16) * pi) ** .5, 9)[:2], MOU * (1 + .35 * k)))
+            for k in range(3): prt.append((*sweep(C + (0, -.004 * k, (k - 1) * .013), (.023 - .003 * k) * s.BROW[0] * np.sin((t * .8 + .16) * pi) ** .5, 9)[:2], s.BROW[1] * (1 + .35 * k)))
             V, F, c, _ = merge(prt); set_mesh(s.brows[i].data, V, F, c)
         s.mouth(int(mouth))
         for i, q in enumerate((-1, 1)):
@@ -219,6 +219,7 @@ class Valera(Toy):
         hp, ft = [], []
         for i, q in enumerate((-1, 1)):
             f = feet[i]; s.feet[i].matrix_local = T(*f[:3]) @ Rz(f[3] * D) @ Rx((f[4] if len(f) > 4 else 0) * D); a = np.array((f[0], f[1] + .035, f[2] + .075)); h = np.array((q * .105, .0, .4 + bob)); kn, _ = ik(h, a, .2, .2, (q * .35, -1, 0)); hp.append((h, kn, a))
+        if s.pants is None: return
         def pants(Q):
             f = ell(Q, ap(Tm, [(0, -.02, .03)])[0], (.246, .215, .135))
             for h, k, a in hp: f = U(f, U(cone(Q, h, k, .125, .1), cone(Q, k, a, .1, .088), .03), .05); f = U(f, ell(Q, a + (0, -.012, .012), (.1, .1, .038)), .02)

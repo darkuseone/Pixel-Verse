@@ -15,7 +15,7 @@ GOLD = lambda: mat('gold', '#ffc23a', .22, metal=.9)
 
 class Prop:
     def __init__(s, *a):
-        old = set(bpy.data.objects); s.root = empty(type(s).__name__); s.build(*a); s.objs = [o for o in bpy.data.objects if o not in old]; s.vis = True
+        old = set(bpy.data.objects); s.root = empty(type(s).__name__); s.vis = True; s.build(*a); s.objs = [o for o in bpy.data.objects if o not in old]
     def show(s, on=True):
         if on != s.vis:
             s.vis = on

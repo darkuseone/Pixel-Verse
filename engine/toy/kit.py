@@ -21,7 +21,7 @@ def timeline(slug, ep, beats, cap, fps=24):
         d = clip[b[1]] if b[0] == 'L' else b[1]; tt = t
         if b[0] == 'L': voice.append((b[1], vep, b[1], round(t, 3), 0.0, clip[b[1]], who[b[1]], cap[b[1]]))
         for name, sec in ([(b[2], None)] if isinstance(b[2], str) else b[2]):
-            dd = sec if sec is not None else t + d - tt; assert dd > .2, (b, dd)
+            dd = sec if sec is not None else t + d - tt; assert dd > .04, (b, dd)
             if shots and shots[-1]['name'] == name: shots[-1]['t1'] = tt + dd
             else: shots.append(dict(name=name, t0=tt, t1=tt + dd))
             tt += dd
@@ -89,20 +89,21 @@ class Film:
 
 
 def cli(Fm, TL, a, spp=4):
-    """sheet [step|shots…] | still <shot> <0..1> out.png | frames [worker n]"""
+    """sheet [+first letters | shots…] | still <shot> <0..1> out.png | frames [worker n]"""
     from toy.core import setup, render
     out = pathlib.Path(P.build(TL.EP, 'x')).parent; os.makedirs(out / 'f', exist_ok=True); os.makedirs(out / 'cam', exist_ok=True)
+    SZ = getattr(TL, 'SIZE', (720, 1280))
     if a[0] == 'sheet':
         from PIL import Image, ImageDraw
-        W, H = 270, 480; setup(W, H, 3); F = Fm(TL); L = []; one = len(a) > 1
+        W, H = SZ[0] * 3 // 8, SZ[1] * 3 // 8; setup(W, H, 3); F = Fm(TL); L = []; one = len(a) > 1 and a[1][0] != '+'; pre = a[1][1:] if len(a) > 1 and not one else ''
         for q in TL.SHOTS:
-            if one and q['name'] not in a[1:]: continue
+            if one and q['name'] not in a[1:] or pre and q['name'][0] not in pre: continue
             n = q['f1'] - q['f0']; L += [(q['name'], q['f0'] + int(n * k)) for k in ((.1, .5, .88) if one else (.5,) if n < 26 else (.25, .8))]
-        cols = min(9, len(L)); sh = Image.new('RGB', (cols * W, -(-len(L) // cols) * (H + 16))); d = ImageDraw.Draw(sh); nm0 = 'sheet_' + a[1] if one else 'sheet'
+        cols = min(9 if SZ[1] > SZ[0] else 6, len(L)); sh = Image.new('RGB', (cols * W, -(-len(L) // cols) * (H + 16))); d = ImageDraw.Draw(sh); nm0 = 'sheet_' + a[1] if one else 'sheet' + pre
         for k, (nm, i) in enumerate(L): F.at(i); f = out / f'tmp_{os.getpid()}.png'; render(f); x, y = k % cols * W, k // cols * (H + 16); sh.paste(Image.open(f), (x, y + 16)); d.text((x + 4, y + 2), f'{nm} {i} {i / TL.FPS:.2f}', fill='white'); sh.save(out / f'{nm0}.png')
         return print(out / f'{nm0}.png')
-    if a[0] == 'still': setup(720, 1280, 24); F = Fm(TL); q = next(q for q in TL.SHOTS if q['name'] == a[1]); F.at(q['f0'] + int((q['f1'] - q['f0'] - 1) * float(a[2]))); return render(a[3])
-    i0, n = (int(a[1]), int(a[2])) if len(a) > 2 else (0, 1); setup(720, 1280, spp, 4 // n if n > 1 else 0); F = Fm(TL); t0 = time.time(); k = 0
+    if a[0] == 'still': setup(*SZ, 24); F = Fm(TL); q = next(q for q in TL.SHOTS if q['name'] == a[1]); F.at(q['f0'] + int((q['f1'] - q['f0'] - 1) * float(a[2]))); return render(a[3])
+    i0, n = (int(a[1]), int(a[2])) if len(a) > 2 else (0, 1); setup(*SZ, spp, 4 // n if n > 1 else 0); F = Fm(TL); t0 = time.time(); k = 0
     for i in range(i0, TL.N, n):
         f = out / 'f' / f'{i:04d}.png'
         if f.exists(): continue
