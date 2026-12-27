@@ -107,7 +107,7 @@ class Film(kit.Film):
         for o in bpy.data.objects:                                                        # behind this front door there is a stairwell, not a blizzard
             if o.name.split('.')[0] in ('yard', 'ground', 'drift') or o.name.startswith('hf'): o.scale = (0, 0, 0)
         s.lob = Prop.__new__(Prop); old = set(bpy.data.objects); gr = mat('stgr', '#2a8f86', .35, coat=.4); box('lb1', (0, 4.6, .68), (6, .02, 1.36), gr, 0); box('lb2', (0, 4.61, 2.1), (6, .02, 1.5), mat('lbw', '#f4f0e0', .9), 0); box('lb3', (0, 3.25, -.009), (9, 2.9, .02), mat('lbf', '#c88a58', .4, coat=.3), 0); s.lob.objs = [o for o in bpy.data.objects if o not in old]; s.lob.vis = True
-        s.bow, s.bowv = Bow(s.c.head), Bow(s.v.head); s.bow.root.matrix_local = T(0, -.06, .215) @ Rx(-.2); s.bowv.root.matrix_local = T(.0, -.20, .47) @ Rx(-.2) @ Sc(1.25)
+        s.bow, s.bowv = Bow(s.c.head), Bow(s.v.head); s.bow.root.matrix_local = T(0, -.06, .215) @ Rx(-.2); s.bowv.root.matrix_local = T(.0, -.17, .415) @ Rx(-.2) @ Sc(1.25)
         s.tag = Tag(s.c.medal, .15); s.tag.root.matrix_local = T(0, -.02, -.012); s.colv = Collar(s.v); s.stool, s.stc, s.stk = Stool(.28), Stool(.36, '#ff7a5a'), Stool(.42, '#5ab0ff'); s.sth = Stool(.50, '#58c070'); s.table, s.ttab = Table(), Table(.52, .56, ('#ffffff', '#e83a5a')); s.ladle, s.fork, s.forkt = Ladle(), Fork(), Fork(); s.scales, s.box, s.cut = Scales(), SpyBox(), Cutlets(); s.bowl = flat.Bowl(); s.bowl.heap(False)
         s.lamp = Lampa(); s.tear = Tears(s.v); s.flash = point((0, 0, -5), 0, '#ffb060', .12); s.key = area((0, 0, -6), (0, 0, -9), .8, 0, '#ffe0b0'); s.P = [s.bow, s.bowv, s.tag, s.colv, s.stool, s.stc, s.stk, s.sth, s.table, s.ttab, s.ladle, s.fork, s.forkt, s.scales, s.box, s.cut, s.lamp, s.lob, s.tear]
         s.K = {n: {k: Keys(b, q, W_) for k, (b, q) in A.items()} for n, A in (('v', V_), ('c', C_), ('t', T_))}
@@ -123,8 +123,8 @@ class Film(kit.Film):
         v, c, tm = A['v'], A['c'], A['t']; cam = CAM[name](q, u); leaf = 0; fl = (0, 0, -5), 0; key = None; tear = 0; zx = dict(x=9)
         if ks == 'h':
             use |= {s.bow, s.tag, s.lob}; seated = t < TL.F0['h_sniff'] and name[2:] != 'door'
-            if name in ('h_door', 'h_tip'): mood = .93; leaf = 78 * s01(.15, 1.0, u) if name == 'h_door' else 78 - 78 * s01(.0, .5, u); v['x'] = 9; key = ((.3, 3.2, 2.1), 60, (0, 1.2, .4))
-            if name == 'h_click': mood = .93 if u < .10 else 0; v['x'] = 9 if u < .10 else v['x']
+            if name in ('h_door', 'h_tip'): mood = .74; leaf = 78 * s01(.15, 1.0, u) if name == 'h_door' else 78 - 78 * s01(.0, .5, u); v['x'] = 9; key = ((.3, 3.2, 2.1), 60, (0, 1.2, .4))
+            if name == 'h_click': mood = .74 if u < .10 else 0; v['x'] = 9 if u < .10 else v['x']
             if v['x'] < 5: use |= {s.stool} if seated else set(); use.add(s.ladle)
             s.stool.put(T(HV[0], HV[1], 0)); mood = .55 * s01(0, .4, u) if name == 'title' else mood
         elif ks == 'k':
@@ -173,8 +173,8 @@ class Film(kit.Film):
             if name in ('t_burst',): use -= {s.stk}
         elif ks == 'e':
             use |= {s.lob, s.colv, s.tag}; use |= {s.sth} if name not in ('e_run', 'e_stuck') else set(); s.sth.put(T(HV[0], HV[1], 0)); use |= {s.bowv}
-            if name in ('e_title', 'e_door'): mood = .93; leaf = 78 * s01(.1, .8, u) if name == 'e_door' else 0; c['x'] = 9; use.discard(s.sth); key = ((.3, 3.2, 2.1), 60, (0, 1.2, .4))
-            elif name == 'e_click': mood = .93 if u < .10 else 0; c['x'] = 9 if u < .1 else c['x']
+            if name in ('e_title', 'e_door'): mood = .74; leaf = 78 * s01(.1, .8, u) if name == 'e_door' else 0; c['x'] = 9; use.discard(s.sth); key = ((.3, 3.2, 2.1), 60, (0, 1.2, .4))
+            elif name == 'e_click': mood = .74 if u < .10 else 0; c['x'] = 9 if u < .1 else c['x']
             if c['x'] < 5 and name not in ('e_run', 'e_stuck', 'e_two'): use.add(s.ladle)
             if name in ('e_two', 'e_run'): leaf = 86 * s01(-.2, .1, t - TL.V0['t08'])
             if name == 'e_valcu': tear = t > TL.V0['v32']

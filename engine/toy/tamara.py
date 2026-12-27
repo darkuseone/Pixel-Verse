@@ -118,7 +118,7 @@ class TKitchen(Set):
     def build(s):
         cr, w, st = mat('tcab', '#fff0d8', .35, coat=.5), s.wood, mat('steel', '#c8ced6', .25, metal=.9); rd = mat('tred', '#e83a5a', .3, coat=.6)
         box('stove', (.62, 1.58, .43), (.7, .6, .86), mat('stovew', '#ffffff', .2, coat=.9), .03); box('oven', (.62, 1.272, .4), (.54, .02, .42), mat('ovg', '#2a1a14', .1, coat=1), .02); box('ovh', (.62, 1.25, .66), (.5, .03, .03), st, .012); [obj('knb', *ball((.03, .022, .03), (.38 + i * .12, 1.268, .77)), rd) for i in range(5)]
-        lathe('pan', [(0, .001), (0, .15), (.05, .18), (.055, .18), (.012, .145), (.012, 0)], mat('panm', '#26262c', .35, metal=.5)).location = (.5, 1.55, .865); obj('panh', *sweep([(.33, 1.5, .905), (.06, 1.42, .93)], .016, 10)[:2], mat('blk', '#15151a', .3)); obj('pancut', *merge([ball((.06, .045, .022), (.5 + .075 * math.cos(a), 1.55 + .075 * math.sin(a), .9), 10, 14) for a in (0, 1.6, 3.1, 4.7)])[:2], mat('cutl', '#a85a1c', .55, coat=.35, bump=(70, .8, .006)))
+        lathe('pan', [(0, .001), (0, .15), (.05, .18), (.055, .18), (.012, .145), (.012, 0)], mat('panm', '#26262c', .35, metal=.5)).location = (.5, 1.55, .865); obj('pancut', *merge([ball((.06, .045, .022), (.5 + .075 * math.cos(a), 1.55 + .075 * math.sin(a), .9), 10, 14) for a in (0, 1.6, 3.1, 4.7)])[:2], mat('cutl', '#a85a1c', .55, coat=.35, bump=(70, .8, .006)))
         lathe('kast', [(0, .001), (0, .13), (.2, .135), (.21, .14), (.22, .12), (.25, .03), (.27, .025), (.285, .0)], rd).location = (.82, 1.62, .865)
         box('tcn', (1.62, 1.6, .42), (1.26, .56, .78), cr, .02); box('tct', (1.62, 1.58, .84), (1.3, .62, .05), mat('ttop', '#c8743a', .3, coat=.5), .015); [(box('tcd', (1.2 + i * .42, 1.315, .42), (.38, .03, .66), mat('tcab2', '#ffe0b8', .35, coat=.5), .02), obj('tck', *ball(.022, (1.2 + i * .42 + .12, 1.29, .62)), GOLD())) for i in range(3)]
         r = RND(9); [(lathe(f'tj{i}', [(0, .001), (0, .062), (.17, .062), (.2, .045)], mat('jar' + c, c, .12, coat=1)), lathe(f'tl{i}', [(0, .05), (.03, .05), (.03, 0)], GOLD())) and [setattr(bpy.data.objects[-1], 'name', bpy.data.objects[-1].name)] for i, c in enumerate(())]
@@ -192,8 +192,8 @@ class Tag(Prop):
 class Collar(Prop):
     """the same collar for a big neck: sits on Valera's shirt; .show(False) until the promotion"""
     def build(s, v):
-        s.root.parent = v.torso; f = lambda Q: np.minimum(ell(Q, (0, -.045, .2), (.265, .255, .235)), ell(Q, (0, .0, .375), (.235, .17, .125))); a = np.linspace(-pi, pi, 49); dr = np.stack([np.sin(a), -np.cos(a), 0 * a], 1).astype('f4'); z = .405 - .050 * np.cos(a); r = np.full(49, .4)
-        for _ in range(60): P_ = dr * r[:, None] + np.stack([0 * a, 0 * a, z], 1); r = r - np.clip(f(P_.astype('f4')) - .012, -.02, .02) * .7
+        s.root.parent = v.torso; f = lambda Q: np.minimum(ell(Q, (0, -.045, .2), (.265, .255, .235)), ell(Q, (0, .0, .375), (.235, .17, .125))); a = np.linspace(-pi, pi, 49); dr = np.stack([np.sin(a), -np.cos(a), 0 * a], 1).astype('f4'); z = np.minimum(.445 - .090 * np.cos(a), .462); r = np.full(49, .4)
+        for _ in range(60): P_ = dr * r[:, None] + np.stack([0 * a, 0 * a, z], 1); r = np.maximum(r - np.clip(f(P_.astype("f4")) - .012, -.02, .02) * .7, .06)
         P_ = dr * r[:, None] + np.stack([0 * a, 0 * a, z], 1); obj('vcol', *sweep(P_, .017, 12, flat=1.3, cap=False)[:2], mat('collar', '#e0182c', .35, coat=.6), s.root); s.tag = Tag(s.root, .2); p = P_[24]; s.tag.root.matrix_local = T(p[0], p[1] - .058, p[2] - .055) @ Rx(-.62); s.tag.objs and None
     def show(s, on=True): super().show(on); s.tag.show(on); return s
 
