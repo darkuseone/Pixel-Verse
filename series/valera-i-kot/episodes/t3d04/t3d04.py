@@ -48,7 +48,7 @@ class Film(kit.Film):
             c.update(x=.46, y=1.10, yaw=-20 if not e else -34, head=(10 - 30 * q, 6, 0) if not e else (-12, 6, 4), lid=.3 if not e else .55, low=.2, brow=.5, mouth=talk('cat', t, 1), look=(-6, 8)); cam = ((.02, -2.50 + .16 * q, 1.18), (-.24, .95, .94), 59, 0) if not e else ((.02, -2.34 - .06 * q, 1.14), (-.22, .95, .94), 57, 0)
         else:                                                # «Фу… Дует. Закрой.»
             fr = 2; blow = 1; LM = T(-1.42, .98, .02) @ Rz(-5 * D) @ Ry(-4 * D); k = s01(1.5, 1.9, u); c.update(x=.22, y=1.22, yaw=150 * (1 - s01(.9, 1.3, u)) - 24 * s01(.9, 1.3, u) if False else 12, lean=0, head=(34 * (1 - s01(.7, 1.1, u)) - 26 * s01(.7, 1.1, u), 4 + 4 * eC, 6 * k), lid=.5 - .1 * k, low=.3, brow=(.8 - .7 * k, .8), angry=.6 * k, pupil=.45, look=(8 - 18 * s01(.7, 1.1, u), 6), mouth=talk('cat', t, 1), pr=lerp((-.10, -.14, .2), (-.20, -.17, .42), k), pl=(.07, -.16, .27)); v['x'] = 9; cam = ((.34 - .06 * q, -.34 + .1 * q, .82), (.16, 1.25, .76), 45, 0)
-        s.h.mood(0); s.h.lights(t); s.h.snow(t, blow); s.h.leaf(leaf, LM); s.v.set(**v); s.c.set(**c); s.fr.level(fr if v['x'] < 5 else 0)
+        s.h.mood(0); s.h.lights(t); s.h.snow(t, blow, cam[0]); s.h.leaf(leaf, LM); s.v.set(**v); s.c.set(**c); s.fr.level(fr if v['x'] < 5 else 0)
         return dict(cam=cam)
 
 

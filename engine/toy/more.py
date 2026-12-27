@@ -71,13 +71,13 @@ class Hall(Set):
     def light(s, k=1.0):
         s._lamps(area((-.3, -1.7, 2.6), (0, .6, .6), 1.7, 88 * k, '#ffe9cc'), area((1.7, -1.7, 2.2), (.1, .7, .7), 1.0, 40 * k, '#ffc09a'), area((0, Y1 + 1.6, 2.4), (0, .4, .4), 1.1, 60 * k, '#6a9cff'), point((-1.9, .6, 2.0), 8 * k, '#ffd080', .25), point((2.0, .9, 2.0), 8 * k, '#ff9a60', .25), point((0, 3.6, 2.2), 26 * k, '#ffd890', .3))
 
-    def snow(s, t, blow=0.0):
-        """blow 0..1 = how much of it comes in through the open door"""
+    def snow(s, t, blow=0.0, eye=None):
+        """blow 0..1 = how much of it comes in through the open door; eye = the camera: flakes next to it get small (no white balls on the lens)"""
         for i, (o, (a, b, c, d, e)) in enumerate(zip(s.flk, s.fp)):
             q = (c + t * (.35 + .3 * d)) % 1
             if i % 2 and blow > 0: p = (c + t * (.8 + .5 * d)) % 1; o.location = ((a - .5) * (.8 + 2.0 * p) + .12 * math.sin(t * 6 + 9 * e), Y1 + .3 - 2.6 * p * blow, .15 + 1.8 * b - .5 * p + .1 * math.sin(t * 7 + 20 * a)); z = (1.5 + d) * (1 - .7 * max(0, p - .7) / .3)
             else: o.location = (-1.6 + 3.2 * a + .1 * math.sin(t * (1 + d) + 9 * e), Y1 + .25 + 2.4 * b, 2.7 * (1 - q)); z = 1.2 + d
-            z *= .75; o.scale = (z, z, z)
+            z *= .75 * (1 if eye is None else min(1, max(.12, (math.dist(o.location, eye) - .25) / 1.3))); o.scale = (z, z, z)
 
 
 # ================================================================ Zina

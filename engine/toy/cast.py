@@ -239,7 +239,7 @@ def c_base(Q):
     A = np.abs(Q * (1, 0, 0)) + Q * (0, 1, 1); f = U(ell(Q, (0, 0, 0), (.262, .215, .2)), ell(A, (.13, -.04, -.06), (.135, .15, .115)), .06)
     ear = cone(A, (.155, .015, .13), (.205, .02, .285), .085, .02, ((0, 1, 0), .5)); ear = S(ear, cone(A, (.158, -.052, .15), (.2, -.03, .255), .052, .012, ((0, 1, 0), .6)), .01); f = U(f, ear, .03)
     f = S(f, ell(A, (.095, -.232, .035), (.08, .06, .08)), .025); f = U(f, ell(A, (.046, -.2, -.075), (.062, .06, .05)), .02); f = U(f, ell(Q, (0, -.175, -.125), (.055, .05, .04)), .03)      # muzzle: two soft puffs and a chin
-    return U(f, cone(Q, (0, .02, -.1), (0, .03, -.24), .1, .1), .05)
+    return f                                            # no neck here: a stub on the head swung out over the collar when he looked up; the neck belongs to the body
 
 
 def c_mouth(Q, o, w, sm):
@@ -265,7 +265,7 @@ class Cat(Toy):
 
     def __init__(s):
         import bpy; before = set(bpy.data.objects); s.root = empty('cat'); s.head = empty('c_head', s.root); m = mat('catfur', 'Col', .62, sheen=.5, bump=(70, .28, .004), sss=.08); s.faces = []
-        for i, (V, F, c) in enumerate(head_meshes('c_head5', c_base, c_mouth, c_col, (-.32, -.3, -.3), (.32, .26, .34), .005, C_SHAPES)): me = bpy.data.meshes.new(f'c_face{i}'); set_mesh(me, V, F, c); me.materials.append(m); s.faces.append(me)
+        for i, (V, F, c) in enumerate(head_meshes('c_head6', c_base, c_mouth, c_col, (-.32, -.3, -.3), (.32, .26, .34), .005, C_SHAPES)): me = bpy.data.meshes.new(f'c_face{i}'); set_mesh(me, V, F, c); me.materials.append(m); s.faces.append(me); s.base = V if i == 0 else s.base
         s.face = bpy.data.objects.new('c_face', s.faces[0]); bpy.context.scene.collection.objects.link(s.face); s.face.parent = s.head
         s.inner = [obj('c_tongue', *ball((.026, .03, .011), (0, -.178, -.155)), mat('tongue', '#e0485a', .3), s.head)]
         V, F, _, _ = merge([cone_mesh((x, -.232, -.108), (x * 1.02, -.236, -.132), .0075) for x in (-.022, .022)]); s.inner.append(obj('c_fang', V, F, mat('teeth', '#fff6e0', .25), s.head))
@@ -276,22 +276,31 @@ class Cat(Toy):
             for k in range(3): w.append(sweep(curve([(sx * .075, -.235, -.066 - k * .016), (sx * .2, -.25, -.052 - k * .03), (sx * .33, -.2, -.05 - k * .052)], 12), np.linspace(.0034, .0008, 12), 6)[:2])
         V, F, _, _ = merge(w); obj('c_wh', V, F, mat('whisk', '#ffffff', .3), s.head); pr = []; r = np.random.RandomState(3)
         for sx in (-1, 1):                                                     # cheek ruffs and a quiff: sculpted, symmetrical
-            for k in range(5): a = (-30 - k * 17) * D; pr.append((*lock((sx * (.2 + .02 * math.cos(a)), -.03 + .01 * k, -.045 - .026 * k), (sx * math.cos(a) * 1.1, .12, math.sin(a) * .8), (sx * .2, -.6, .5), .085 - .006 * k, .026, .22, .6), OR * (1.05 - .05 * (k % 2)) if k < 3 else CR))
+            for k in range(5): a = (-30 - k * 17) * D; pr.append((*lock((sx * (.2 + .02 * math.cos(a)), -.03 + .01 * k, -.045 - .026 * k), (sx * math.cos(a) * 1.1, .12, math.sin(a) * .8), (sx * .2, -.6, .5), .085 - (.006 if k < 3 else .011) * k, .026 if k < 3 else .021, .22, .6), OR * (1.05 - .05 * (k % 2)) if k < 3 else CR))
             for k in range(2): pr.append((*lock((sx * (.018 + k * .03), -.05, .178 - k * .006), (sx * (.35 + k * .5), -.55, .7), (0, -1, .3), .075 - k * .014, .02, .35, .7), ORD if k else OR))
-        V, F, c, _ = merge(pr); obj('c_ruff', V, F, m, s.head, col=c); s.brows = [obj(f'c_brow{i}', None, None, mat('c_brow', '#8c3206', .7), s.head) for i in (0, 1)]
+        V, F, c, _ = merge(pr); obj('c_ruff', V, F, m, s.head, col=c); s.cloud = np.concatenate([V, s.base]); s.cloud = s.cloud[(s.cloud[:, 2] < -.05) & (s.cloud[:, 1] < .06)][::2]; s.brows = [obj(f'c_brow{i}', None, None, mat('c_brow', '#8c3206', .7), s.head) for i in (0, 1)]
         s.body = obj('c_body', None, None, m, s.root); s.tail = obj('c_tail', None, None, m, s.root); s.col = empty('c_col', s.root); a = np.linspace(0, 2 * pi, 40); V, F, _ = sweep(np.stack([np.cos(a) * .118, np.sin(a) * .11, a * 0], 1), .021, 12, flat=1.3, cap=False); obj('c_collar', V, F, mat('collar', '#e0182c', .35, coat=.6), s.col)
-        o = obj('c_medal', *ball((.04, .012, .04), (0, -.148, -.05)), mat('gold', '#ffc23a', .22, metal=.9), s.col); s.all = [o for o in bpy.data.objects if o not in before]
+        s.medal = obj('c_medal', *ball((.04, .012, .04)), mat('gold', '#ffc23a', .22, metal=.9), s.col); s.all = [o for o in bpy.data.objects if o not in before]
+
+    def collar(s, Tm, W):
+        """the medal always hangs in front of the fur: the chin and the ruffs push it forward and down (owner, 27.12.2026: the fur cut through it when the head turned)"""
+        s.col.matrix_local = Tm @ T(0, .003, .292) @ Rx(6 * D); C = ap((W @ s.col.matrix_local).inverted() @ s.head.matrix_world, s.cloud); y, z = -.146, -.058
+        for _ in range(3):
+            q = C[(np.abs(C[:, 0]) < .052) & (np.abs(C[:, 2] - z) < .052)]
+            if not len(q) or q[:, 1].min() > y + .016: break
+            y = max(min(y, q[:, 1].min() - .016), -.186); z -= .012
+        s.medal.matrix_local = T(0, y, z) @ Rx((y + .146) * 160 * D)
 
     def set(s, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, lean=0, side=0, bob=0, pr=(-.13, -.13, .2), pl=(.13, -.13, .2), feet=((-.085, -.03, 0), (.085, -.03, 0)), head=(0, 0, 0), look=(0, 0), lid=.42, low=.12, pupil=.45, brow=0., angry=0., wide=0., mouth=0,
             tail=0., tw=0., M=None, sc=1.0):
-        s.root.matrix_world = (M if M is not None else T(x, y, z) @ Rz(yaw * D) @ Rx(pitch * D) @ Ry(roll * D)) @ Sc(sc); W = s.root.matrix_world; Tm = T(0, 0, .13 + bob) @ Rx(lean * D) @ Ry(side * D); s.head_pose(W @ Tm @ T(0, -.02, .5), head[0], -head[1], head[2]); s.col.matrix_local = Tm @ T(0, .005, .305) @ Rx(6 * D)
+        s.root.matrix_world = (M if M is not None else T(x, y, z) @ Rz(yaw * D) @ Rx(pitch * D) @ Ry(roll * D)) @ Sc(sc); W = s.root.matrix_world; Tm = T(0, 0, .13 + bob) @ Rx(lean * D) @ Ry(side * D); s.head_pose(W @ Tm @ T(0, -.02, .5), head[0], -head[1], head[2]); s.collar(Tm, W)
         for i, e in enumerate(s.eyes): e.pupil(pupil); e.set(look[0], look[1], lid if not isinstance(lid, tuple) else lid[i], low, (5 + angry * 14) * (1 if i == 0 else -1), wide)
         for i, q in enumerate((-1, 1)): b = brow if not isinstance(brow, tuple) else brow[i]; t = np.linspace(0, 1, 9); V, F, _ = sweep(np.stack([q * (.05 + .09 * t), -.2 + .045 * t ** 2, .138 + b * .035 + .014 * np.sin(t * pi) + angry * (.04 * t - .024)], 1), .0125 * np.sin((t * .8 + .14) * pi) ** .5, 9, flat=.8); set_mesh(s.brows[i].data, V, F)
         s.mouth(int(mouth)); sh = [ap(Tm, [(q * .105, -.03, .25)])[0] for q in (-1, 1)]; ar = []
         for i, q in enumerate((-1, 1)): e, w = ik(sh[i], (pr, pl)[i], .135, .135, (q, .3, -.5)); ar.append((sh[i], e, w))
         hp = [ap(Tm, [(q * .085, .0, .03)])[0] for q in (-1, 1)]; Ti = np.array(Tm.inverted())
         def body(Q):
-            q = Q @ Ti[:3, :3].T.astype('f4') + Ti[:3, 3].astype('f4'); f = U(ell(q, (0, -.005, .1), (.158, .145, .145)), ell(q, (0, 0, .24), (.118, .105, .11)), .08); f = U(f, cone(q, (0, 0, .28), (0, -.01, .4), .092, .09), .04)
+            q = Q @ Ti[:3, :3].T.astype('f4') + Ti[:3, 3].astype('f4'); f = U(ell(q, (0, -.005, .1), (.158, .145, .145)), ell(q, (0, 0, .24), (.118, .105, .11)), .08); f = U(f, cone(q, (0, 0, .28), (0, -.012, .44), .094, .086), .04)
             for i in (0, 1):
                 a, e, w = ar[i]; g = U(cone(Q, a, e, .05, .044), cone(Q, e, w, .044, .043), .015); d = nrm(w - e); u = nrm(np.cross(d, (0, 0, 1)) + 1e-6)
                 g = U(g, ell(Q, w, (.05, .05, .048)), .015)
