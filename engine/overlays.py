@@ -65,9 +65,13 @@ def winter_title(lines, size=64, width=OUT_W, outline=(18, 24, 52), shadow=(8, 1
     out = np.zeros((len(lines) * (size + 48) + 44, width, 4), np.uint8)
     y = 26
     for line in lines:
-        bb = f.getbbox(line); tw = bb[2] - bb[0]; th = bb[3] - bb[1]
+        fl, sz = f, size
+        bb = fl.getbbox(line); tw = bb[2] - bb[0]
+        while tw > width - 80 and sz > 24:                 # a long line shrinks until it fits with its outline (12.12.2026)
+            sz -= 4; fl = pfont(sz); bb = fl.getbbox(line); tw = bb[2] - bb[0]
+        th = bb[3] - bb[1]
         img = Image.new('L', (width, th + 44), 0); d = ImageDraw.Draw(img); d.fontmode = '1'
-        d.text(((width - tw) // 2 - bb[0], 18 - bb[1]), line, font=f, fill=255)
+        d.text(((width - tw) // 2 - bb[0], 18 - bb[1]), line, font=fl, fill=255)
         m = np.array(img) > 127
         dil = _dilate(m, 8)
         shd = np.roll(np.roll(dil, 10, 0), 6, 1)

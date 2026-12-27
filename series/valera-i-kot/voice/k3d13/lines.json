@@ -1,0 +1,12 @@
+{
+  "v1": ["valera", "[panicking, water dripping on his face, shouting at the ceiling] Капа́ет! С потолка́! Зи́на опя́ть то́пит!"],
+  "v2": ["valera", "[furious, banging on a door with his fist] Зи́на! Открыва́й! У меня́ пото́п!"],
+  "z1": ["zina", "[sweet, cheerful, proud of herself] Вале́рочка, с пе́рвого января́ вода́ дорожа́ет! Запаса́юсь!"],
+  "v3": ["valera", "[outraged, shouting] Вы же весь дом зато́пите!"],
+  "z2": ["zina", "[calm, wise, condescending, patting a jar] Э́то не вода́, Вале́рочка. Э́то вклад."],
+  "c1": ["cat", "[deadpan, unimpressed] Ба́бка с водохрани́лищем."],
+  "n1": ["nina", "[officious, cold, reading from a folder] Проте́чку зафикси́ровали. Ни́жняя кварти́ра — штраф пятьсо́т."],
+  "v4": ["valera", "[shocked, outraged, voice cracking] Меня́ то́пят — и я же плачу́?!"],
+  "n2": ["nina", "[dry, matter-of-fact] Вода́-то у вас. Зна́чит, ва́ша."],
+  "z3": ["zina", "[sweet, generous, handing over a jar] Возьми́, Вале́рочка. Сто рубле́й. По ста́рой цене́."]
+}

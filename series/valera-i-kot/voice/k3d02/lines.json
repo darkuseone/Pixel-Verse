@@ -1,0 +1,14 @@
+{
+  "v1": ["valera", "[proud, booming military voice, cold breath] Два́дцать лет в а́рмии! Ры́ба от меня́ не уйдёт!"],
+  "g1": ["gena", "[shivering, hopeful] Никола́ич, ну что, клюёт?"],
+  "v2": ["valera", "[confident, straining, drilling ice] Сейча́с! Лу́нку добурю́ — и пойдёт!"],
+  "n1": ["nina", "[bored, flat, official, through a loudspeaker] Здесь ры́бы нет."],
+  "v3": ["valera", "[awed whisper, looking up at the sky] Ге́на... Э́то кто сказа́л?"],
+  "g2": ["gena", "[scared whisper] Э́то... све́рху."],
+  "v4": ["valera", "[reverent, shocked] Небе́сная канцеля́рия?!"],
+  "n2": ["nina", "[dry, bureaucratic, bored] Нет. Э́то дире́ктор катка́."],
+  "z1": ["zina", "[cheerful, mocking, sing-song] Вале́ра! Клюёт?"],
+  "v5": ["valera", "[flustered, military command] Отста́вить! Э́то подлёдная разве́дка!"],
+  "n3": ["nina", "[flat, bureaucratic] Штраф за лу́нку — две ты́сячи."],
+  "c1": ["cat", "[deadpan, dry] Пойма́л. Штраф."]
+}

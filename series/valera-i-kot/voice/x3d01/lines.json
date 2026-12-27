@@ -1,0 +1,16 @@
+{
+  "v1": ["valera", "[panicking, shouting, banging on the wall] Застря́ли! Ме́жду этажа́ми!"],
+  "z1": ["zina", "[outraged, shrill, sarcastic] Вале́ра! У меня́ се́риал через пять мину́т!"],
+  "v2": ["valera", "[military command voice, calming everyone, pressing a button hard] Без па́ники! Два́дцать лет в а́рмии!"],
+  "n1": ["nina", "[bored, flat, through a crackling speaker] Диспе́тчер. Ожида́йте ма́стера."],
+  "v3": ["valera", "[shouting] Ско́лько ждать?!"],
+  "n2": ["nina", "[bored, chewing, indifferent] До понеде́льника. У него́ выходно́й."],
+  "v4": ["valera", "[heroic, determined, shouting] Опера́ция «Люк»! Эвакуи́рую гра́жданских!"],
+  "c1": ["cat", "[deadpan, sarcastic, dry] Так то́чно. Геро́й."],
+  "g1": ["gena", "[loud, cheerful, surprised] О, Зи́на! А вы чего́ стои́те? Кно́пку нажа́ть забы́ли?"],
+  "z2": ["zina", "[sweet, sarcastic, looking up] Вале́ра. Мы на пе́рвом."],
+  "v5": ["valera", "[embarrassed, then proud, from above] Отста́вить! Я... проверя́ю ша́хту!"],
+  "g2": ["gena", "[cheerful, loud] Ну прове́рь! Мне на девя́тый!"],
+  "v6": ["valera", "[panicking scream, fading upwards] Стой! Сто-о-ой!"],
+  "c2": ["cat", "[deadpan, dry, final] Лифт. Пое́хал."]
+}

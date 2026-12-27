@@ -1,0 +1,14 @@
+{
+  "v1": ["valera", "[furious, shouting, outraged] Тре́тью ночь! Кто роня́ет ёлку?!"],
+  "c1": ["cat", "[deadpan, innocent, flat] Не я."],
+  "v2": ["valera", "[suspicious, shouting] А мишура́ на тебе́ чья?!"],
+  "c2": ["cat", "[deadpan, dry] Пода́рок."],
+  "v3": ["valera", "[military command voice, determined] Два́дцать лет в а́рмии! Ста́влю пост и ка́меру!"],
+  "v4": ["valera", "[whispering, conspiratorial] Сего́дня ты попадёшься."],
+  "c3": ["cat", "[whispering, deadpan, sarcastic] Так то́чно."],
+  "v5": ["valera", "[furious, then determined] Опя́ть?! Ну, сейча́с посмо́трим!"],
+  "v6": ["valera", "[sleepy, dreamy, tender, mumbling in his sleep] Ёлочка... потанцу́ем..."],
+  "c4": ["cat", "[deadpan, smug] Я же говори́л. Не я."],
+  "v7": ["valera", "[flustered, saving face, too loud] Э́то бы́ли... ночны́е уче́ния!"],
+  "c5": ["cat", "[deadpan, dry, solemn] Ёлка. Ра́нена при уче́ниях."]
+}

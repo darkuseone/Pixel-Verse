@@ -8,3 +8,4 @@ __pycache__/
 # стиль 2.5D: модель глубины качается сама; листы проверки глубины
 library/models/
 *.depth_check.png
+engine/gl3d/node_modules/

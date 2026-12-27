@@ -1,0 +1,67 @@
+[
+[
+"c1",
+"cat",
+"[shouting] [excited] Доро́гу! Доро́гу, пехо́та!"
+],
+[
+"v1",
+"valera",
+"[furious] [shouting] А ну слезь с пылесо́са!"
+],
+[
+"c2",
+"cat",
+"[offended] [proud] Э́то не пылесо́с! Э́то служе́бный тра́нспорт!"
+],
+[
+"v2",
+"valera",
+"[screaming in pain] А-а-ай! Мизи́нец, су́ка!"
+],
+[
+"c3",
+"cat",
+"[commanding] [excited] Леве́е бери́! Там второ́й!"
+],
+[
+"v3",
+"valera",
+"[screaming in pain] А-а-ай, блядь!"
+],
+[
+"r1",
+"robot",
+"[robotic] [monotone] Обнару́жен кру́пный му́сор."
+],
+[
+"v4",
+"valera",
+"[outraged] Э́то кто тут му́сор?!"
+],
+[
+"c4",
+"cat",
+"[laughs] [mocking] Не спорь с те́хникой, Вале́р."
+],
+[
+"v5",
+"valera",
+"[furious] [shouting] Я его́ сейча́с в окно́ вы́кину!"
+],
+[
+"r2",
+"robot",
+"[robotic] [cheerful] Выгружа́ю конте́йнер."
+],
+[
+"r3",
+"robot",
+"[robotic] [cheerful] Убо́рка завершена́."
+],
+[
+"c5",
+"cat",
+"[satisfied] [sighs] Во-о-от. Тепе́рь чи́сто."
+]
+]

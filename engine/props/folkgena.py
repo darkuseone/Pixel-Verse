@@ -4,7 +4,7 @@ with one missing tooth, double chin, worn brown slippers. Unlike Valera (telnyas
 flat cap, unibrow) — no moustache, no clothes on top, a helmet. Prop: `perforator` (red rotary hammer held like a guitar), `shelf`.
 Same conventions as folk.py / folkmates.py: anchor = floor point, H(x, h) unit coords, +x = facing."""
 import math
-from props.folk import H, cap, ell, ellt, dot, poly, VPOSE
+from props.folk import H, cap, ell, ellt, dot, poly, VPOSE, RIM_INK
 from props.folkmates import _rig, _expr_eyes, _mouth
 
 GP = dict(skin=(238, 184, 150), skin_hi=(252, 210, 180), skin_sh=(200, 140, 112), cheek=(236, 120, 110), hair=(70, 52, 40),
@@ -30,35 +30,67 @@ def gena(CH, cam, pose=None, t=0.0, mouth=0.0, expr='happy', look=0.0, hand_n=No
     def head(Hd, br, ln):
         hx = 1.0 + ln * 1.2
         def F(x, h): return H(hx + x - 1.0, h + br + 1.3)
+        INK, WHITE = (30, 22, 24), (246, 242, 234)
         cap(Hd, F(0.8, 18.8), F(1.0, 20.8), 2.1, 2.0, P['skin'], P['skin_hi'], P['skin_sh'])          # thick neck
         ell(Hd, F(1.6, 20.2), 2.4, 1.3, P['skin'], 0, P['skin_hi'], P['skin_sh'])                      # double chin
-        ell(Hd, F(1.2, 23.0), 3.4, 3.3, P['skin'], 0.0, P['skin_hi'], P['skin_sh'])                    # round head
-        ell(Hd, F(-1.4, 23.0), 0.7, 1.0, P['skin'], 0, None, P['skin_sh'])                             # ear
-        ell(Hd, F(3.0, 22.3), 0.9, 0.6, P['cheek'])                                                    # red cheeks
-        ell(Hd, F(0.9, 22.4), 0.8, 0.55, P['cheek'])
-        eyes = [(F(1.5 + 0.1 * look, 23.2), 0.46), (F(2.85 + 0.1 * look, 23.15), 0.5)]
-        _expr_eyes(Hd, eyes, 'normal' if expr == 'happy' else expr, P, look, t)
-        bt = {'sad': -0.4, 'shock': -0.6, 'shout': -0.3, 'angry': 0.5}.get(expr, -0.1)
-        for bx in (1.6, 2.9):                                                                           # bushy brows white with plaster
-            cap(Hd, F(bx - 0.6, 24.0 - bt * 0.2), F(bx + 0.6, 24.05 + bt * 0.2), 0.3, 0.28, P['hair'])
-            if dust > 0.3:
-                for q in (-0.35, 0.1, 0.45): dot(Hd, F(bx + q, 24.1), P['brow'], 0.14)
-        ell(Hd, F(3.7, 22.4), 0.62, 0.5, P['skin'], 0, P['skin_hi'], P['skin_sh'])                     # potato nose
-        mc = F(2.6, 21.5)
-        m = max(mouth, 0.35 if expr == 'happy' else 0.0)
-        _mouth(Hd, mc, m, 'shout' if expr == 'shout' else expr)
+        ell(Hd, F(1.2, 23.4), 3.45, 3.75, P['skin'], 0.0, P['skin_hi'], P['skin_sh'])                  # a whole round head (owner
+        cap(Hd, F(-2.05, 24.0), F(-1.25, 25.9), 0.55, 0.5, P['hair'])                                 # short hair under the hat
+        ell(Hd, F(-1.5, 23.2), 0.72, 1.05, P['skin'], 0, None, P['skin_sh'])                           # 12.12: no «half head»)
+        ell(Hd, F(-1.45, 23.2), 0.34, 0.55, P['skin_sh'])                                              # ear hole
+        ell(Hd, F(3.1, 22.2), 0.85, 0.55, P['cheek'])                                                   # red cheeks
+        ell(Hd, F(0.6, 22.3), 0.75, 0.5, P['cheek'])
+        # eyes: whites, iris, pupil, glint, an upper lid per emotion; 'joy'/'happy' laugh with ^^ arcs now and then
+        lid = {'normal': 0.16, 'happy': 0.12, 'shock': 0.0, 'shout': 0.08, 'squint': 0.55, 'sad': 0.42, 'angry': 0.36,
+               'proud': 0.45, 'tired': 0.55}.get(expr, 0.16)
+        blink = (t % 3.7) < 0.11
+        lk = max(-1.0, min(1.0, look))
+        for i, (x, sc_) in enumerate(((1.55, 0.92), (3.05, 1.0))):
+            ey = 23.55
+            if expr == 'joy' or blink:
+                cap(Hd, F(x - 0.42 * sc_, ey - 0.05), F(x, ey + 0.32), 0.12, 0.12, INK)
+                cap(Hd, F(x, ey + 0.32), F(x + 0.42 * sc_, ey - 0.05), 0.12, 0.12, INK)
+                continue
+            rx, ry = (0.62 * sc_, 0.66) if expr == 'shock' else (0.5 * sc_, 0.5)
+            ell(Hd, F(x, ey), rx + 0.08, ry + 0.08, INK)
+            ell(Hd, F(x, ey), rx, ry, WHITE)
+            pr = 0.17 if expr == 'shock' else 0.25
+            px = x + 0.16 * lk + 0.1
+            dot(Hd, F(px, ey - 0.04), (84, 58, 40), pr + 0.05)                                          # iris
+            dot(Hd, F(px, ey - 0.04), INK, pr * 0.66)                                                   # pupil
+            dot(Hd, F(px + 0.1, ey + 0.1), (255, 255, 255), 0.08)                                       # glint
+            if lid > 0.02:
+                edge = ey + ry - 2 * ry * lid
+                ell(Hd, F(x, edge + ry * 1.05), rx + 0.12, ry * 1.05, P['skin'])
+                cap(Hd, F(x - rx, edge + 0.05), F(x + rx, edge + 0.05), 0.08, 0.08, INK)
+            cap(Hd, F(x - rx * 0.6, ey - ry - 0.12), F(x + rx * 0.6, ey - ry - 0.12), 0.05, 0.05, P['skin_sh'])  # bag under the eye
+        # bushy brows, white with plaster; (inner, outer) heights per emotion
+        bi, bo = {'shock': (25.05, 24.9), 'sad': (24.95, 24.35), 'angry': (24.15, 24.75), 'shout': (24.3, 24.8),
+                  'joy': (24.75, 24.6), 'happy': (24.65, 24.55), 'proud': (24.6, 24.75)}.get(expr, (24.5, 24.55))
+        for x, (inner, outer) in ((1.55, (2.05, 0.95)), (3.05, (2.55, 3.65))):
+            cap(Hd, F(inner, bi), F(outer, bo), 0.3, 0.24, P['hair'])
+        if expr in ('shock', 'sad', 'shout'):                                                            # forehead wrinkles
+            for wy in (25.4, 25.75): cap(Hd, F(0.7, wy), F(3.0, wy + 0.05), 0.06, 0.06, P['skin_sh'])
+        ell(Hd, F(3.95, 22.55), 0.8, 0.62, P['skin'], 0, P['skin_hi'], P['skin_sh'])                    # potato nose
+        dot(Hd, F(3.75, 22.25), P['skin_sh'], 0.14)                                                      # nostril
+        mc = F(2.55, 21.2)
+        m = max(mouth, 0.35 if expr in ('happy', 'joy') else 0.0)
+        _mouth(Hd, mc, m, 'shout' if expr == 'shout' else ('happy' if expr == 'joy' else expr))
         if m > 0.08:                                                                                    # the missing tooth
             dot(Hd, (mc[0] + 0.15, mc[1] - 0.2 - 0.25 * m), (90, 28, 28), 0.18)
-        for k in range(5):                                                                              # stubble dots
-            dot(Hd, F(1.7 + 0.5 * k, 20.6 + 0.25 * (k % 2)), P['skin_sh'], 0.13)
-        if dust > 0:
-            for (dx, dh) in ((3.4, 21.9), (0.2, 21.6), (1.9, 21.4)):
-                dot(Hd, F(dx, dh), P['dust'], 0.2 * dust)
-        if hat:                                                                                         # orange hard hat with a ridge
-            ell(Hd, F(1.1, 26.1), 3.7, 2.2, P['hat'], 0, P['hat_hi'], P['hat_sh'])
-            cap(Hd, F(-2.7, 25.0), F(5.2, 24.9), 0.5, 0.45, P['hat_sh'])
-            cap(Hd, F(1.1, 28.0), F(1.1, 25.3), 0.35, 0.35, P['hat_hi'])
-        return dict(head=F(1.6, 23.2), mouth=mc)
+        for k in range(6):                                                                              # stubble dots
+            dot(Hd, F(1.2 + 0.5 * k, 20.3 + 0.25 * (k % 2)), P['skin_sh'], 0.12)
+        if hat:                                                                                         # orange hard hat sitting ON the
+            dome = [F(1.0 + 3.25 * math.cos(a_), 26.15 + 2.55 * math.sin(a_)) for a_ in [math.pi * i / 16 for i in range(17)]]
+            poly(Hd, [F(4.55, 25.95)] + dome + [F(-2.55, 25.95)], RIM_INK)                                # crown: ink contour first
+            dome = [F(1.0 + 3.05 * math.cos(a_), 26.2 + 2.35 * math.sin(a_)) for a_ in [math.pi * i / 16 for i in range(17)]]
+            poly(Hd, dome, P['hat'])
+            poly(Hd, [F(1.0 + 2.2 * math.cos(a_) - 0.6, 26.6 + 1.6 * math.sin(a_)) for a_ in [math.pi * (0.45 + 0.5 * i / 10) for i in range(11)]]
+                 + [F(-0.2, 26.6)], P['hat_hi'])
+            cap(Hd, F(-2.9, 26.0), F(5.4, 25.9), 0.62, 0.55, RIM_INK)                                   # brim with an ink edge
+            cap(Hd, F(-2.8, 26.0), F(5.3, 25.9), 0.48, 0.42, P['hat_sh'])
+            cap(Hd, F(1.0, 28.35), F(1.0, 26.5), 0.38, 0.34, P['hat_hi'])                               # ridge
+            cap(Hd, F(1.15, 28.3), F(1.15, 26.5), 0.12, 0.12, P['hat_sh'])
+        return dict(head=F(1.6, 23.4), mouth=mc)
 
     def skirt(T, bc):                                                                                   # the belly
         ell(T, H(2.4, 13.6), 5.4, 4.6, P['skin'], 0, P['skin_hi'], P['skin_sh'])
