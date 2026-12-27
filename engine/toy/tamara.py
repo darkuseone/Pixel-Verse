@@ -199,7 +199,7 @@ class Tag(Prop):
 class Collar(Prop):
     """the same collar for a big neck: sits on Valera's shirt; .show(False) until the promotion"""
     def build(s, v):
-        s.root.parent = v.torso; f = lambda Q: np.minimum(ell(Q, (0, -.045, .2), (.265, .255, .235)), ell(Q, (0, .0, .375), (.235, .17, .125))); a = np.linspace(-pi, pi, 49); dr = np.stack([np.sin(a), -np.cos(a), 0 * a], 1).astype('f4'); z = np.minimum(.445 - .090 * np.cos(a), .462); r = np.full(49, .4)
+        s.root.parent = v.torso; f = lambda Q: np.minimum(ell(Q, (0, -.045, .2), (.265, .255, .235)), ell(Q, (0, .0, .375), (.235, .17, .125))); a = np.linspace(-pi, pi, 49); dr = np.stack([np.sin(a), -np.cos(a), 0 * a], 1).astype('f4'); z = np.minimum(.500 - .145 * np.cos(a), .525); r = np.full(49, .4)
         for _ in range(60): P_ = dr * r[:, None] + np.stack([0 * a, 0 * a, z], 1); r = np.maximum(r - np.clip(f(P_.astype("f4")) - .012, -.02, .02) * .7, .06)
         P_ = dr * r[:, None] + np.stack([0 * a, 0 * a, z], 1); obj('vcol', *sweep(P_, .017, 12, flat=1.3, cap=False)[:2], mat('collar', '#e0182c', .35, coat=.6), s.root); s.tag = Tag(s.root, .2); p = P_[24]; s.tag.root.matrix_local = T(p[0], p[1] - .058, p[2] - .055) @ Rx(-.62); s.tag.objs and None
     def show(s, on=True): super().show(on); s.tag.show(on); return s
