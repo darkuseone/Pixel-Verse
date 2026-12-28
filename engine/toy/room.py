@@ -73,7 +73,7 @@ class Room:
             for i in range(x + 14, x + w - 22, 34):
                 for j in range(640 - h + 18, 632, 40): d.rectangle((i, j, i + 20, j + 24), fill=('#ffd35a', '#ffb03a', '#1b2658', '#7fd8ff', '#ffe9a0', '#ff8a6a')[r.randint(6)] if r.uniform() < .72 else '#1b2658')
         plane('city', (wx, Y1 + .5, 1.55), 2.5, 2.3, 0, pic('city', im, 1, emit=1.5)); m = s.white; fr = Y1 - .01
-        for c, z in (((wx, fr, z0), (2 * ww + .14, .1, .09)), ((wx, fr, z1), (2 * ww + .14, .1, .09)), ((wx - ww, fr, 1.52), (.09, .1, 1.4)), ((wx + ww, fr, 1.52), (.09, .1, 1.4)), ((wx + .12, fr, 1.52), (.07, .08, 1.35)), ((wx, fr - .1, z0 - .05), (2 * ww + .3, .28, .05))): box('frame', c, z, m, .015)
+        for c, z in (((wx, fr, z0), (2 * ww + .14, .1, .09)), ((wx, fr, z1), (2 * ww + .14, .1, .09)), ((wx - ww, fr, (z0 + z1) / 2), (.09, .094, z1 - z0)), ((wx + ww, fr, (z0 + z1) / 2), (.09, .094, z1 - z0)), ((wx + .12, fr, (z0 + z1) / 2), (.07, .08, z1 - z0)), ((wx, fr - .1, z0 - .05), (2 * ww + .3, .28, .05))): box('frame', c, z, m, .015)
         V, F = ball(.016, n=6, m=8); s.flk = [obj(f'flake{i}', V, F, mat('snowf', '#ffffff', emit=1.2)) for i in range(46)]; s.fp = r.uniform(0, 1, (46, 4)); s.win = (wx, ww, z0, z1)
         cm = mat("curt" + cur, cur, .7, sheen=.5, bump=(160, .2, .002))
         for q in (-1, 1):                                                     # curtains: a wavy sheet gathered by a band

@@ -49,7 +49,10 @@ class Eye:
         n, m = 60, 64; V, F = ball(1.0, n=n, m=m); s.th = np.repeat(np.linspace(0, pi, n), m); s.ph = np.tile(np.linspace(0, 2 * pi, m, endpoint=False), n); s.iris = [lin(x) for x in iris]; s.slit = slit
         V = V[:, [0, 2, 1]] * (1, -1, 1); s.pup = None; s.base = empty(name, head); s.base.matrix_local = T(*c) @ Ry(tilt * D) @ Sc(r * sc[0], r * sc[1], r * sc[2])
         a = np.minimum(s.th, 1.08); s.o = obj(name + 'b', V, F, None, s.base, uv=np.stack([.5 + .45 * a * np.cos(s.ph), .5 + .45 * a * np.sin(s.ph)], 1)); s.pupil(0.42)
-        s.hi = obj(name + 'h', *merge([ball(1.0, n=10, m=14), ball(.42, (3.6, -.2, -4.2), n=8, m=10)])[:2], mat('hi', '#ffffff', emit=2.2), s.base)
+        hi = []      # glints lie flat on the ball, lower than the lids (radius < 1.07), so a half-shut lid covers them
+        for d, r_ in (((-.3, -.93, .36), .15), ((.24, -.942, -.27), .063)):
+            d = nrm(np.array(d)); a_ = nrm(np.cross(d, (0, 0, 1))); b_ = np.cross(a_, d); W, G = ball((r_, .05, r_), n=16, m=24); hi.append(((np.outer(W[:, 0], a_) - np.outer(W[:, 1], d) + np.outer(W[:, 2], b_) + d * .993).astype('f4'), G))
+        s.hi = obj(name + 'h', *merge(hi)[:2], mat('hi', '#ffffff', emit=2.2), s.base)
         L = 1.07; ph = np.linspace(0, pi, 30); th = np.linspace(0, pi, 34); H, A = np.meshgrid(th, ph, indexing='ij'); S_ = np.stack([np.cos(H), -np.sin(H) * np.cos(A), np.sin(H) * np.sin(A)], -1).reshape(-1, 3) * L
         rim = np.stack([np.cos(th), -np.sin(th), th * 0], 1) * (L + 0.01); R_, Fr, _ = sweep(rim[1:-1], 0.075, 10, cap=True); VV, FF, _, _ = merge([(S_.astype('f4'), grid_faces(34, 30, False)[:, ::-1]), (R_, Fr)])
         s.up = obj(name + 'u', VV, FF, lid, s.base); s.lo = obj(name + 'd', VV * (1, 1, -1) * 0.995, [f[:, ::-1] for f in FF], lid, s.base)
@@ -67,7 +70,7 @@ class Eye:
 
     def set(s, yaw, pitch, lid, low=0.0, lt=0.0, wide=0.0):
         """yaw / pitch of the gaze, lid 0 = open … 1 = shut, lt = lid tilt (deg, + = angry inner corner down on this side)"""
-        s.o.matrix_local = Rz(yaw * D) @ Rx(-pitch * D); s.hi.matrix_local = T(-0.3, -0.93, 0.36) @ Sc(0.15, 0.06, 0.15)
+        s.o.matrix_local = Rz(yaw * D) @ Rx(-pitch * D)
         s.up.matrix_local = Ry(lt * D) @ Rx((-62 - 16 * wide + 100 * lid) * D); s.lo.matrix_local = Rx((56 + 10 * wide - 40 * low - 16 * lid) * D)
 
 
@@ -292,11 +295,20 @@ class Cat(Toy):
             y = max(min(y, q[:, 1].min() - .016), -.186); z -= .012
         s.medal.matrix_local = T(0, y, z) @ Rx((y + .146) * 160 * D)
 
+    def on_brow(s, x, z):
+        """a brow lies on the forehead and the lids (in profile it used to hang in the air): front surface y(x, z) of the head, .005 grid"""
+        if not hasattr(s, 'front'):
+            from scipy import ndimage as N
+            V = s.base[s.base[:, 1] < .05]; i, j = np.round((V[:, 0] + .3) / .005).astype(int).clip(0, 120), np.round((V[:, 2] + .3) / .005).astype(int).clip(0, 130); G = np.full((121, 131), 9., 'f4'); np.minimum.at(G, (i, j), V[:, 1]); G = N.minimum_filter(G, 3); G[G > 8] = .05; s.front = N.gaussian_filter(G, 1.2)
+        at = lambda x, z: s.front[np.round((x + .3) / .005).astype(int).clip(0, 120), np.round((z + .3) / .005).astype(int).clip(0, 130)]; z = np.array(z, 'f8')
+        for _ in range(30): z = np.where(at(x, z) > -.10, z - .003, z)          # not over the top of the head
+        e = 1 - ((np.abs(x) - .1) / .097) ** 2 - ((z - .042) / .104) ** 2; y = np.minimum(at(x, z), np.where(e > 0, -.155 - .09 * np.sqrt(e.clip(0)), 9)) - .003; t = np.linspace(-1, 1, len(x)); return np.stack([x, np.polyval(np.polyfit(t, y, 3), t), np.polyval(np.polyfit(t, z, 3), t)], 1)
+
     def set(s, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, lean=0, side=0, bob=0, pr=(-.13, -.13, .2), pl=(.13, -.13, .2), feet=((-.085, -.03, 0), (.085, -.03, 0)), head=(0, 0, 0), look=(0, 0), lid=.42, low=.12, pupil=.45, brow=0., angry=0., wide=0., mouth=0,
             tail=0., tw=0., M=None, sc=1.0):
         s.root.matrix_world = (M if M is not None else T(x, y, z) @ Rz(yaw * D) @ Rx(pitch * D) @ Ry(roll * D)) @ Sc(sc); W = s.root.matrix_world; Tm = T(0, 0, .13 + bob) @ Rx(lean * D) @ Ry(side * D); s.head_pose(W @ Tm @ T(0, -.02, .5), head[0], -head[1], head[2]); s.collar(Tm, W)
         for i, e in enumerate(s.eyes): e.pupil(pupil); e.set(look[0], look[1], lid if not isinstance(lid, tuple) else lid[i], low, (5 + angry * 14) * (1 if i == 0 else -1), wide)
-        for i, q in enumerate((-1, 1)): b = brow if not isinstance(brow, tuple) else brow[i]; t = np.linspace(0, 1, 9); V, F, _ = sweep(np.stack([q * (.05 + .09 * t), -.2 + .045 * t ** 2, .138 + b * .035 + .014 * np.sin(t * pi) + angry * (.04 * t - .024)], 1), .0125 * np.sin((t * .8 + .14) * pi) ** .5, 9, flat=.8); set_mesh(s.brows[i].data, V, F)
+        for i, q in enumerate((-1, 1)): b = brow if not isinstance(brow, tuple) else brow[i]; t = np.linspace(0, 1, 9); V, F, _ = sweep(s.on_brow(q * (.05 + .09 * t), .138 + b * .035 + .014 * np.sin(t * pi) + angry * (.04 * t - .024)), .0125 * np.sin((t * .8 + .14) * pi) ** .5, 9, flat=.8); set_mesh(s.brows[i].data, V, F)
         s.mouth(int(mouth)); sh = [ap(Tm, [(q * .105, -.03, .25)])[0] for q in (-1, 1)]; ar = []
         for i, q in enumerate((-1, 1)): e, w = ik(sh[i], (pr, pl)[i], .135, .135, (q, .3, -.5)); ar.append((sh[i], e, w))
         hp = [ap(Tm, [(q * .085, .0, .03)])[0] for q in (-1, 1)]; Ti = np.array(Tm.inverted())
