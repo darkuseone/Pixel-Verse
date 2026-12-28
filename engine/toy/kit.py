@@ -112,26 +112,26 @@ def cli(Fm, TL, a, spp=4):
 
 
 # ------------------------------------------------------------ one live take -> a file per line
-def cut_voice(slug, ep, take, head={}, keep={}, level={}, tempo=1.06, swap={}, gap0=.1, drop=(), fx={}, even=.75, tail=8, foot={}):
-    """voice/<ep>/<take>.mp3 + .json -> voice/<ep>_t/<key>.mp3: dead air out (keep = the longest pause a line may keep, s; default gap0), one loudness, inside a line too (even = 0..1: a mumbled word comes up to the shouted one).  swap = {key: another take}, fx = {key: ffmpeg filter}, head / foot = {key: start / end in the take, s} when the API cut a line wrong (check the last word of every line!)"""
-    D = ROOT / 'series' / slug / 'voice' / ep; O = D.parent / f'{ep}_t'; O.mkdir(exist_ok=True); SR = 44100; tot = 0
-    def env(x, h=441): return np.array([np.sqrt((x[i:i + 2 * h] ** 2).mean() + 1e-12) for i in range(0, len(x) - h, h)])
+def cut_voice(slug, ep, take, keep={}, level={}, tempo=1.06, swap={}, gap0=.16, drop=(), fx={}, even=.6, head={}, foot={}):
+    """voice/<ep>/<take>.mp3 + .bounds.json (engine/toy/bounds.py) -> voice/<ep>_t/<key>.mp3, one loudness, inside a line too (even = 0..1).
+    A line is cut only in true silence, and only true silence is shortened (keep = the longest pause a line may keep, s; default gap0): quiet word ends are speech
+    (owner, 28.12.2026: «закро… ой»).  swap = {key: another take}, fx = {key: ffmpeg filter}, head / foot = {key: start / end in the take, s} by hand"""
+    from . import bounds as BD
+    D = ROOT / 'series' / slug / 'voice' / ep; O = D.parent / f'{ep}_t'; O.mkdir(exist_ok=True); SR = BD.SR; tot = 0
+    def env(x, h=441): return np.array([np.sqrt((x[i:i + 2 * h] ** 2).mean() + 1e-12) for i in range(0, max(1, len(x) - h), h)])
     for tk in {take, *swap.values()}:
-        X = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(D / f'{tk}.mp3'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').copy()
-        for s in json.load(open(D / f'{tk}.json')):
+        X = BD.load(D / f'{tk}.mp3')
+        for s in json.load(open(D / f'{tk}.bounds.json')):
             k = s['key']
             if swap.get(k, take) != tk or k in drop: continue
-            x = X[int(head.get(k, s['t0']) * SR):int(foot.get(k, s['t1']) * SR)]; e = env(x); th = max(.006, e.max() * .045); on = np.where(e > th)[0]; a, b = max(0, on[0] - 4), min(len(e), on[-1] + tail); mx = int(keep.get(k, gap0) * 100); kp = []; gap = 0
-            for i in range(a, b):
-                gap = 0 if e[i] > th else gap + 1
-                if gap <= mx: kp.append(i)
-            y = np.zeros(0, 'f4'); n = 220
-            for r in np.split(np.array(kp), np.where(np.diff(kp) > 1)[0] + 1):
-                g = x[r[0] * 441:(r[-1] + 1) * 441].copy()
-                if len(g) < 2 * n: continue
-                w = np.linspace(0, 1, n); g[:n] *= w; g[-n:] *= w[::-1]; y = np.concatenate([y[:-n], y[-n:] + g[:n], g[n:]]) if len(y) else g
-            v = env(y); w = np.hanning(41); ln = np.sqrt(np.convolve(np.pad(v ** 2, 20, 'edge'), w / w.sum(), 'valid')); on = v > v.max() * .08; ref = np.median(ln[on]); q = np.clip((ref / np.maximum(ln, ref * .12)) ** even, .5, 3.2); q = np.where(on, q, np.minimum(q, 1)); q = np.convolve(np.pad(q, 6, 'edge'), np.ones(13) / 13, 'valid'); y = y * np.interp(np.arange(len(y)) / 441, np.arange(len(q)) + 1, q)
-            v = env(y); y = np.tanh(y * level.get(k, .125) / np.sqrt((v[v > v.max() * .15] ** 2).mean()))
+            x = X[int(head.get(k, s['t0']) * SR):int(foot.get(k, s['t1']) * SR)]; mx = max(.10, keep.get(k, gap0)); y = np.zeros(0, 'f4'); p = 0; n = 441
+            for a, b in BD.runs(x, mx + .02):                                      # the middle of a long silence goes, its edges (the ring of a word) stay
+                if a < .05 or b > len(x) / SR - .05: continue
+                i, j = int((a + mx * .6) * SR), int((b - mx * .4) * SR); y = np.concatenate([y, x[p:i]]); p = j
+            y = np.concatenate([y, x[p:]]).copy(); y[:n] *= np.linspace(0, 1, n); y[-2 * n:] *= np.linspace(1, 0, 2 * n)
+            v = env(y); w = np.hanning(61); ln = np.sqrt(np.convolve(np.pad(v ** 2, 30, 'edge'), w / w.sum(), 'valid')); on = np.where(v > v.max() * .10)[0]; q = np.clip((np.median(ln[on]) / ln[on]) ** even, .6, 2.2)
+            q = np.interp(np.arange(len(v)), on, q); q = np.convolve(np.pad(q, 10, 'edge'), np.ones(21) / 21, 'valid'); y = y * np.interp(np.arange(len(y)) / 441, np.arange(len(q)) + 1, q)      # the ends of words ride on the gain of their word
+            v = env(y); y = np.tanh(y * level.get(k, .125) / np.sqrt((v[v > v.max() * .15] ** 2).mean())); y = np.concatenate([y, np.zeros(int(.07 * SR), 'f4')])      # the timeline drops the last .05 s
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', ','.join([f'atempo={tempo}'] + ([fx[k]] if k in fx else [])), '-b:a', '160k', str(O / f'{k}.mp3')], input=y.astype('f4').tobytes(), check=True)
             tot += len(y) / SR / tempo; print(k, round(len(x) / SR, 2), '->', round(len(y) / SR / tempo, 2))
     print('speech', round(tot, 1), 's')
