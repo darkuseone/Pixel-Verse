@@ -141,4 +141,4 @@ def cut_voice(slug, ep, take, keep={}, level={}, tempo=1.06, swap={}, gap0=.16, 
 def mix(TL, video, out):
     import functools, importlib.util
     s = importlib.util.spec_from_file_location('engine_mix', ROOT / 'engine/mix.py'); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); m.loudnorm = functools.partial(m.loudnorm, tp=-2.0)      # AAC adds ~0.6 dB to the peak
-    wav = m.run(TL.SLUG, TL.EP, TL); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'apad', '-t', f'{TL.DUR:.4f}', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', out], check=True)     # no -shortest: it cuts the last frames
+    wav = m.run(TL.SLUG, TL.EP, TL); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'alimiter=limit=0.80:attack=2:release=60:level=false,apad', '-t', f'{TL.DUR:.4f}', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', out], check=True)     # no -shortest: it cuts the last frames

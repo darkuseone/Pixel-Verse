@@ -14,7 +14,7 @@ W0_ = ((.32, -2.30, 1.20), (-.12, 1.0, .92), 55, 0)
 
 
 class Film(kit.Film):
-    def build(s): s.vo = Voices(s.TL); s.v, s.c, s.h = C.Valera(), C.Cat(), Hall(); s.fr = Frost(s.v); s.w1 = Walk((-1.75, .50, 70), (-.50, 1.05, 130), .95, step=.36); s.w2 = Walk((-.50, 1.05, 130), (-.80, .60, 55), .7); s.w3 = Walk((.30, 1.42, 170), (.14, 1.56, 170), .5, cat=True); s.w4 = Walk((-.80, .60, 26), (-.38, 1.15, 130), .8, step=.34); s.w5 = Walk((-.38, 1.15, 130), (-.38, 1.15, 20), .45); s.w6 = Walk((-.06, 1.36, 180), (-.14, 1.02, 180), .5, step=.17, hold=True); s.j = Jump((*CT, 0, 170), (*CI, 0, 20), .5, .10, True)
+    def build(s): s.vo = Voices(s.TL); s.v, s.c, s.h = C.Valera(), C.Cat(), Hall(); s.fr = Frost(s.v); s.w1 = Walk((-1.75, .50, 70), (-.50, 1.05, 130), .95, step=.36); s.w2 = Walk((-.50, 1.05, 130), (-.80, .60, 55), .7, step=.30, hold=True); s.w3 = Walk((.30, 1.42, 170), (.14, 1.56, 170), .5, cat=True); s.w4 = Walk((-.80, .60, 26), (-.38, 1.15, 130), .8, step=.34); s.w5 = Walk((-.38, 1.15, 130), (-.38, 1.15, 20), .45); s.w6 = Walk((-.06, 1.36, 180), (-.14, 1.02, 180), .5, step=.17, hold=True); s.j = Jump((*CT, 0, 170), (*CI, 0, 20), .5, .10, True)
 
     def pose(s, name, u, n, t, i):
         q = u / n; v, c, eV, eC = s.actors(t); talk = s.vo.talk; fr = 0; blow = 0; leaf = 0; LM = None; cam = W0_; wind = sin(t * 17)
