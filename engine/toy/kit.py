@@ -69,7 +69,7 @@ class Voices:
 # ------------------------------------------------------------ the film loop
 class Film:
     """subclass: build() makes the cast, sets and props; pose(name, u, n, t, i) moves them and returns dict(cam=(p, target, fov, roll)[, …])"""
-    WHIP = {}                                            # shot name -> +1 / -1: a whip pan into it
+    WHIP, WHIN = {}, {}                                  # shot name -> +1 / -1: a whip pan into it; WHIN: how far back (rad, .95) the new shot starts; ~.15 when both shots are in one room, or the view jumps back
 
     def __init__(s, TL): s.TL = TL; s.build()
 
@@ -81,7 +81,7 @@ class Film:
     def at(s, i):
         from toy.core import camera, pi
         TL, F = s.TL, s.TL.FPS; t = i / F; k = next(k for k, q in enumerate(TL.SHOTS) if q['f0'] <= i < q['f1']); sh = TL.SHOTS[k]; u = (i - sh['f0']) / F; n = (sh['f1'] - sh['f0']) / F; o = s.pose(sh['name'], u, n, t, i)
-        p, a, fov, roll = o['cam']; p = np.array(p, 'f8') + (.005 * sin(t * 2.7), .004 * sin(t * 1.9), .005 * sin(t * 3.3 + 1)); a = np.array(a, 'f8'); wh = s.WHIP.get(sh['name'], 0) * .95 * math.exp(-u * 17) if u < .3 else 0
+        p, a, fov, roll = o['cam']; p = np.array(p, 'f8') + (.005 * sin(t * 2.7), .004 * sin(t * 1.9), .005 * sin(t * 3.3 + 1)); a = np.array(a, 'f8'); wh = s.WHIP.get(sh['name'], 0) * s.WHIN.get(sh['name'], .95) * math.exp(-u * 17) if u < .3 else 0
         nx = TL.SHOTS[k + 1] if k + 1 < len(TL.SHOTS) else None; e = sh['f1'] - i
         if nx and s.WHIP.get(nx['name']) and e <= 3: wh -= s.WHIP[nx['name']] * (.05, .26, .7)[3 - e]
         if wh: d = a - p; cs, sn = cos(wh), sin(wh); a = p + (d[0] * cs - d[1] * sn, d[0] * sn + d[1] * cs, d[2])

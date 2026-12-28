@@ -99,7 +99,7 @@ SB = dict(walk0=(-1.30, -2.10), stop=(-.98, -1.22), rub=(-.62, -.62), door=(1.02
 
 
 class Film(kit.Film):
-    WHIP = dict(t_burst=1, e_catcu=-1)
+    WHIP, WHIN = dict(t_burst=1, e_catcu=-1), dict(t_burst=.16)
 
     def build(s):
         import bpy
@@ -172,6 +172,7 @@ class Film(kit.Film):
             if name == 'f_all': c['x'] = v['x'] = tm['x'] = 9
             s.cut.level(lv); tear = tear or name == 't_valsad'
             if name in ('t_burst',): use -= {s.stk}
+            s.sets['t'].leaf(86 * s01(n - .13, n - .02, u) if name == 't_feed' else 86 * (1 - s01(.85, 1.15, u)) if name == 't_burst' else 0)
         elif ks == 'e':
             use |= {s.lob, s.colv, s.tag}; use |= {s.sth} if name != 'e_stuck' else set(); s.sth.put(T(HV[0], HV[1], 0)); use |= {s.bowv}
             if name in ('e_title', 'e_door'): mood = .74; leaf = 78 * (s01(.1, .8, u) - s01(2.25, 2.75, u)) if name == 'e_door' else 0; c['x'] = 9; use.discard(s.sth); key = ((.3, 3.2, 2.1), 60, (0, 1.2, .4))

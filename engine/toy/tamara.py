@@ -109,7 +109,7 @@ class Stairs(Set):
 
 # ================================================================ Tamara's kitchen
 class TKitchen(Set):
-    """pink, warm, everything smells of cutlets; six bowls in a row, all for «Арнольд»"""
+    """pink, warm, everything smells of cutlets; six bowls in a row, all for «Арнольд».  .leaf(deg) opens the door in the right wall into the kitchen"""
     NAME, WALL, WIN, CUR = 'tkit', ((1.0, .66, .78), (1.0, .95, .90), (.95, .30, .45), 'stars'), (-1.55, .5, 1.0, 2.15), ('#fff4e8', '#ff4f8a'); AMB = .5; DARK = (.8, .8, .2, .9, .8)
 
     def floor(s):
@@ -131,9 +131,13 @@ class TKitchen(Set):
         box('truda', (W0 + .05, -.45, 1.0), (.06, 1.5, 2.0), cr, .02) if False else None
         s.sign('men', (W0 + .02, .35, 1.55), .82, 1.06, 90, txt(600, 780, '#fff8ea', [('МЕНЮ', 110, '#c01020', 300, 90), ('ПН  котлеты', 54, '#111', 300, 220), ('ВТ  котлеты', 54, '#111', 300, 300), ('СР  пельмени', 54, '#111', 300, 380), ('ЧТ  котлеты', 54, '#111', 300, 460), ('ПТ  «ты похудел!»', 50, '#1c3f8c', 300, 540), ('СБ  добавка', 54, '#111', 300, 620), ('ВС  добавка', 54, '#111', 300, 700)], ('#ff4f8a', 14)), GOLD())
         s.sign('tkov', (W1 - .02, -.75, 1.65), 1.1, .72, -90, txt(760, 500, '#8e2b80', [('НЕ ЖЕНАТ?', 92, '#fff', 380, 130), ('СЕЙЧАС', 84, '#ffe11a', 380, 250), ('ОТКОРМИМ', 96, '#ffe11a', 380, 370)], ('#ffe11a', 12)), GOLD())
-        x = W1 - .03; box('td', (x, .52, 1.02), (.05, .9, 2.04), mat('door', '#f2e2c0', .45, coat=.3), .015); [box('tdp', (x - .03, .52, z), (.03, .62, h), mat('door2', '#e2cc9c', .45), .02) for z, h in ((.55, .7), (1.45, .8))]; obj('tdk', *ball((.05, .035, .035), (x - .08, .16, 1.0)), GOLD()); s.door(.9); s.clock((-.5, Y0 + .04, 2.0), 180, 1, 5, .2)
+        s.lf = empty('leaft'); box('td', (0, -.45, 1.02), (.05, .9, 2.04), mat('door', '#f2e2c0', .45, coat=.3), .015, s.lf); [box('tdp', (q * .03, -.45, z), (.03, .62, h), mat('door2', '#e2cc9c', .45), .02, s.lf) for z, h in ((.55, .7), (1.45, .8)) for q in (-1, 1)]; [obj('tdk', *ball((.05, .035, .035), (q * .08, -.81, 1.0)), GOLD(), s.lf) for q in (-1, 1)]; s.leaf(0)
+        im = Image.new('RGB', (430, 1000), '#cfc4a8'); d = ImageDraw.Draw(im); d.rectangle((0, 420, 430, 1000), fill='#1f6f68'); d.rectangle((0, 408, 430, 424), fill='#a03224'); d.polygon([(0, 1000), (0, 930), (430, 930), (430, 1000)], fill='#8a5230'); plane('tdh', (W1 - .003, .52, 1.0), .86, 2.0, -90, pic('tdh', im, .8, emit=.12))      # the landing behind the open door
+        s.door(.9); s.clock((-.5, Y0 + .04, 2.0), 180, 1, 5, .2)
         s.sign('tform', (-1.55, Y0 + .02, 1.55), .8, 1.0, 180, photo(520, 650, '#8ad0ff', [('АРНОЛЬДИК', 78, '#fff', 500), ('1-е место: добавка', 46, '#111', 580)]), GOLD()); obj('tlamp', *ball((.24, .24, .16), (0, .5, HH - .25)), mat('tlamp', '#ffd0a0', .5, emit=2.2))
         plane_top(0, .35, .012, 2.6, 1.9, pic('trug', txt(1300, 950, '#ffe0ea', [('ПРИЯТНОГО', 150, '#ff4f8a', 650, 700), ('АППЕТИТА', 150, '#ff4f8a', 650, 850)], ('#ff4f8a', 30)), .9))
+
+    def leaf(s, a=0): s.lf.matrix_world = T(W1 - .03, .97, 0) @ Rz(-a * D)
 
     def light(s, k=1.0): s._lamps(area((-.4, -1.7, 2.6), (0, .5, .6), 1.7, 88 * k, '#fff0dc'), area((1.7, -1.8, 2.2), (.1, .5, .7), 1.0, 40 * k, '#ffc0a0'), area((-1.55, 1.7, 1.9), (0, -.2, .5), 1.0, 32 * k, '#8ab0ff', 1.2), point((.6, 1.1, 1.6), 9 * k, '#ffc070', .25), point((0, .5, 2.2), 10 * k, '#ffb080', .25))
 
