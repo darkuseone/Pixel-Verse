@@ -173,7 +173,7 @@ class Film(kit.Film):
             s.cut.level(lv); tear = tear or name == 't_valsad'
             if name in ('t_burst',): use -= {s.stk}
         elif ks == 'e':
-            use |= {s.lob, s.colv, s.tag}; use |= {s.sth} if name not in ('e_run', 'e_stuck') else set(); s.sth.put(T(HV[0], HV[1], 0)); use |= {s.bowv}
+            use |= {s.lob, s.colv, s.tag}; use |= {s.sth} if name != 'e_stuck' else set(); s.sth.put(T(HV[0], HV[1], 0)); use |= {s.bowv}
             if name in ('e_title', 'e_door'): mood = .74; leaf = 78 * (s01(.1, .8, u) - s01(2.25, 2.75, u)) if name == 'e_door' else 0; c['x'] = 9; use.discard(s.sth); key = ((.3, 3.2, 2.1), 60, (0, 1.2, .4))
             elif name == 'e_click': mood = .74 if u < .10 else 0; c['x'] = 9 if u < .1 else c['x']
             if c['x'] < 5 and name not in ('e_run', 'e_stuck', 'e_two'): use.add(s.ladle)
